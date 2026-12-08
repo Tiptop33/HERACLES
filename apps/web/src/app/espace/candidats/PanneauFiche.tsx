@@ -13,7 +13,7 @@ import MessagesDuCandidatSurLaFiche from './MessagesDuCandidatSurLaFiche';
 import PageDuCandidat from './PageDuCandidat';
 import { jourCourt, type DocumentDuCandidat, type MessageDuCandidat } from '@/lib/page-candidat';
 import type { EtatDeLaPage } from '@/lib/page-candidat-serveur';
-import { dateEnLettres, enEtiquettes, initiales, telephone } from '@/lib/format';
+import { dateEnLettres, enEtiquettes, initiales, mentionDInscription, telephone } from '@/lib/format';
 import {
   A_FAIRE,
   NATURES,
@@ -185,7 +185,13 @@ export default function PanneauFiche({
             {fiche.age ? ` · ${fiche.age} ans` : ''}
           </h1>
           <p className="sous">
-            {[metier, fiche.numero ? `N° ${fiche.numero}` : null].filter(Boolean).join(' · ') ||
+            {[
+              metier,
+              fiche.numero ? `N° ${fiche.numero}` : null,
+              mentionDInscription(fiche.civilite, fiche.cree_le),
+            ]
+              .filter(Boolean)
+              .join(' · ') ||
               'métier non renseigné'}
           </p>
 

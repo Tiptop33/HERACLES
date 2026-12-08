@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import { useRef, useState } from 'react';
 import { casesARemplir, type ChampLu, type Extrait } from '@/lib/lecture-cv';
 import { refusDuDocument } from '@/lib/depot';
+import { CIVILITES } from '@/lib/format';
 import {
   MOBILITES,
   OUI_NON,
@@ -264,6 +265,19 @@ export default function FormulaireCandidature({
       <fieldset>
         <legend data-aide="candidature-vous">Vous</legend>
         <div className="ligne-edition">
+          <div className="champ">
+            <label htmlFor="c-civilite">Civilité</label>
+            <select {...champ('civilite')} defaultValue="">
+              <option value="" disabled>
+                Choisir…
+              </option>
+              {CIVILITES.map((c) => (
+                <option key={c} value={c}>
+                  {c}
+                </option>
+              ))}
+            </select>
+          </div>
           <div className="champ">
             <label htmlFor="c-prenom">Prénom *</label>
             <input {...champ('prenom')} defaultValue={initial.prenom} autoComplete="given-name" required />

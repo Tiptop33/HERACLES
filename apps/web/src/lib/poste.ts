@@ -146,6 +146,8 @@ export type Fiche = {
   presente_le: string | null;
   candidature_completee_le: string | null;
   loge_id: string | null;
+  /** Migration 0120 : « Madame », « Monsieur », ou vide. */
+  civilite: string | null;
 };
 
 /** La fiche, augmentée des deux indicateurs calculés du lot 3. */

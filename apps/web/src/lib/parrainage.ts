@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { CIVILITES } from './format';
 
 /**
  * Le parcours d'un nouveau candidat, tel que Bubble le menait (migration 0057) :
@@ -228,6 +229,7 @@ const entierFacultatif = (min: number, max: number, horsBornes: string) =>
  */
 export const FormulaireCandidature = z
   .object({
+    civilite: parmiFacultatif(CIVILITES, 'Choisissez Madame ou Monsieur.'),
     prenom: obligatoire(120, 'Indiquez votre prénom.'),
     nom: obligatoire(120, 'Indiquez votre nom.'),
     email: courriel('Indiquez votre adresse e-mail.'),

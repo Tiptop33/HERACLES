@@ -45,7 +45,11 @@ comment on policy candidat_modification_administration on public.candidat is
   'par le déclencheur de 0006.';
 
 -- 2. Le crayon -----------------------------------------------------------------
-create or replace function public.fiche_candidat(candidat uuid)
+-- Le `drop` d'abord : 0120 a depuis ajouté une colonne au retour, et le serveur
+-- rejoue toutes les migrations. Sans lui, `create or replace` refuserait de
+-- revenir à cette forme-ci, et le déploiement s'arrêterait là.
+drop function if exists public.fiche_candidat(uuid);
+create function public.fiche_candidat(candidat uuid)
 returns table (
   id                       uuid,
   numero                   integer,
