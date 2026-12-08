@@ -74,6 +74,9 @@ describe('les champs de la fiche', () => {
   });
 
   it('refuse une valeur hors des listes de choix', () => {
+    expect(validerUnChamp('civilite', 'Mademoiselle')).toMatchObject({ ok: false });
+    expect(validerUnChamp('civilite', 'Madame')).toEqual({ ok: true, valeur: 'Madame' });
+    expect(validerUnChamp('civilite', '')).toEqual({ ok: true, valeur: '' });
     expect(validerUnChamp('situation_familiale', 'le fils')).toMatchObject({ ok: false });
     expect(validerUnChamp('situation_familiale', 'Célibataire')).toEqual({ ok: true, valeur: 'Célibataire' });
     expect(validerUnChamp('permis_vl', 'Peut-être')).toMatchObject({ ok: false });
