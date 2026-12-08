@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { MOBILITES, OUI_NON, TYPES_DE_RECHERCHE, estUnStage } from './parrainage';
+import { CIVILITES } from './format';
 import { TYPES_D_OFFRE } from './offres-saisies';
 import type { SecteurDuCandidat } from './secteurs';
 
@@ -44,7 +45,7 @@ export type ChampDeLaFiche = {
 
 /** Les colonnes que le candidat écrit lui-même — et aucune autre (0105). */
 export const CLES_MODIFIABLES = [
-  'prenom', 'nom', 'telephone', 'age', 'situation_familiale', 'adresse', 'code_postal', 'ville',
+  'civilite', 'prenom', 'nom', 'telephone', 'age', 'situation_familiale', 'adresse', 'code_postal', 'ville',
   'type_emploi', 'emploi_recherche', 'definition_emploi', 'mobilite_geographique',
   'debut_stage', 'fin_stage',
   'permis_vl', 'permis_moto', 'permis_pl', 'vehicule',
@@ -68,6 +69,7 @@ export const SECTIONS_DE_LA_FICHE: readonly {
     titre: 'Identité et contact',
     ouverte: true,
     champs: [
+      { cle: 'civilite', libelle: 'Civilité', genre: 'choix', options: options(CIVILITES) },
       { cle: 'prenom', libelle: 'Prénom', genre: 'texte', max: 120, obligatoire: true },
       { cle: 'nom', libelle: 'Nom', genre: 'texte', max: 120, obligatoire: true },
       { cle: 'telephone', libelle: 'Téléphone', genre: 'tel', max: 40, obligatoire: true },
@@ -134,6 +136,7 @@ const texte = z.string().nullable().optional().transform((v) => v ?? null);
 export const FicheDuCandidat = z.object({
   id: z.string(),
   numero: z.number().nullable().optional().transform((v) => v ?? null),
+  civilite: texte,
   email: texte,
   prenom: texte,
   nom: texte,

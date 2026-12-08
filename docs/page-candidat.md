@@ -80,6 +80,10 @@ Bubble commence par « le fils, la fille, la femme, la concubine » : le lien av
 qui n'a rien à faire sur la page du candidat. Une valeur reprise reste affichée tant qu'il ne
 la change pas.
 
+La **civilité** (Madame, Monsieur, ou rien) ouvre « Identité et contact » (migration 0121).
+Elle ne sert qu'à accorder « Inscrit » / « Inscrite » sur l'en-tête de la fiche que voient
+les référents ; laissée vide, l'en-tête écrit « Inscrit·e ».
+
 Les **secteurs** qu'il ajoute servent tout de suite à ses offres, et attendent la confirmation
 de son référent, comme dans le formulaire de candidature. Ce qui était confirmé le reste.
 
