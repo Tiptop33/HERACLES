@@ -55,6 +55,7 @@ const COLONNES = [
   'loge_id',
   'cree_le',
   'maj_le',
+  'civilite',
 ].join(', ');
 
 export type Candidat = {
@@ -97,6 +98,7 @@ export type Candidat = {
   loge_id: string | null;
   cree_le: string | null;
   maj_le: string | null;
+  civilite: string | null;
 };
 
 /** Un candidat, augmenté des deux indicateurs que la maquette affiche. */

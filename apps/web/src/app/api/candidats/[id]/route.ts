@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
+import { CIVILITES } from '@/lib/format';
 import { supabaseServer } from '@/lib/supabase-server';
 
 /**
@@ -34,7 +35,13 @@ const jour = texte(10).refine((valeur) => valeur == null || /^\d{4}-\d{2}-\d{2}$
   message: 'Date invalide.',
 });
 
+/** Madame, Monsieur, ou vide (migration 0120). */
+const civilite = texte(20).refine((valeur) => valeur == null || (CIVILITES as readonly string[]).includes(valeur), {
+  message: 'Civilité inconnue : Madame ou Monsieur.',
+});
+
 const Formulaire = z.object({
+  civilite,
   prenom: texte(120),
   nom: texte(120),
   telephone: texte(40),

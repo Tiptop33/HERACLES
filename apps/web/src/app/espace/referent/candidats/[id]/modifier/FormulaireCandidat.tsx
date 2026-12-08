@@ -4,10 +4,11 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import type { FicheCandidat } from '@/lib/candidat';
-import { datePourChamp, depuis } from '@/lib/format';
+import { CIVILITES, datePourChamp, depuis } from '@/lib/format';
 
 /** Les champs que l'écran de saisie enregistre. Le rattachement n'en fait pas partie. */
 const CHAMPS = [
+  'civilite',
   'prenom',
   'nom',
   'telephone',
@@ -97,6 +98,17 @@ export default function FormulaireCandidat({ candidat }: { candidat: FicheCandid
           <section className="bloc bloc--large">
             <h2>Identité et contact</h2>
             <div className="ligne-edition">
+              <div className="champ">
+                <label htmlFor="civilite">Civilité</label>
+                <select id="civilite" name="civilite" defaultValue={candidat.civilite ?? ''}>
+                  <option value="">—</option>
+                  {CIVILITES.map((civilite) => (
+                    <option key={civilite} value={civilite}>
+                      {civilite}
+                    </option>
+                  ))}
+                </select>
+              </div>
               <div className="champ">
                 <label htmlFor="prenom">Prénom</label>
                 <input id="prenom" name="prenom" defaultValue={candidat.prenom ?? ''} />

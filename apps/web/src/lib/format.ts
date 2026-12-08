@@ -219,3 +219,23 @@ export function enEtiquettes(valeur: string | null | undefined): string[] {
     .map((mot) => mot.trim())
     .filter((mot) => mot !== '');
 }
+
+/** Les deux civilités que la fiche accepte (migration 0120). */
+export const CIVILITES = ['Madame', 'Monsieur'] as const;
+export type Civilite = (typeof CIVILITES)[number];
+
+/**
+ * « Inscrite le 3 mars 2026 », « Inscrit le … », ou « Inscrit·e le … » tant
+ * que la civilité n'est pas renseignée : rien ne se devine d'après le prénom.
+ * Sans date lisible, rien.
+ */
+export function mentionDInscription(
+  civilite: string | null | undefined,
+  inscritLe: string | null | undefined,
+): string | null {
+  const jour = dateEnLettres(inscritLe);
+  if (!jour) return null;
+
+  const accord = civilite === 'Madame' ? 'Inscrite' : civilite === 'Monsieur' ? 'Inscrit' : 'Inscrit·e';
+  return `${accord} le ${jour}`;
+}

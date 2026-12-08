@@ -171,6 +171,17 @@ describe('le formulaire du candidat', () => {
     if (!lu.success) expect(premiereErreur(lu.error).champ).toBe('consentement');
   });
 
+  it('accepte Madame ou Monsieur, ou rien, et refuse le reste', () => {
+    expect(FormulaireCandidature.safeParse({ ...candidature, civilite: 'Madame' }).success).toBe(true);
+    expect(FormulaireCandidature.safeParse({ ...candidature, civilite: 'Monsieur' }).success).toBe(true);
+    const vide = FormulaireCandidature.safeParse({ ...candidature, civilite: '' });
+    expect(vide.success).toBe(true);
+    if (vide.success) expect(vide.data.civilite).toBeUndefined();
+    const autre = FormulaireCandidature.safeParse({ ...candidature, civilite: 'Mademoiselle' });
+    expect(autre.success).toBe(false);
+    if (!autre.success) expect(premiereErreur(autre.error).champ).toBe('civilite');
+  });
+
   it('borne l’âge, et ne lit pas une case vide comme zéro', () => {
     expect(FormulaireCandidature.safeParse({ ...candidature, age: '7' }).success).toBe(false);
     const vide = FormulaireCandidature.safeParse({ ...candidature, age: '' });

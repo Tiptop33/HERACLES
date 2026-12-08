@@ -5,6 +5,7 @@ import {
   depuis,
   enEtiquettes,
   initiales,
+  mentionDInscription,
   nomAffichable,
   nomComplet,
   telephone,
@@ -234,5 +235,26 @@ describe('dureeEnClair', () => {
     const { dureeEnClair } = await import('../src/lib/format');
     expect(dureeEnClair(null)).toBeNull();
     expect(dureeEnClair(Number.NaN)).toBeNull();
+  });
+});
+
+describe('mentionDInscription', () => {
+  it('accorde selon la civilité', () => {
+    expect(mentionDInscription('Madame', '2026-03-12T10:00:00Z')).toBe('Inscrite le 12 mars 2026');
+    expect(mentionDInscription('Monsieur', '2026-03-12T10:00:00Z')).toBe('Inscrit le 12 mars 2026');
+  });
+
+  it('ne devine rien sans civilité', () => {
+    expect(mentionDInscription(null, '2026-09-01T08:00:00Z')).toBe('Inscrit·e le 1er septembre 2026');
+  });
+
+  it('prend le jour de Paris, pas celui du serveur', () => {
+    // 23 h 30 à Londres le 31 décembre : déjà le 1er janvier à Paris.
+    expect(mentionDInscription('Madame', '2026-12-31T23:30:00Z')).toBe('Inscrite le 1er janvier 2027');
+  });
+
+  it('ne rend rien sans date', () => {
+    expect(mentionDInscription('Madame', null)).toBeNull();
+    expect(mentionDInscription('Madame', 'pas une date')).toBeNull();
   });
 });
