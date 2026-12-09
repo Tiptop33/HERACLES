@@ -327,6 +327,12 @@ const PLAN = [
 
 // Les rattachements, résolus en passe 2 par l'identifiant Bubble conservé.
 //
+// `PARRAIN-candidat` n'y figure plus : il désigne une fiche du type `parrain`,
+// jamais un référent, et ce rattachement ne trouvait rien (« 104 sans
+// correspondance »). Les fiches `parrain` arrivent dans bubble_brut et sont
+// dépliées dans `parrainage` par `deverser_parrains_bubble()` (migration 0123,
+// passe 8 de `reprendre-bubble.sh`).
+//
 // Le cinquième élément, quand il est là, dit quelles lignes la reprise ne
 // touche pas. Un référent choisi dans HERACLES (`referent_choisi_le`, migration
 // 0063) l'emporte sur celui de Bubble : sans cette garde, la reprise finale
@@ -334,7 +340,6 @@ const PLAN = [
 const LIENS = [
   ['referent', 'loge_bubble_id', 'loge', 'loge_id'],
   ['candidat', 'loge_bubble_id', 'loge', 'loge_id'],
-  ['candidat', 'parrain_bubble_id', 'referent', 'parrain_id'],
   ['candidat', 'referent_bubble_id', 'referent', 'referent_id', 't.referent_choisi_le is null'],
   ['document', 'loge_bubble_id', 'loge', 'loge_id'],
 ];

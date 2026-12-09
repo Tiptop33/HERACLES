@@ -70,7 +70,10 @@ Ce qu'il en reste à savoir :
   Un `403` qui persiste est un fichier que Bubble ne sert plus : la fiche est
   là, le fichier manque, et relancer n'y change rien.
 - **Rattachements.** `parrain_id` : 104 sans correspondance (le type `parrain`
-  n'a pas de table, il reste en réserve brute) ; tâches : 73 sans auteur
+  n'a pas de table, il reste en réserve brute — *corrigé le 9 décembre 2026 :
+  la migration 0123 déplie ces fiches dans `parrainage`, et la reprise ne
+  cherche plus le parrain parmi les référents ; passe 8 de
+  `reprendre-bubble.sh`*) ; tâches : 73 sans auteur
   reconnu, aucune sans candidat. Les provinces ne sont pas relues sans jeton
   (0 déversée) : les 6 provinces d'HERACLES restent telles quelles, comme le
   veut la migration 0096. Secteurs : aucune fiche changée. Loges de Guyenne et
