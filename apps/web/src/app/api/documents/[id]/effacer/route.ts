@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
-import { estUneAdresse } from '@/lib/documents/archives';
+import { estUneAdresse, estUneCleDExercice } from '@/lib/documents/archives';
 import { lireCorps, origine, vientDUnFormulaire } from '@/lib/formulaire';
 import { supabaseAdmin } from '@/lib/supabase-admin';
 import { supabaseServer } from '@/lib/supabase-server';
@@ -23,7 +23,9 @@ import { supabaseServer } from '@/lib/supabase-server';
  * Un `POST` d'un formulaire, et non un `DELETE` : la corbeille marche avant
  * qu'une ligne de script soit chargée. On revient à la page d'où l'on vient —
  * l'accueil ou Paramètres › Archives, et aucune autre : une adresse reçue qui
- * n'est pas l'une des deux ramène à l'accueil.
+ * n'est pas l'une des deux ramène à l'accueil. L'exercice choisi dans le menu
+ * « Période » de Paramètres › Archives revient avec elle : quatre chiffres, et
+ * seulement vers les archives.
  */
 
 export async function POST(requete: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -43,10 +45,16 @@ async function traiter(requete: Request, id: string) {
   const corps = natif ? await lireCorps(requete) : null;
   const demande = corps?.retour;
   const retour = estUneAdresse(demande) ? demande : '/espace/accueil';
+  const demandeExercice = corps?.exercice;
+  const exercice =
+    retour === '/espace/parametres/archives' && estUneCleDExercice(demandeExercice)
+      ? demandeExercice
+      : null;
 
   const repondre = (code: string | null, message: string | null, statut = 400) => {
     if (natif) {
       const vers = new URL(retour, origine(requete));
+      if (exercice) vers.searchParams.set('exercice', exercice);
       if (code) vers.searchParams.set('document', code);
       return NextResponse.redirect(vers, 303);
     }

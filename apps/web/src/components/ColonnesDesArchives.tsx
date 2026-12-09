@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { Corbeille } from '@/components/Icones';
 import {
+  adresseDEffacement,
   chercherDansLaColonne,
   COLONNES,
   compteDeLaColonne,
@@ -23,6 +24,10 @@ import {
  *
  * `adresse` est la page qui le montre : la corbeille y ouvre la fenêtre de
  * confirmation, et l'effacement y ramène.
+ *
+ * `exercice` est l'exercice choisi dans le menu « Période » (Paramètres ›
+ * Archives) : la corbeille le garde dans son adresse, pour que la fenêtre
+ * d'effacement s'ouvre sur la liste filtrée.
  *
  * `corbeille` à `false` (l'accueil, depuis le 27 novembre 2026, à la demande)
  * retire la corbeille rouge des lignes : on y ouvre les PDF, on ne les efface
@@ -49,6 +54,7 @@ export default function ColonnesDesArchives({
   recherche = false,
   enTeteFixe = false,
   corbeille = true,
+  exercice = '',
 }: {
   colonnes: Record<Sorte, DocumentArchive[]>;
   adresse: Adresse;
@@ -62,6 +68,8 @@ export default function ColonnesDesArchives({
   enTeteFixe?: boolean;
   /** La corbeille rouge sur les lignes effaçables. `false` : aucune. */
   corbeille?: boolean;
+  /** L'exercice du menu « Période », gardé par la corbeille. */
+  exercice?: string;
 }) {
   const [cherche, setCherche] = useState<Record<Sorte, string>>({
     'compte-rendu': '',
@@ -152,7 +160,7 @@ export default function ColonnesDesArchives({
                         ouvre la confirmation. Jamais sur l'accueil. */}
                     {corbeille && d.effacable && (
                       <Link
-                        href={`${adresse}?effacer=${d.id}`}
+                        href={adresseDEffacement(adresse, d.id, exercice)}
                         scroll={false}
                         className="geste geste--retirer"
                         data-aide="effacer-pdf"
