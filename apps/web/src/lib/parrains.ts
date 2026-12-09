@@ -34,13 +34,21 @@ export const CLASSE_D_ETAT: Record<
 /** Une ligne de `les_parrains()`. */
 export type LigneDuTableau = {
   parrainage_id: string;
-  parrain_email: string;
+  /**
+   * `null` quand la ligne n'a plus de parrain : dossier ouvert sans parrain
+   * (0060), ou parrain effacé à sa demande (0129). Elle n'apparaît pas.
+   */
+  parrain_email: string | null;
   parrain_nom: string | null;
   parrain_prenom: string | null;
   parrain_telephone: string | null;
   parrain_loge: string | null;
   loge_nom: string | null;
+  /** La loge du dossier, où l'invitation est partie (0130). */
+  loge_id: string;
   envoye_par_nom: string | null;
+  /** Le référent qui a invité le parrain (0130). */
+  envoye_par_id: string | null;
   repris_de_bubble: boolean;
   cree_le: string;
   modifie_le: string | null;
@@ -58,6 +66,8 @@ export type LigneDuTableau = {
   candidat_maj_le: string | null;
   candidature_completee_le: string | null;
   candidat_referent_nom: string | null;
+  /** Le référent du candidat, s'il est visible (0130). */
+  candidat_referent_id: string | null;
   candidat_cloture: string | null;
   a_un_compte: boolean;
   /** Connexions à HERACLES : `null` pour qui n'est pas administrateur. */
@@ -87,6 +97,11 @@ export type Parrain = {
   /** Nombre de candidats présentés (dossiers ouverts). */
   candidats: number;
   lignes: LigneDuTableau[];
+  /**
+   * Toutes ses lignes, quand un filtre n'en montre qu'une partie : « À
+   * relancer » y cherche une invitation plus récente, même cachée.
+   */
+  toutesSesLignes?: LigneDuTableau[];
 };
 
 /** La clé d'un parrain : son adresse, comme la base la compare. */
@@ -176,7 +191,7 @@ export function regrouperParParrain(
 
     parrains.push({
       cle,
-      email: tries[0].parrain_email.trim(),
+      email: (tries[0].parrain_email ?? '').trim(),
       prenom: premiere(tries, (l) => l.parrain_prenom),
       nom: premiere(tries, (l) => l.parrain_nom),
       telephone: premiere(tries, (l) => l.parrain_telephone),
@@ -268,7 +283,9 @@ export type TriDesParrains =
   | "invitation"
   | "modification"
   | "ouvertures"
-  | "candidats";
+  | "candidats"
+  | "compte"
+  | "connexions";
 export type SensDuTri = "croissant" | "decroissant";
 
 /**
@@ -283,6 +300,9 @@ export const PREMIER_SENS: Record<TriDesParrains, SensDuTri> = {
   modification: "decroissant",
   ouvertures: "decroissant",
   candidats: "decroissant",
+  // « Oui » en tête, puis le plus de connexions (demande du 9 décembre 2026).
+  compte: "decroissant",
+  connexions: "decroissant",
 };
 
 const COLLATION = new Intl.Collator("fr", {
@@ -317,6 +337,11 @@ function valeurDuTri(p: Parrain, tri: TriDesParrains): string | number | null {
       return p.ouvertures;
     case "candidats":
       return p.candidats;
+    case "compte":
+      return p.aUnCompte ? 1 : 0;
+    case "connexions":
+      // Sans compte, la case dit « — » : elle reste en bas, comme une case vide.
+      return p.aUnCompte ? (p.connexions ?? 0) : null;
   }
 }
 
@@ -352,4 +377,201 @@ export function trierLesParrains(
       a.cle.localeCompare(b.cle)
     );
   });
+}
+
+/**
+ * L'ordre des pastilles du filtre par état (demande du 9 décembre 2026) :
+ * ce qui attend une action d'abord, puis ce qui est fait, puis ce qui est
+ * clos. Les libellés sont ceux de la colonne « État » : aucun mot nouveau.
+ */
+export const ORDRE_DES_ETATS: readonly EtatDuParrain[] = [
+  'attente_parrain',
+  'attente_candidat',
+  'complete',
+  'repris',
+  'expire',
+  'revoque',
+];
+
+/**
+ * Le nombre de lignes de chaque état, sur les parrains donnés — ceux que la
+ * recherche a gardés : le chiffre d'une pastille dit ce qu'un clic montrera.
+ */
+export function compterParEtat(parrains: readonly Parrain[]): Record<EtatDuParrain, number> {
+  const comptes = Object.fromEntries(ORDRE_DES_ETATS.map((e) => [e, 0])) as Record<
+    EtatDuParrain,
+    number
+  >;
+  for (const p of parrains) for (const l of p.lignes) comptes[l.etat] += 1;
+  return comptes;
+}
+
+/**
+ * « À relancer » (demande du 9 décembre 2026) : depuis le 8 novembre, aucune
+ * relance ne part toute seule, les référents relancent eux-mêmes. La pastille
+ * leur montre qui.
+ */
+export const A_RELANCER = 'a_relancer' as const;
+
+/** Ce qu'une pastille garde : un état, ou les lignes à relancer. */
+export type FiltreDesParrains = EtatDuParrain | typeof A_RELANCER;
+
+/** Une ligne en attente depuis plus de ce délai est à relancer. */
+export const DELAI_DE_RELANCE_JOURS = 7;
+
+const JOUR = 24 * 60 * 60 * 1000;
+
+/**
+ * Depuis quand une ligne attend : l'invitation ou sa dernière relance pour le
+ * parrain, la présentation pour le candidat. `null` pour une ligne qui
+ * n'attend rien de personne.
+ */
+export function debutDeLAttente(ligne: LigneDuTableau): string | null {
+  if (ligne.etat === 'attente_parrain') return plusRecente(ligne.cree_le, ligne.relance_le);
+  if (ligne.etat === 'attente_candidat') return ligne.presente_le;
+  return null;
+}
+
+/** Le nombre de jours entiers d'attente, ou `null`. */
+export function joursDAttente(ligne: LigneDuTableau, maintenant: number): number | null {
+  const debut = debutDeLAttente(ligne);
+  if (!debut) return null;
+  const ecoule = maintenant - Date.parse(debut);
+  return Number.isFinite(ecoule) ? Math.max(0, Math.floor(ecoule / JOUR)) : null;
+}
+
+/** « depuis aujourd’hui », « depuis 1 jour », « depuis 12 jours ». */
+export function depuis(jours: number): string {
+  if (jours < 1) return 'depuis aujourd’hui';
+  return `depuis ${jours} jour${jours > 1 ? 's' : ''}`;
+}
+
+/**
+ * Une ligne à relancer :
+ * - en attente du parrain ou du candidat depuis plus de sept jours ;
+ * - ou au lien expiré : celui du candidat, qui n'a jamais complété sa fiche
+ *   (« Renvoyer au candidat » la remet en attente) ; celui du parrain, tant
+ *   qu'aucune invitation ne lui a été envoyée depuis.
+ *
+ * `parrain` est le parrain entier, toutes lignes : une invitation plus récente
+ * compte même si un filtre la cache.
+ */
+export function estARelancer(ligne: LigneDuTableau, parrain: Parrain, maintenant: number): boolean {
+  const jours = joursDAttente(ligne, maintenant);
+  if (jours !== null) return jours > DELAI_DE_RELANCE_JOURS;
+  if (ligne.etat !== 'expire') return false;
+  if (ligne.presente_le !== null) return true;
+  const invite = Date.parse(ligne.cree_le);
+  const toutes = parrain.toutesSesLignes ?? parrain.lignes;
+  return !toutes.some((l) => l !== ligne && Date.parse(l.cree_le) > invite);
+}
+
+/** Le nombre de lignes à relancer, sur les parrains donnés. */
+export function compterARelancer(parrains: readonly Parrain[], maintenant: number): number {
+  let n = 0;
+  for (const p of parrains) for (const l of p.lignes) if (estARelancer(l, p, maintenant)) n += 1;
+  return n;
+}
+
+/**
+ * Ne garde, sous chaque parrain, que les lignes de l'état choisi — ou à
+ * relancer ; un parrain sans aucune de ces lignes disparaît. `null` rend tout.
+ *
+ * Le parrain garde ses chiffres d'ensemble — candidats présentés, ouvertures,
+ * dates : on a filtré ce qu'on montre, pas ce qu'il a fait.
+ */
+export function filtrerParEtat(
+  parrains: readonly Parrain[],
+  filtre: FiltreDesParrains | null,
+  maintenant: number = Date.now(),
+): Parrain[] {
+  if (filtre === null) return [...parrains];
+  return garderLesLignes(parrains, (l, p) =>
+    filtre === A_RELANCER ? estARelancer(l, p, maintenant) : l.etat === filtre,
+  );
+}
+
+/**
+ * Le filtre commun aux pastilles et aux menus : sous chaque parrain, les
+ * seules lignes retenues ; un parrain sans aucune disparaît. Il garde ses
+ * chiffres d'ensemble, et toutes ses lignes pour « À relancer ».
+ */
+function garderLesLignes(
+  parrains: readonly Parrain[],
+  garder: (ligne: LigneDuTableau, parrain: Parrain) => boolean,
+): Parrain[] {
+  const gardes: Parrain[] = [];
+  for (const p of parrains) {
+    const lignes = p.lignes.filter((l) => garder(l, p));
+    if (lignes.length > 0) gardes.push({ ...p, lignes, toutesSesLignes: p.toutesSesLignes ?? p.lignes });
+  }
+  return gardes;
+}
+
+/** Un référent du menu « Référent » (demande du 9 décembre 2026). */
+export type ReferentDuTableau = { id: string; nom: string };
+
+/**
+ * Une ligne est celle d'un référent s'il a invité le parrain, ou s'il est le
+ * référent du candidat présenté. Les deux : une invitation sans réponse n'a
+ * pas encore de candidat, donc pas de référent, et c'est elle qu'on relance.
+ */
+export function estALuiLaLigne(ligne: LigneDuTableau, referent: string): boolean {
+  return ligne.envoye_par_id === referent || ligne.candidat_referent_id === referent;
+}
+
+/**
+ * Les référents nommés dans le tableau, auteurs d'invitations ou référents
+ * de candidats, chacun une fois, par ordre alphabétique — sans `moi`, que le
+ * menu met en tête sous « Moi ».
+ */
+export function referentsDuTableau(
+  parrains: readonly Parrain[],
+  moi: string | null = null,
+): ReferentDuTableau[] {
+  const vus = new Map<string, string>();
+  for (const p of parrains) {
+    for (const l of p.lignes) {
+      if (l.envoye_par_id && l.envoye_par_nom) vus.set(l.envoye_par_id, l.envoye_par_nom);
+      if (l.candidat_referent_id && l.candidat_referent_nom) {
+        vus.set(l.candidat_referent_id, l.candidat_referent_nom);
+      }
+    }
+  }
+  if (moi) vus.delete(moi);
+  return [...vus]
+    .map(([id, nom]) => ({ id, nom }))
+    .sort((a, b) => COLLATION.compare(a.nom, b.nom) || a.id.localeCompare(b.id));
+}
+
+/**
+ * Ne garde, sous chaque parrain, que les lignes du référent choisi ; un
+ * parrain sans aucune disparaît. `null` rend tout. Comme le filtre par état,
+ * le parrain garde ses chiffres d'ensemble.
+ */
+export function filtrerParReferent(parrains: readonly Parrain[], referent: string | null): Parrain[] {
+  if (referent === null) return [...parrains];
+  return garderLesLignes(parrains, (l) => estALuiLaLigne(l, referent));
+}
+
+/** Une loge du menu « Loge » (demande du 9 décembre 2026). */
+export type LogeDuTableau = { id: string; nom: string };
+
+/** Les loges des dossiers du tableau, chacune une fois, par ordre alphabétique. */
+export function logesDuTableau(parrains: readonly Parrain[]): LogeDuTableau[] {
+  const vues = new Map<string, string>();
+  for (const p of parrains) for (const l of p.lignes) vues.set(l.loge_id, l.loge_nom ?? 'Loge sans nom');
+  return [...vues]
+    .map(([id, nom]) => ({ id, nom }))
+    .sort((a, b) => COLLATION.compare(a.nom, b.nom) || a.id.localeCompare(b.id));
+}
+
+/**
+ * Ne garde que les lignes dont le dossier est dans la loge choisie — la
+ * loge du dossier, liste fermée, et non celle que le parrain a écrite à la
+ * main. `null` rend tout.
+ */
+export function filtrerParLoge(parrains: readonly Parrain[], loge: string | null): Parrain[] {
+  if (loge === null) return [...parrains];
+  return garderLesLignes(parrains, (l) => l.loge_id === loge);
 }

@@ -2,13 +2,26 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { Corbeille } from "@/components/Icones";
 import { dateAbregee, heureEnClair, nomComplet } from "@/lib/format";
 import {
   CLASSE_D_ETAT,
   ETATS_DU_PARRAIN,
+  A_RELANCER,
+  ORDRE_DES_ETATS,
   PREMIER_SENS,
+  compterARelancer,
+  compterParEtat,
+  depuis,
   filtrerLesParrains,
+  filtrerParEtat,
+  filtrerParLoge,
+  filtrerParReferent,
+  joursDAttente,
+  logesDuTableau,
+  referentsDuTableau,
   trierLesParrains,
+  type FiltreDesParrains,
   type Parrain,
   type SensDuTri,
   type TriDesParrains,
@@ -22,26 +35,65 @@ import {
  * On cherche un parrain par son nom, son adresse, son téléphone, sa loge, ou
  * par le nom ou le numéro d'un des candidats qu'il a présentés.
  *
- * Les intitulés de six colonnes trient le tableau : un clic range selon la
- * colonne, un second renverse le sens. Le tri se fait ici, sur les lignes déjà
+ * Les intitulés de huit colonnes (sept pour un référent, sans Connexions)
+ * trient le tableau : un clic range selon la colonne, un second renverse le
+ * sens. Le tri se fait ici, sur les lignes déjà
  * lues — il ne change rien à ce que la RLS laisse voir.
+ *
+ * Sous la recherche, les pastilles du filtre par état (même demande) : une
+ * seule active à la fois, « Tous » par défaut. Leur chiffre compte les lignes
+ * de chaque état parmi celles que la recherche a gardées. Un état choisi ne
+ * laisse sous chaque parrain que ses lignes de cet état ; le parrain garde
+ * son total de candidats présentés.
+ *
+ * La dernière pastille, « À relancer », garde les lignes qui attendent depuis
+ * plus de sept jours et les liens expirés sans suite ; sous l'état d'une ligne
+ * en attente, « depuis N jours ». `maintenant` vient du serveur : la page et
+ * le navigateur comptent les mêmes jours.
+ *
+ * À côté de la recherche, le menu « Référent » : tous, « Moi », ou l'un des
+ * référents du tableau. Il garde les lignes que ce référent a envoyées ou
+ * dont il suit le candidat ; les pastilles comptent après lui. Pour
+ * l'administration, un menu « Loge » : la loge du dossier.
  */
 export default function TableauDesParrains({
   parrains,
   admin,
+  maintenant,
+  moi,
 }: {
   parrains: Parrain[];
-  /** La colonne des connexions à HERACLES n'existe que pour l'administration. */
+  /** L'instant de la lecture, en millisecondes : il fixe les jours d'attente. */
+  maintenant: number;
+  /** La fiche référent de la personne connectée : « Moi » dans le menu. */
+  moi: string | null;
+  /**
+   * La colonne des connexions à HERACLES et la corbeille (0129) n'existent
+   * que pour l'administration.
+   */
   admin: boolean;
 }) {
   const [recherche, setRecherche] = useState("");
+  const [etat, setEtat] = useState<FiltreDesParrains | null>(null);
   // Par défaut, l'ordre d'avant les tris : le plus récemment modifié en tête.
   const [tri, setTri] = useState<{ colonne: TriDesParrains; sens: SensDuTri }>({
     colonne: "modification",
     sens: "decroissant",
   });
+  const [referent, setReferent] = useState<string | null>(null);
+  const referents = referentsDuTableau(parrains, moi);
+  // La recherche, le référent, puis la loge : les chiffres des pastilles les suivent.
+  const [loge, setLoge] = useState<string | null>(null);
+  const loges = logesDuTableau(parrains);
+  const cherches = filtrerParLoge(
+    filtrerParReferent(filtrerLesParrains(parrains, recherche), referent),
+    loge,
+  );
+  const comptes = compterParEtat(cherches);
+  const total = ORDRE_DES_ETATS.reduce((n, e) => n + comptes[e], 0);
+  const aRelancer = compterARelancer(cherches, maintenant);
   const trouves = trierLesParrains(
-    filtrerLesParrains(parrains, recherche),
+    filtrerParEtat(cherches, etat, maintenant),
     tri.colonne,
     tri.sens,
   );
@@ -100,20 +152,92 @@ export default function TableauDesParrains({
 
   return (
     <>
-      <input
-        className="recherche"
-        type="search"
-        value={recherche}
-        onChange={(e) => setRecherche(e.target.value)}
-        placeholder="Chercher un parrain ou un candidat…"
-        aria-label="Chercher un parrain ou un candidat"
-        data-aide="recherche-des-parrains"
-        style={{ marginBottom: "0.9rem" }}
-      />
+      <div className="recherche-des-parrains">
+        <input
+          className="recherche"
+          type="search"
+          value={recherche}
+          onChange={(e) => setRecherche(e.target.value)}
+          placeholder="Chercher un parrain ou un candidat…"
+          aria-label="Chercher un parrain ou un candidat"
+          data-aide="recherche-des-parrains"
+        />
+        {/* Une ligne est celle d'un référent s'il a invité le parrain ou
+            s'il suit le candidat (0130). */}
+        <select
+          className="filtre-loge"
+          value={referent ?? ""}
+          onChange={(e) => setReferent(e.target.value || null)}
+          aria-label="Ne garder que les lignes d’un référent"
+        >
+          <option value="">Tous les référents</option>
+          {moi && <option value={moi}>Moi</option>}
+          {referents.map((r) => (
+            <option key={r.id} value={r.id}>
+              {r.nom}
+            </option>
+          ))}
+        </select>
+        {/* La loge du dossier (option retenue le 9 décembre 2026), pour
+            l'administration : un référent ne voit que la sienne. */}
+        {admin && loges.length > 1 && (
+          <select
+            className="filtre-loge"
+            value={loge ?? ""}
+            onChange={(e) => setLoge(e.target.value || null)}
+            aria-label="Ne garder que les dossiers d’une loge"
+          >
+            <option value="">Toutes les loges</option>
+            {loges.map((l) => (
+              <option key={l.id} value={l.id}>
+                {l.nom}
+              </option>
+            ))}
+          </select>
+        )}
+      </div>
+
+      <div className="filtres-des-parrains" role="group" aria-label="Filtrer par état">
+        <button
+          type="button"
+          className="filtre"
+          aria-pressed={etat === null}
+          onClick={() => setEtat(null)}
+        >
+          Tous {total}
+        </button>
+        {ORDRE_DES_ETATS.map((e) => (
+          <button
+            key={e}
+            type="button"
+            className="filtre"
+            aria-pressed={etat === e}
+            onClick={() => setEtat(e)}
+          >
+            {ETATS_DU_PARRAIN[e]} {comptes[e]}
+          </button>
+        ))}
+        <span className="filtres-des-parrains-separation" aria-hidden="true">
+          ·
+        </span>
+        <button
+          type="button"
+          className="filtre"
+          aria-pressed={etat === A_RELANCER}
+          onClick={() => setEtat(A_RELANCER)}
+          title="En attente depuis plus de sept jours, ou lien expiré sans nouvelle invitation"
+        >
+          À relancer {aRelancer}
+        </button>
+      </div>
 
       {trouves.length === 0 ? (
         <p className="aide">
-          Aucun parrain ne correspond à « {recherche.trim()} ».
+          {recherche.trim()
+            ? `Aucun parrain ne correspond à « ${recherche.trim()} »${
+                etat ? ` parmi « ${libelleDuFiltre(etat)} »` : ''
+              }.`
+            : `Aucune ligne parmi « ${etat ? libelleDuFiltre(etat) : ''} ».`}
         </p>
       ) : (
         <div className="tableau-enveloppe" data-aide="tableau-des-parrains">
@@ -125,8 +249,8 @@ export default function TableauDesParrains({
                 {intitule("invitation", "Invité le")}
                 {intitule("modification", "Modifié le")}
                 {intitule("ouvertures", "Ouvertures de sa page")}
-                <th scope="col">Compte HERACLES</th>
-                {admin && <th scope="col">Connexions</th>}
+                {intitule("compte", "Compte HERACLES")}
+                {admin && intitule("connexions", "Connexions")}
                 {intitule("candidats", "Candidat")}
                 <th scope="col">Loge du dossier</th>
                 <th scope="col">Invitation</th>
@@ -168,6 +292,28 @@ export default function TableauDesParrains({
                               présenté
                               {p.candidats > 1 ? "s" : ""}
                             </span>
+                            {/* Effacer le parrain à sa demande (0129) : la
+                                corbeille ouvre la fenêtre de confirmation,
+                                rendue par la page. Désigné par l'une de ses
+                                lignes, jamais par son adresse. */}
+                            {admin && (
+                              <>
+                                <br />
+                                <span className="gestes">
+                                  <Link
+                                    href={`/espace/parrains?effacer=${p.lignes[0].parrainage_id}`}
+                                    className="geste geste--retirer"
+                                    aria-label={`Effacer le parrain ${
+                                      p.prenom || p.nom ? nomComplet(p.prenom, p.nom) : p.email
+                                    }`}
+                                    title="Effacer ce parrain"
+                                    scroll={false}
+                                  >
+                                    <Corbeille />
+                                  </Link>
+                                </span>
+                              </>
+                            )}
                           </td>
                           <td rowSpan={n} className="maigre">
                             {p.logeDuParrain ?? "—"}
@@ -274,6 +420,16 @@ export default function TableauDesParrains({
                         <span className={`etat etat--${CLASSE_D_ETAT[l.etat]}`}>
                           {ETATS_DU_PARRAIN[l.etat]}
                         </span>
+                        {(() => {
+                          const jours = joursDAttente(l, maintenant);
+                          if (jours === null) return null;
+                          return (
+                            <>
+                              <br />
+                              <span className="maigre">{depuis(jours)}</span>
+                            </>
+                          );
+                        })()}
                         {l.candidat_cloture && (
                           <>
                             <br />
@@ -293,4 +449,9 @@ export default function TableauDesParrains({
       )}
     </>
   );
+}
+
+/** Le nom d'une pastille, pour la phrase « aucune ligne ». */
+function libelleDuFiltre(filtre: FiltreDesParrains): string {
+  return filtre === A_RELANCER ? "À relancer" : ETATS_DU_PARRAIN[filtre];
 }

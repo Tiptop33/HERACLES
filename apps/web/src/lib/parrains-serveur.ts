@@ -16,3 +16,18 @@ export async function listerLesParrains(): Promise<LigneDuTableau[]> {
   }
   return (data ?? []) as LigneDuTableau[];
 }
+
+/**
+ * La fiche référent de la personne connectée, pour « Moi » dans le menu
+ * « Référent » (0130). `null` pour qui n'en a pas — un administrateur sans
+ * fiche : le menu n'offre alors pas « Moi ».
+ */
+export async function monIdentifiantDeReferent(): Promise<string | null> {
+  const supabase = await supabaseServer();
+  const { data, error } = await supabase.rpc('referent_courant');
+  if (error) {
+    console.error('[parrains] référent courant illisible', error.code);
+    return null;
+  }
+  return typeof data === 'string' ? data : null;
+}

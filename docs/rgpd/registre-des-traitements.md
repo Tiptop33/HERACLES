@@ -60,6 +60,7 @@ traitements.
 | **Sous-traitants** | Hostinger, Brevo. |
 | **Transferts hors UE** | Aucun. |
 | **Durée de conservation** | Lien du parrain : valable 30 jours. Données de la présentation : ⚠️ *celle du dossier du candidat (§ 1).* |
+| **Effacement à la demande** | Depuis la migration 0129 (9 décembre 2026), l'administration efface un parrain depuis Suivi › Parrains (corbeille, puis confirmation). Son nom, son prénom, son adresse, son téléphone et sa loge sont retirés de toutes ses lignes, dans toutes les loges, ainsi que de la fiche des candidats et de la copie brute de Bubble (`bubble_brut`, dont seuls l'identifiant, les dates, l'auteur, la loge du référent et la présentation du candidat restent). Ses invitations sans candidat sont supprimées. La présentation des candidats (date, lien de parenté, urgence…) reste : c'est leur dossier. Il perd l'accès aux dossiers qu'il a présentés (`candidat.parrain_id`). Pour qu'une reprise de Bubble ne le ramène pas, la base garde dans `parrain_efface` l'**empreinte SHA-256 de son adresse**, jamais l'adresse, avec la date et le compte de l'administrateur ; table lisible par personne. ⚠️ *Son compte HERACLES, s'il en a un, n'est pas touché : il s'efface à part, dans Administration › Comptes (§ 3). Les courriels déjà envoyés restent chez Brevo selon sa propre durée de conservation (§ 4).* |
 | **Sécurité** | Le lien est le seul droit : seule son empreinte est conservée en base, il expire et ne sert qu'une fois. |
 
 ## 3. Les comptes des référents et la vie de la loge
@@ -240,3 +241,7 @@ seul).
 ses données, leur rectification ou leur suppression — à quelle adresse, sous
 quel délai (un mois), et qui le fait dans l'application. La case de
 consentement promet déjà que le candidat « peut demander leur suppression ».*
+
+Ce que l'application sait déjà faire : **effacer un parrain** à sa demande,
+par l'administration, depuis Suivi › Parrains (migration 0129, § 2).
+
