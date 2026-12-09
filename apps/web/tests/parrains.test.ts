@@ -16,6 +16,7 @@ import {
   compteDuTableau,
   filtrerLesParrains,
   filtrerParEtat,
+  lignesDeLExercice,
   regrouperParParrain,
   trierLesParrains,
   type LigneDuTableau,
@@ -576,5 +577,53 @@ describe("trier par compte HERACLES et par connexions", () => {
       "beaucoup@example.org",
       "sans@example.org",
     ]);
+  });
+});
+
+describe("lignes de l’exercice", () => {
+  const exercice = { debut: "2026-08-01", fin: "2027-07-31" };
+
+  it("garde une ligne invitée pendant l’exercice", () => {
+    expect(lignesDeLExercice([ligne({ cree_le: "2026-09-15T09:00:00Z" })], exercice)).toHaveLength(1);
+  });
+
+  it("écarte une ligne qui n’a rien vécu pendant l’exercice", () => {
+    expect(
+      lignesDeLExercice(
+        [ligne({ cree_le: "2026-03-01T09:00:00Z", presente_le: "2026-03-05T09:00:00Z", modifie_le: "2026-04-01T09:00:00Z" })],
+        exercice,
+      ),
+    ).toEqual([]);
+  });
+
+  it("garde une invitation d’avant l’exercice, relancée, présentée ou modifiée pendant", () => {
+    const avant = "2026-06-01T09:00:00Z";
+    const pendant = "2026-10-01T09:00:00Z";
+    expect(
+      lignesDeLExercice(
+        [
+          ligne({ cree_le: avant, relance_le: pendant }),
+          ligne({ cree_le: avant, presente_le: pendant }),
+          ligne({ cree_le: avant, candidature_completee_le: pendant }),
+          ligne({ cree_le: avant, modifie_le: pendant }),
+        ],
+        exercice,
+      ),
+    ).toHaveLength(4);
+  });
+
+  it("compte les bornes en jours de Paris, bornes comprises", () => {
+    // 31 juillet 2026 à 23 h 30 à Paris : encore la veille du début.
+    expect(lignesDeLExercice([ligne({ cree_le: "2026-07-31T21:30:00Z" })], exercice)).toEqual([]);
+    // 1er août 2026 à 0 h 30 à Paris, le 31 juillet en UTC : déjà dedans.
+    expect(lignesDeLExercice([ligne({ cree_le: "2026-07-31T22:30:00Z" })], exercice)).toHaveLength(1);
+    // 31 juillet 2027 à 23 h 30 à Paris : encore dedans.
+    expect(lignesDeLExercice([ligne({ cree_le: "2027-07-31T21:30:00Z" })], exercice)).toHaveLength(1);
+  });
+
+  it("rend tout quand l’exercice n’est pas réglé", () => {
+    const lignes = [ligne({ cree_le: "2020-01-01T09:00:00Z" })];
+    expect(lignesDeLExercice(lignes, { debut: null, fin: null })).toHaveLength(1);
+    expect(lignesDeLExercice(lignes, { debut: "2026-08-01", fin: null })).toHaveLength(1);
   });
 });

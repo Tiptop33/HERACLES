@@ -575,3 +575,57 @@ export function filtrerParLoge(parrains: readonly Parrain[], loge: string | null
   if (loge === null) return [...parrains];
   return garderLesLignes(parrains, (l) => l.loge_id === loge);
 }
+
+const JOUR_A_PARIS = new Intl.DateTimeFormat('fr-FR', {
+  timeZone: 'Europe/Paris',
+  day: '2-digit',
+  month: '2-digit',
+  year: 'numeric',
+});
+
+/** Le jour à Paris d'un horodatage, en « AAAA-MM-JJ », ou `null`. */
+function jourAParis(horodatage: string | null): string | null {
+  if (!horodatage) return null;
+  const date = new Date(horodatage);
+  if (Number.isNaN(date.getTime())) return null;
+  const [j, m, a] = JOUR_A_PARIS.format(date).split('/');
+  return `${a}-${m}-${j}`;
+}
+
+/**
+ * Les dates qui disent qu'une ligne a vécu : l'invitation, la relance, la
+ * présentation, la fiche complétée, la dernière modification.
+ */
+function activitesDeLaLigne(ligne: LigneDuTableau): (string | null)[] {
+  return [
+    ligne.cree_le,
+    ligne.relance_le,
+    ligne.presente_le,
+    ligne.candidature_completee_le,
+    ligne.modifie_le,
+  ];
+}
+
+/**
+ * Les lignes de l'exercice (demande du 9 décembre 2026) : celles dont l'une
+ * des activités tombe entre le début et la fin de l'exercice réglé dans
+ * Paramètres › Exercice, bornes comprises, en jours de Paris. Une invitation
+ * d'avant l'exercice, relancée ou présentée pendant, reste : rien d'utile ne
+ * disparaît.
+ *
+ * Sans exercice réglé, tout reste : mieux vaut un tableau complet qu'un
+ * tableau vide sans raison apparente.
+ */
+export function lignesDeLExercice(
+  lignes: readonly LigneDuTableau[],
+  exercice: { debut: string | null; fin: string | null },
+): LigneDuTableau[] {
+  const { debut, fin } = exercice;
+  if (!debut || !fin) return [...lignes];
+  return lignes.filter((l) =>
+    activitesDeLaLigne(l).some((d) => {
+      const jour = jourAParis(d);
+      return jour !== null && jour >= debut && jour <= fin;
+    }),
+  );
+}
