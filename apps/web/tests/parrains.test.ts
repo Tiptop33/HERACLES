@@ -1,0 +1,124 @@
+import { describe, expect, it } from 'vitest';
+import { cleDuParrain, compteDuTableau, regrouperParParrain, type LigneDuTableau } from '../src/lib/parrains';
+
+/** Une ligne de `les_parrains()`, fabriquée : aucune personne réelle. */
+function ligne(partiel: Partial<LigneDuTableau>): LigneDuTableau {
+  return {
+    parrainage_id: crypto.randomUUID(),
+    parrain_email: 'paul@example.org',
+    parrain_nom: null,
+    parrain_prenom: null,
+    parrain_telephone: null,
+    parrain_loge: null,
+    loge_nom: 'Lombez',
+    envoye_par_nom: null,
+    repris_de_bubble: false,
+    cree_le: '2026-10-01T09:00:00Z',
+    modifie_le: null,
+    relance_le: null,
+    presente_le: null,
+    ouvertures: 0,
+    premiere_ouverture_le: null,
+    derniere_ouverture_le: null,
+    etat: 'attente_parrain',
+    candidat_id: null,
+    candidat_numero: null,
+    candidat_nom: null,
+    candidat_prenom: null,
+    candidat_cree_le: null,
+    candidat_maj_le: null,
+    candidature_completee_le: null,
+    candidat_referent_nom: null,
+    candidat_cloture: null,
+    a_un_compte: false,
+    connexions: null,
+    derniere_connexion: null,
+    ...partiel,
+  };
+}
+
+describe('regrouperParParrain', () => {
+  it('reconnaît un parrain à son adresse, sans casse ni blancs', () => {
+    const parrains = regrouperParParrain([
+      ligne({ parrain_email: ' Paul@Example.org ' }),
+      ligne({ parrain_email: 'paul@example.org' }),
+      ligne({ parrain_email: 'eve@example.org' }),
+    ]);
+    expect(parrains.map((p) => p.cle).sort()).toEqual(['eve@example.org', 'paul@example.org']);
+    expect(parrains.find((p) => p.cle === 'paul@example.org')!.lignes).toHaveLength(2);
+    expect(cleDuParrain('  A@B.fr ')).toBe('a@b.fr');
+  });
+
+  it('additionne les ouvertures et garde la plus récente', () => {
+    const [p] = regrouperParParrain([
+      ligne({ ouvertures: 2, derniere_ouverture_le: '2026-11-02T10:00:00Z' }),
+      ligne({ ouvertures: 3, derniere_ouverture_le: '2026-11-20T10:00:00Z' }),
+    ]);
+    expect(p.ouvertures).toBe(5);
+    expect(p.derniereOuverture).toBe('2026-11-20T10:00:00Z');
+  });
+
+  it('ne prétend pas mesurer les ouvertures d’un parrain venu de Bubble', () => {
+    const [p] = regrouperParParrain([ligne({ repris_de_bubble: true, etat: 'repris' })]);
+    expect(p.ouvertures).toBeNull();
+  });
+
+  it('prend la première invitation et la dernière modification', () => {
+    const [p] = regrouperParParrain([
+      ligne({ cree_le: '2026-03-01T09:00:00Z', modifie_le: '2026-11-15T09:00:00Z' }),
+      ligne({ cree_le: '2026-10-01T09:00:00Z', modifie_le: '2026-10-02T09:00:00Z' }),
+    ]);
+    expect(p.premiereInvitation).toBe('2026-03-01T09:00:00Z');
+    expect(p.derniereModification).toBe('2026-11-15T09:00:00Z');
+  });
+
+  it('nomme le parrain par la ligne la plus récente qui porte son nom', () => {
+    const [p] = regrouperParParrain([
+      ligne({ cree_le: '2026-01-01T09:00:00Z', parrain_prenom: 'Paulo', parrain_nom: 'ANCIEN' }),
+      ligne({ cree_le: '2026-06-01T09:00:00Z', parrain_prenom: 'Paul', parrain_nom: 'NOUVEAU' }),
+      ligne({ cree_le: '2026-11-01T09:00:00Z' }),
+    ]);
+    expect([p.prenom, p.nom]).toEqual(['Paul', 'NOUVEAU']);
+    // Ses lignes, de la plus récente à la plus ancienne.
+    expect(p.lignes.map((l) => l.cree_le.slice(0, 7))).toEqual(['2026-11', '2026-06', '2026-01']);
+  });
+
+  it('compte les candidats présentés, pas les invitations sans réponse', () => {
+    const [p] = regrouperParParrain([
+      ligne({ candidat_id: crypto.randomUUID(), presente_le: '2026-10-02T09:00:00Z' }),
+      // Un dossier présenté mais hors de la vue de ce lecteur : il compte.
+      ligne({ presente_le: '2026-10-03T09:00:00Z' }),
+      ligne({}),
+    ]);
+    expect(p.candidats).toBe(2);
+  });
+
+  it('range le plus récemment modifié en tête', () => {
+    const parrains = regrouperParParrain([
+      ligne({ parrain_email: 'ancien@example.org', cree_le: '2026-01-01T09:00:00Z' }),
+      ligne({ parrain_email: 'recent@example.org', cree_le: '2026-12-01T09:00:00Z' }),
+    ]);
+    expect(parrains.map((p) => p.cle)).toEqual(['recent@example.org', 'ancien@example.org']);
+  });
+
+  it('laisse les connexions à null pour qui n’est pas administrateur', () => {
+    const [p] = regrouperParParrain([ligne({ a_un_compte: true, connexions: null })]);
+    expect(p.connexions).toBeNull();
+    const [q] = regrouperParParrain([
+      ligne({ a_un_compte: true, connexions: 4, derniere_connexion: '2026-11-20T13:00:00Z' }),
+    ]);
+    expect(q.connexions).toBe(4);
+  });
+
+  it('ignore une ligne sans adresse plutôt que d’en faire un parrain vide', () => {
+    expect(regrouperParParrain([ligne({ parrain_email: '  ' })])).toEqual([]);
+  });
+});
+
+describe('compteDuTableau', () => {
+  it('accorde', () => {
+    expect(compteDuTableau([])).toBe('aucun parrain pour l’instant');
+    const un = regrouperParParrain([ligne({ candidat_id: 'x', presente_le: '2026-10-02T09:00:00Z' })]);
+    expect(compteDuTableau(un)).toBe('1 parrain · 1 candidat présenté');
+  });
+});
