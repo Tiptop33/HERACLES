@@ -1,5 +1,5 @@
 -- ---------------------------------------------------------------------------
--- 0127 — les présentations des parrains qui ont présenté plusieurs candidats
+-- 0128 — les présentations des parrains qui ont présenté plusieurs candidats
 --
 -- Ce que ça change : la présentation qu'un parrain de Bubble a faite (lien de
 -- parenté, appartenance connue, « peut se dévoiler », urgence et son motif)
@@ -48,7 +48,31 @@ alter table public.parrainage add column if not exists presentation_revue_le tim
 
 comment on column public.parrainage.presentation_revue_le is
   'Pour une ligne reprise de Bubble : quand sa présentation a été attribuée '
-  'selon la règle de 0127. Renseignée, elle n''est plus revue.';
+  'selon la règle de 0128. Renseignée, elle n''est plus revue.';
+
+-- Une trace de la reprise, pas une donnée : elle ne doit pas dater la ligne
+-- dans le tableau des parrains (0127). Même chose pour la trace du
+-- rattachement (0125). Identique à 0127, à ces deux clés près.
+create or replace function public.parrainage_avant_modification()
+returns trigger
+language plpgsql
+as $$
+begin
+  if (to_jsonb(new) - 'ouvertures' - 'premiere_ouverture_le'
+                    - 'derniere_ouverture_le' - 'modifie_le'
+                    - 'presentation_revue_le' - 'parrain_rattache_le')
+     is distinct from
+     (to_jsonb(old) - 'ouvertures' - 'premiere_ouverture_le'
+                    - 'derniere_ouverture_le' - 'modifie_le'
+                    - 'presentation_revue_le' - 'parrain_rattache_le')
+  then
+    new.modifie_le := now();
+  else
+    new.modifie_le := old.modifie_le;
+  end if;
+  return new;
+end;
+$$;
 
 -- ---------------------------------------------------------------------------
 -- 2. À quel candidat la présentation d'une fiche `parrain` se rapporte
@@ -150,7 +174,7 @@ begin
          c.id,
          coalesce(c.loge_id, lr.id),
          b.donnees,
-         -- La présentation : au candidat que les dates désignent (0127).
+         -- La présentation : au candidat que les dates désignent (0128).
          c.id is not distinct from public.candidat_de_la_presentation_bubble(b.bubble_id)
     from public.bubble_brut b
     join public.candidat c on c.parrain_bubble_id = b.bubble_id
@@ -179,7 +203,7 @@ begin
            r.candidat_id,
            coalesce((r.d->>'Created Date')::timestamptz, now()),
            r.bubble_id,
-           -- Écrite d'emblée selon la règle de 0127 : rien à revoir.
+           -- Écrite d'emblée selon la règle de 0128 : rien à revoir.
            now()
       from pg_temp.parrain_repris r
       join public.candidat c on c.id = r.candidat_id

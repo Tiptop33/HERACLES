@@ -101,7 +101,7 @@ Sans secret configuré, la route répond `401` à tout le monde.
   (nom, prénom, téléphone, loge du parrain), sans jeton ; la présentation (lien,
   appartenance, se dévoiler, urgence) remplit les cases vides du candidat qu'elle
   décrit : le seul du parrain ou, s'il en a présenté plusieurs, celui créé autour de la
-  dernière modification de sa fiche (migration 0127). Bubble ne gardait qu'une
+  dernière modification de sa fiche (migration 0128). Bubble ne gardait qu'une
   présentation par parrain, la dernière : celles des candidats précédents d'un même
   parrain ont été écrasées dans Bubble et ne se retrouvent nulle part. Ces lignes n'apparaissent ni dans le
   tableau de suivi de *Nouveau candidat*, ni pour *Renvoyer au candidat*.
