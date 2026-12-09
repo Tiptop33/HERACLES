@@ -4,6 +4,7 @@ import {
   VUES,
   chercher,
   estVue,
+  estTriDesCandidats,
   filtrerParVue,
   lireDesignation,
   lireFiche,
@@ -13,8 +14,12 @@ import {
   puisJeCloturerDesDossiers,
   resumeDeLaVue,
   sousTitreDuRang,
+  TRIS_DES_CANDIDATS,
+  trierLesCandidats,
   vueDOuverture,
   type LigneCandidat,
+  type SensDuTriDesCandidats,
+  type TriDesCandidats,
   type Vue,
 } from '@/lib/poste';
 import { dateEnLettres, initiales, nomComplet } from '@/lib/format';
@@ -75,6 +80,10 @@ type Parametres = {
   cvanonyme?: string | string[];
   /** La nature préparée pour la prochaine note du suivi : « Appel », après un appel. */
   nature?: string | string[];
+  /** Le tri de la liste : `numero`, `nom`, `ville` ou `referent` ; absent, l'ordre de la base. */
+  tri?: string | string[];
+  /** « decroissant » renverse le tri ; absent, il est croissant. */
+  sens?: string | string[];
 };
 
 /**
@@ -165,6 +174,12 @@ export default async function PosteDeTravail({
   // La nature préparée : seulement l'une de celles que l'application propose.
   // Une adresse fabriquée ne fait pas écrire autre chose dans le champ.
   const naturePreparee = NATURES.find((n) => n === premier(parametres.nature)) ?? null;
+  // Le tri de la liste, lui aussi dans l'adresse : seulement l'un de ceux que
+  // l'écran propose. Sans tri, l'ordre de la base — famille, puis numéro.
+  const demandeTri = premier(parametres.tri);
+  const tri: TriDesCandidats | null = estTriDesCandidats(demandeTri) ? demandeTri : null;
+  const sens: SensDuTriDesCandidats =
+    tri && premier(parametres.sens) === 'decroissant' ? 'decroissant' : 'croissant';
 
   const tous = await listerCandidatsDeLaLoge();
 
@@ -192,7 +207,8 @@ export default async function PosteDeTravail({
   const vue: Vue = estVue(demandee) ? demandee : ouverture;
 
   const deLaVue = filtrerParVue(tous, vue);
-  const lignes = chercher(deLaVue, recherche);
+  const trouvees = chercher(deLaVue, recherche);
+  const lignes = tri ? trierLesCandidats(trouvees, tri, sens) : trouvees;
 
   // La fiche se demande à la base, jamais à la liste : on ne se sert pas de ce
   // qu'un écran a déjà chargé pour décider de ce qu'un autre a le droit de
@@ -285,6 +301,8 @@ export default async function PosteDeTravail({
     if (demande) p.set('fiche', demande);
     if (onglet !== 'profil') p.set('onglet', onglet);
     if (corrige) p.set('note', corrige);
+    if (tri) p.set('tri', tri);
+    if (tri && sens === 'decroissant') p.set('sens', sens);
     // `erreur` n'est pas repris : il vaut pour l'envoi qui vient d'échouer, et
     // le traîner d'un clic à l'autre ferait porter le refus à un autre geste.
 
@@ -333,6 +351,8 @@ export default async function PosteDeTravail({
             {vue !== ouverture && <input type="hidden" name="vue" value={vue} />}
             {demande && <input type="hidden" name="fiche" value={demande} />}
             {onglet !== 'profil' && <input type="hidden" name="onglet" value={onglet} />}
+            {tri && <input type="hidden" name="tri" value={tri} />}
+            {tri && sens === 'decroissant' && <input type="hidden" name="sens" value={sens} />}
             <input
               className="recherche"
               type="search"
@@ -361,6 +381,46 @@ export default async function PosteDeTravail({
               </Link>
             ))}
           </div>
+
+          {/* Les tris (demande du 9 décembre 2026) : un clic trie la liste
+              entière, un second renverse le sens. Des liens et non des
+              boutons : le tri vit dans l'adresse, comme la vue et la
+              recherche, et l'écran se passe toujours de script. */}
+          <nav className="poste-tri" aria-label="Trier la liste">
+            <span className="maigre">Trier :</span>
+            {TRIS_DES_CANDIDATS.map(({ valeur, libelle }, i) => {
+              const actif = tri === valeur;
+              const suivant: SensDuTriDesCandidats =
+                actif && sens === 'croissant' ? 'decroissant' : 'croissant';
+              return (
+                <span key={valeur}>
+                  {i > 0 && (
+                    <span className="poste-tri-separateur" aria-hidden="true">
+                      ·
+                    </span>
+                  )}
+                  <Link
+                    href={adresse({ tri: valeur, sens: suivant === 'decroissant' ? suivant : null })}
+                    className={`poste-tri-lien${actif ? ' poste-tri-lien--actif' : ''}`}
+                    aria-current={actif ? 'true' : undefined}
+                    title={`Trier par ${libelle === 'N°' ? 'numéro' : libelle.toLowerCase()}, ordre ${
+                      suivant === 'croissant' ? 'croissant' : 'décroissant'
+                    }`}
+                  >
+                    {libelle}
+                    {actif && (
+                      <>
+                        <span aria-hidden="true">{sens === 'croissant' ? ' ▲' : ' ▼'}</span>
+                        <span className="visuellement-cache">
+                          {sens === 'croissant' ? ', croissant' : ', décroissant'}
+                        </span>
+                      </>
+                    )}
+                  </Link>
+                </span>
+              );
+            })}
+          </nav>
         </div>
 
         {tous.length === 0 ? (
