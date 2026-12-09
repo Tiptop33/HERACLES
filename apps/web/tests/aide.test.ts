@@ -752,6 +752,7 @@ describe('l’aide pour retirer une photo', () => {
     const sources = [
       readFileSync(join(SRC, 'app', 'mon-compte', 'FormulaireProfil.tsx'), 'utf8'),
       readFileSync(join(SRC, 'components', 'PortraitDeposable.tsx'), 'utf8'),
+      readFileSync(join(SRC, 'components', 'ChoixDuFond.tsx'), 'utf8'),
     ].join('\n');
     for (const parcours of compte) {
       expect(parcours.destination, parcours.id).toBeNull();
@@ -784,6 +785,8 @@ describe('l’aide pour retirer une photo', () => {
     ['comment changer ma photo', 'compte-photo'],
     ['retirer ma photo', 'compte-retirer-photo'],
     ['changer mon numéro de téléphone', 'compte-profil'],
+    ['passer en mode sombre', 'compte-fond'],
+    ['mettre un fond clair', 'compte-fond'],
   ])('sur « Mon compte », « %s » mène à %s', (question, attendu) => {
     expect(chercherDesParcours(question, compte)[0]?.id).toBe(attendu);
   });

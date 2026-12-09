@@ -77,6 +77,7 @@ const COURTS: Record<string, string> = {
   'compte-profil': 'Corrigez vos informations ici, puis enregistrez.',
   'compte-photo': 'Glissez une image sur le portrait, ou touchez-le deux fois. Elle remplace l’ancienne.',
   'compte-retirer-photo': '« Retirer » efface la photo après confirmation. Rien ne défait ce geste.',
+  'compte-fond': 'Clair, sombre, ou comme l’appareil : appliqué au toucher, sur cet appareil seulement.',
   'candidat-offres': 'Les offres de vos secteurs. Touchez-en une pour la lire en entier.',
   'candidat-departements': 'Touchez un département pour l’ajouter ou le retirer. Votre choix est gardé.',
   'candidat-secteurs': 'Vos secteurs décident de vos offres. Votre référent confirme ceux que vous ajoutez.',
@@ -219,6 +220,13 @@ const COMPTE: readonly Parcours[] = [
     'retirer-photo',
     '« Retirer », sous votre portrait, ouvre une fenêtre de confirmation. Le fichier est alors effacé et votre fiche n’a plus de visage : rien ne défait ce geste. Pour changer de photo sans la perdre, déposez-en simplement une autre.',
     'Pas de bouton « Retirer » : votre fiche n’a pas de photo en ce moment.',
+  ),
+  surLaPage(
+    'compte-fond',
+    'Passer en fond clair ou sombre',
+    ['fond d’écran', 'fond', 'thème', 'sombre', 'clair', 'mode sombre', 'mode nuit', 'mode clair', 'noir', 'blanc', 'couleur de l’écran'],
+    'fond-d-ecran',
+    'Choisissez ici le fond de l’application : clair, sombre, ou « Automatique », qui suit le réglage de votre appareil. Le changement se voit aussitôt, sans rien enregistrer. Il ne vaut que pour ce navigateur : sur un autre appareil, refaites le choix.',
   ),
 ];
 
