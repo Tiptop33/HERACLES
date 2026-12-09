@@ -75,8 +75,10 @@
   --barre-h: calc(3.3rem + 1px);
 }
 
+/* Le thème sombre : celui de l'appareil, sauf si ce navigateur a choisi
+   « Clair » dans Paramètres › Fond d'écran (lib/fond-d-ecran.ts). */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-fond='clair']) {
     color-scheme: dark;
     --fond: #0d141c;
     --surface: #141e29;
@@ -113,6 +115,46 @@
     --famille-stage: #63d17c;
     --famille-changement: #e58cc0;
   }
+}
+
+/* Le même thème, imposé par « Sombre » quel que soit l'appareil. Les deux
+   blocs doivent rester identiques : un test y veille (fond-d-ecran.test.ts). */
+:root[data-fond='sombre'] {
+  color-scheme: dark;
+  --fond: #0d141c;
+  --surface: #141e29;
+  --surface-creuse: #1a2733;
+  --bordure: #283747;
+  --bordure-nette: #3c4f63;
+  --encre: #e7eef6;
+  --encre-douce: #9dadbe;
+  --encre-tres-douce: #74879b;
+  --referent: #5ec8a4;
+  --referent-clair: #0f2a22;
+  --marque: #56b3d4;
+  --sur-marque: #06222e;
+  --candidat: #56b3d4;
+  --candidat-clair: #102b36;
+  --sur-candidat: #06222e;
+  --attention: #e0a95e;
+  --attention-clair: #2b2114;
+  --clos: #b0a2d8;
+  --clos-clair: #221d30;
+  --alerte: #f2867c;
+  --alerte-clair: #2a1614;
+  --alerte-bordure: #5c2b26;
+
+  /* Les mêmes quatre familles, éclaircies : sur un fond sombre, un bleu à
+     #2563c9 disparaît dans la bordure du rang. */
+  --famille-emploi: #79a9f2;
+  /* Le saumon d'abord posé ici tirait vers l'orange, et les deux se
+     confondaient plus encore qu'en thème clair. Un rouge franc, éclairci. */
+  --famille-alternance: #ff868b;
+  /* Un vert franc plutôt que le vert-de-gris du référent, qui vit dans les
+     étiquettes d'état : deux verts proches diraient deux choses différentes
+     sur le même écran. */
+  --famille-stage: #63d17c;
+  --famille-changement: #e58cc0;
 }
 
 * {
@@ -334,9 +376,13 @@ h3 {
    touche que le noir, et laisse la transparence intacte. Sur un emblème en
    couleurs, elle ne conviendrait pas. */
 @media (prefers-color-scheme: dark) {
-  .logo img {
+  :root:not([data-fond='clair']) .logo img {
     filter: invert(1);
   }
+}
+
+:root[data-fond='sombre'] .logo img {
+  filter: invert(1);
 }
 
 .logo--petit {

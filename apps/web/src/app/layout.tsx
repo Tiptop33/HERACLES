@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import { cheminIconeApple, cheminLogo } from '@/lib/logo';
+import { SCRIPT_DU_FOND } from '@/lib/fond-d-ecran';
 import './globals.css';
 
 export const metadata: Metadata = {
@@ -30,7 +31,15 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="fr">
+    // `suppressHydrationWarning` : le script ci-dessous pose `data-fond` avant
+    // React, qui ne le trouve pas dans son rendu serveur. Ne vaut que pour cet
+    // élément, pas pour ses enfants.
+    <html lang="fr" suppressHydrationWarning>
+      <head>
+        {/* Le fond d'écran choisi dans Paramètres › Fond d'écran, posé avant
+            le premier affichage — voir `lib/fond-d-ecran.ts`. */}
+        <script dangerouslySetInnerHTML={{ __html: SCRIPT_DU_FOND }} />
+      </head>
       <body>{children}</body>
     </html>
   );

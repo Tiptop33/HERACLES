@@ -1627,6 +1627,13 @@ export const PARCOURS: readonly Parcours[] = [
     'loges-du-reseau',
     'Dans le menu des paramètres, « Loges de Guyenne et Gascogne » : les 73 loges, leur Secrétaire, et le lien qui lui permet de cocher les secteurs d’activité de sa loge. Chaque changement s’enregistre aussitôt.',
   ),
+  versUneRubrique(
+    'parametres-fond-d-ecran',
+    'Passer en fond clair ou sombre',
+    ['fond d’écran', 'fond', 'thème', 'sombre', 'clair', 'mode sombre', 'mode nuit', 'noir', 'blanc'],
+    'fond-d-ecran',
+    '« Fond d’écran » : clair, sombre, ou comme l’appareil. Le choix vaut pour ce navigateur et s’applique aussitôt.',
+  ),
 ];
 
 /** Les parcours qu'un rôle peut suivre — on ne guide pas vers une porte fermée. */
