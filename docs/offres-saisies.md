@@ -16,6 +16,7 @@ Décisions du 27 novembre 2026, posées une par une :
 | Où | Quoi |
 | --- | --- |
 | L'écran « Offres internes » | le titre, puis une **liste simple** — ni recherche ni filtre : elles sont peu nombreuses |
+| Au-dessus de la liste | **« Trier : Date de parution · Intitulé · Entreprise · Lieu »** (9 décembre 2026) : un clic trie les deux listes de l'écran, un second renverse le sens, « Ordre par défaut » rend l'ordre de la base. Le tri vit dans l'adresse (`?tri=lieu&sens=decroissant`) et se garde quand une offre s'ouvre ou se referme |
 | En tête de la liste « Offres d'emploi en cours » | **« + Saisir une offre »**, qui ouvre la fenêtre de saisie — flottante, non modale, une colonne |
 | Dans la liste | les offres saisies en ligne, de tous les référents, avec **l'étiquette de leur type** avant la date : Emploi (bleu), Stage (vert), Alternance (rouge) — les couleurs des familles de recherche. La même étiquette les distingue dans la liste de l'accueil |
 | Dans son détail | le type et le contrat (« Emploi — CDD »), la durée, le secteur, la description, le contact, et **« Voir l'annonce »** si un lien est donné |
@@ -107,7 +108,7 @@ parvient aussi au candidat qui cherche dans l'une de ses divisions.
 | Écran | Adresse | Ce qu'il montre | Lecture en base |
 | --- | --- | --- | --- |
 | **Offres internes** | `/espace/offres-internes` | les offres saisies — saisie, gestes, offres sorties de la liste | `offres_internes_en_cours()`, `offres_saisies_echues()` |
-| **France Travail** | `/espace/france-travail` | les offres de France Travail seulement — recherche, départements, secteur | `offres_en_cours(…)`, `filtres_des_offres()` |
+| **France Travail** | `/espace/france-travail` | les offres de France Travail seulement — recherche, départements, secteur, tri | `offres_en_cours_triees(…)` (0131), `filtres_des_offres()` |
 
 Le 27 novembre au matin, la saisie a d'abord été mise sur l'écran des offres
 de France Travail ; rectifié le jour même (« offres externes, c'est plutôt

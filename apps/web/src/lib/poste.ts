@@ -5,6 +5,7 @@ import {
 } from './candidats-refermes';
 import { initiales } from './format';
 import { supabaseServer } from './supabase-server';
+import { comparerPourLeTri, texteOuRien, type OptionDeTri, type SensDuTri } from './tri';
 import {
   estArchive,
   estCloture,
@@ -278,27 +279,14 @@ export function chercher(lignes: LigneCandidat[], recherche: string): LigneCandi
  * recherche, puis par numéro. Un tri demandé range la liste entière, familles
  * mêlées — le liseré de couleur de chaque rang dit toujours la sienne.
  */
-export const TRIS_DES_CANDIDATS = [
-  { valeur: 'numero', libelle: 'N°' },
-  { valeur: 'nom', libelle: 'Nom' },
-  { valeur: 'ville', libelle: 'Ville' },
-  { valeur: 'referent', libelle: 'Référent' },
-] as const;
+export type TriDesCandidats = 'numero' | 'nom' | 'ville' | 'referent';
 
-export type TriDesCandidats = (typeof TRIS_DES_CANDIDATS)[number]['valeur'];
-export type SensDuTriDesCandidats = 'croissant' | 'decroissant';
-
-export function estTriDesCandidats(valeur: unknown): valeur is TriDesCandidats {
-  return TRIS_DES_CANDIDATS.some((t) => t.valeur === valeur);
-}
-
-const COLLATION_DES_CANDIDATS = new Intl.Collator('fr', { sensitivity: 'base', numeric: true });
-
-/** Un texte vide ne compte pas comme une valeur. */
-function texteOuRien(valeur: string | null | undefined): string | null {
-  const t = valeur?.trim();
-  return t ? t : null;
-}
+export const TRIS_DES_CANDIDATS: readonly OptionDeTri<TriDesCandidats>[] = [
+  { valeur: 'numero', libelle: 'N°', titre: 'Trier par numéro', premierSens: 'croissant' },
+  { valeur: 'nom', libelle: 'Nom', titre: 'Trier par nom', premierSens: 'croissant' },
+  { valeur: 'ville', libelle: 'Ville', titre: 'Trier par ville', premierSens: 'croissant' },
+  { valeur: 'referent', libelle: 'Référent', titre: 'Trier par référent', premierSens: 'croissant' },
+];
 
 /** Le nom tel que la liste l'affiche, « NOM Prénom » ; `null` s'il n'y en a pas. */
 function nomOuRien(l: LigneCandidat): string | null {
@@ -318,12 +306,6 @@ function valeurDuTri(l: LigneCandidat, tri: TriDesCandidats): string | number | 
   }
 }
 
-function comparerValeurs(a: string | number, b: string | number): number {
-  return typeof a === 'number' && typeof b === 'number'
-    ? a - b
-    : COLLATION_DES_CANDIDATS.compare(String(a), String(b));
-}
-
 /**
  * Range les candidats selon un critère, dans un sens. Les cases vides (pas de
  * numéro, de ville, de référent) restent en fin de liste dans les deux sens :
@@ -334,23 +316,12 @@ function comparerValeurs(a: string | number, b: string | number): number {
 export function trierLesCandidats(
   lignes: readonly LigneCandidat[],
   tri: TriDesCandidats,
-  sens: SensDuTriDesCandidats,
+  sens: SensDuTri,
 ): LigneCandidat[] {
-  const signe = sens === 'croissant' ? 1 : -1;
   return [...lignes].sort((a, b) => {
-    const va = valeurDuTri(a, tri);
-    const vb = valeurDuTri(b, tri);
-    if (va === null || vb === null) {
-      if (va !== vb) return va === null ? 1 : -1;
-    } else {
-      const ecart = comparerValeurs(va, vb);
-      if (ecart !== 0) return ecart * signe;
-    }
-    if (tri === 'nom') return 0;
-    const na = nomOuRien(a);
-    const nb = nomOuRien(b);
-    if (na === null || nb === null) return na === nb ? 0 : na === null ? 1 : -1;
-    return COLLATION_DES_CANDIDATS.compare(na, nb);
+    const ecart = comparerPourLeTri(valeurDuTri(a, tri), valeurDuTri(b, tri), sens);
+    if (ecart !== 0 || tri === 'nom') return ecart;
+    return comparerPourLeTri(nomOuRien(a), nomOuRien(b), 'croissant');
   });
 }
 
