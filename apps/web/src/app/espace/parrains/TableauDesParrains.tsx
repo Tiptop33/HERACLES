@@ -1,9 +1,12 @@
 'use client';
 
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useState } from 'react';
+import { Corbeille } from '@/components/Icones';
 import { dateEnLettres, heureEnClair, nomComplet } from '@/lib/format';
 import { CLASSE_D_ETAT, ETATS_DU_PARRAIN, filtrerLesParrains, type Parrain } from '@/lib/parrains';
+import FenetreDeSuppressionDuParrain from './FenetreDeSuppressionDuParrain';
 
 /**
  * Le tableau des parrains et sa recherche (demande du 9 décembre 2026).
@@ -12,17 +15,65 @@ import { CLASSE_D_ETAT, ETATS_DU_PARRAIN, filtrerLesParrains, type Parrain } fro
  * celle des Archives : les lignes sont déjà là, lues sous RLS par la page.
  * On cherche un parrain par son nom, son adresse, son téléphone, sa loge, ou
  * par le nom ou le numéro d'un des candidats qu'il a présentés.
+ *
+ * La corbeille, devant le nom du parrain (migration 0129), ouvre une fenêtre
+ * de confirmation flottante : rien ne part sans elle. Elle n'apparaît qu'à
+ * qui peut supprimer ; la base le redemande de toute façon.
  */
 export default function TableauDesParrains({
   parrains,
   admin,
+  peutSupprimer,
 }: {
   parrains: Parrain[];
   /** La colonne des connexions à HERACLES n'existe que pour l'administration. */
   admin: boolean;
+  /** Administration, Vénérable Maître ou Secrétaire : la corbeille se montre. */
+  peutSupprimer: boolean;
 }) {
+  const router = useRouter();
   const [recherche, setRecherche] = useState('');
   const trouves = filtrerLesParrains(parrains, recherche);
+
+  // Le parrain dont la suppression attend confirmation.
+  const [aSupprimer, setASupprimer] = useState<Parrain | null>(null);
+  const [enCours, setEnCours] = useState(false);
+  const [erreur, setErreur] = useState<string | null>(null);
+
+  function ouvrir(p: Parrain) {
+    setErreur(null);
+    setASupprimer(p);
+  }
+
+  function fermer() {
+    if (enCours) return;
+    setASupprimer(null);
+    setErreur(null);
+  }
+
+  async function confirmer() {
+    if (!aSupprimer || enCours) return;
+    setEnCours(true);
+    setErreur(null);
+    try {
+      const reponse = await fetch('/api/parrains/supprimer', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ lignes: aSupprimer.lignes.map((l) => l.parrainage_id) }),
+      });
+      if (!reponse.ok) {
+        const corps = (await reponse.json().catch(() => null)) as { erreur?: string } | null;
+        setErreur(corps?.erreur ?? 'Le parrain n’a pas pu être supprimé.');
+        return;
+      }
+      setASupprimer(null);
+      router.refresh();
+    } catch {
+      setErreur('Le service ne répond pas. Réessayez dans un instant.');
+    } finally {
+      setEnCours(false);
+    }
+  }
 
   return (
     <>
@@ -71,10 +122,22 @@ export default function TableauDesParrains({
                       {i === 0 && (
                         <>
                           <td rowSpan={n}>
-                            <strong>
-                              {p.prenom || p.nom ? nomComplet(p.prenom, p.nom) : 'Nom non donné'}
-                            </strong>
-                            <br />
+                            <div className="parrain-nom">
+                              {peutSupprimer && (
+                                <button
+                                  type="button"
+                                  className="geste geste--retirer"
+                                  onClick={() => ouvrir(p)}
+                                  aria-label={`Supprimer le parrain ${nomDuParrain(p)}`}
+                                  title="Supprimer ce parrain"
+                                >
+                                  <Corbeille />
+                                </button>
+                              )}
+                              <strong>
+                                {p.prenom || p.nom ? nomComplet(p.prenom, p.nom) : 'Nom non donné'}
+                              </strong>
+                            </div>
                             <a className="maigre" href={`mailto:${p.email}`}>
                               {p.email}
                             </a>
@@ -192,6 +255,24 @@ export default function TableauDesParrains({
           </table>
         </div>
       )}
+
+      {aSupprimer && (
+        <FenetreDeSuppressionDuParrain
+          key={aSupprimer.cle}
+          nom={nomDuParrain(aSupprimer)}
+          lignes={aSupprimer.lignes.length}
+          candidats={aSupprimer.candidats}
+          enCours={enCours}
+          erreur={erreur}
+          confirmer={confirmer}
+          fermer={fermer}
+        />
+      )}
     </>
   );
+}
+
+/** Le nom du parrain pour la fenêtre, ou son adresse s'il n'en a pas donné. */
+function nomDuParrain(p: Parrain): string {
+  return p.prenom || p.nom ? nomComplet(p.prenom, p.nom) : p.email;
 }

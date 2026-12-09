@@ -1334,6 +1334,30 @@ tbody tr:focus-within {
   border-right: 1px solid var(--bordure);
 }
 
+/* La corbeille devant le nom du parrain (0129), sur la même ligne. */
+.tableau-des-parrains .parrain-nom {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+/* Sa fenêtre de confirmation : flottante, en haut à droite tant qu'on ne
+   l'a pas déplacée. */
+.flottante.fenetre-suppression-parrain {
+  top: 5rem;
+  right: 1rem;
+}
+
+.fenetre-suppression-parrain .flottante-corps p {
+  margin: 0;
+}
+
+.fenetre-suppression-parrain .fenetre-offre-fermer {
+  border: 0;
+  background: none;
+  font: inherit;
+}
+
 /* Seize colonnes : leurs titres passent à la ligne, sans quoi le tableau
    réclame 2 100 px et défile même sur un grand écran. Repliés, ils le
    ramènent à 1 600 px environ, alignés en bas de l'en-tête. */

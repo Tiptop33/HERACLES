@@ -3,6 +3,7 @@ import { compteDuTableau, regrouperParParrain } from '@/lib/parrains';
 import { listerLesParrains } from '@/lib/parrains-serveur';
 import { exigerProfil } from '@/lib/profil';
 import { accueilDuRole } from '@/lib/roles';
+import { supabaseServer } from '@/lib/supabase-server';
 import TableauDesParrains from './TableauDesParrains';
 
 export const metadata = { title: 'Parrains — HERACLES' };
@@ -27,7 +28,15 @@ export default async function Parrains() {
   if (profil.role !== 'referent' && profil.role !== 'admin') redirect(accueilDuRole(profil.role));
   const admin = profil.role === 'admin';
 
-  const parrains = regrouperParParrain(await listerLesParrains());
+  // La corbeille ne se montre qu'à qui peut s'en servir (0129) ; la base le
+  // redemande à la suppression. Une erreur de lecture la cache.
+  const supabase = await supabaseServer();
+  const [lignes, droit] = await Promise.all([
+    listerLesParrains(),
+    supabase.rpc('puis_je_supprimer_des_parrains'),
+  ]);
+  const parrains = regrouperParParrain(lignes);
+  const peutSupprimer = droit.data === true;
 
   return (
     <main className="corps corps--large">
@@ -46,7 +55,7 @@ export default async function Parrains() {
         en ajouter une.
       </p>
 
-      {parrains.length > 0 && <TableauDesParrains parrains={parrains} admin={admin} />}
+      {parrains.length > 0 && <TableauDesParrains parrains={parrains} admin={admin} peutSupprimer={peutSupprimer} />}
     </main>
   );
 }
