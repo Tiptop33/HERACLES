@@ -4,7 +4,16 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { Corbeille } from '@/components/Icones';
 import { dateAbregee, heureEnClair, nomComplet } from '@/lib/format';
-import { CLASSE_D_ETAT, ETATS_DU_PARRAIN, filtrerLesParrains, type Parrain } from '@/lib/parrains';
+import {
+  CLASSE_D_ETAT,
+  ETATS_DU_PARRAIN,
+  ORDRE_DES_ETATS,
+  compterParEtat,
+  filtrerLesParrains,
+  filtrerParEtat,
+  type EtatDuParrain,
+  type Parrain,
+} from '@/lib/parrains';
 
 /**
  * Le tableau des parrains et sa recherche (demande du 9 décembre 2026).
@@ -13,6 +22,12 @@ import { CLASSE_D_ETAT, ETATS_DU_PARRAIN, filtrerLesParrains, type Parrain } fro
  * celle des Archives : les lignes sont déjà là, lues sous RLS par la page.
  * On cherche un parrain par son nom, son adresse, son téléphone, sa loge, ou
  * par le nom ou le numéro d'un des candidats qu'il a présentés.
+ *
+ * Sous la recherche, les pastilles du filtre par état (même demande) : une
+ * seule active à la fois, « Tous » par défaut. Leur chiffre compte les lignes
+ * de chaque état parmi celles que la recherche a gardées. Un état choisi ne
+ * laisse sous chaque parrain que ses lignes de cet état ; le parrain garde
+ * son total de candidats présentés.
  */
 export default function TableauDesParrains({
   parrains,
@@ -26,7 +41,11 @@ export default function TableauDesParrains({
   admin: boolean;
 }) {
   const [recherche, setRecherche] = useState('');
-  const trouves = filtrerLesParrains(parrains, recherche);
+  const [etat, setEtat] = useState<EtatDuParrain | null>(null);
+  const cherches = filtrerLesParrains(parrains, recherche);
+  const comptes = compterParEtat(cherches);
+  const total = ORDRE_DES_ETATS.reduce((n, e) => n + comptes[e], 0);
+  const trouves = filtrerParEtat(cherches, etat);
 
   return (
     <>
@@ -38,11 +57,39 @@ export default function TableauDesParrains({
         placeholder="Chercher un parrain ou un candidat…"
         aria-label="Chercher un parrain ou un candidat"
         data-aide="recherche-des-parrains"
-        style={{ marginBottom: '0.9rem' }}
+        style={{ marginBottom: '0.6rem' }}
       />
 
+      <div className="filtres-des-parrains" role="group" aria-label="Filtrer par état">
+        <button
+          type="button"
+          className="filtre"
+          aria-pressed={etat === null}
+          onClick={() => setEtat(null)}
+        >
+          Tous {total}
+        </button>
+        {ORDRE_DES_ETATS.map((e) => (
+          <button
+            key={e}
+            type="button"
+            className="filtre"
+            aria-pressed={etat === e}
+            onClick={() => setEtat(e)}
+          >
+            {ETATS_DU_PARRAIN[e]} {comptes[e]}
+          </button>
+        ))}
+      </div>
+
       {trouves.length === 0 ? (
-        <p className="aide">Aucun parrain ne correspond à « {recherche.trim()} ».</p>
+        <p className="aide">
+          {recherche.trim()
+            ? `Aucun parrain ne correspond à « ${recherche.trim()} »${
+                etat ? ` dans l’état « ${ETATS_DU_PARRAIN[etat]} »` : ''
+              }.`
+            : `Aucune ligne dans l’état « ${etat ? ETATS_DU_PARRAIN[etat] : ''} ».`}
+        </p>
       ) : (
         <div className="tableau-enveloppe" data-aide="tableau-des-parrains">
           <table className="tableau-des-parrains">

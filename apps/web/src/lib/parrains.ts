@@ -234,3 +234,47 @@ export function filtrerLesParrains(parrains: readonly Parrain[], recherche: stri
 function sansAccents(texte: string): string {
   return texte.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 }
+
+/**
+ * L'ordre des pastilles du filtre par état (demande du 9 décembre 2026) :
+ * ce qui attend une action d'abord, puis ce qui est fait, puis ce qui est
+ * clos. Les libellés sont ceux de la colonne « État » : aucun mot nouveau.
+ */
+export const ORDRE_DES_ETATS: readonly EtatDuParrain[] = [
+  'attente_parrain',
+  'attente_candidat',
+  'complete',
+  'repris',
+  'expire',
+  'revoque',
+];
+
+/**
+ * Le nombre de lignes de chaque état, sur les parrains donnés — ceux que la
+ * recherche a gardés : le chiffre d'une pastille dit ce qu'un clic montrera.
+ */
+export function compterParEtat(parrains: readonly Parrain[]): Record<EtatDuParrain, number> {
+  const comptes = Object.fromEntries(ORDRE_DES_ETATS.map((e) => [e, 0])) as Record<
+    EtatDuParrain,
+    number
+  >;
+  for (const p of parrains) for (const l of p.lignes) comptes[l.etat] += 1;
+  return comptes;
+}
+
+/**
+ * Ne garde, sous chaque parrain, que les lignes de l'état choisi ; un parrain
+ * sans aucune ligne de cet état disparaît. `null` rend tout.
+ *
+ * Le parrain garde ses chiffres d'ensemble — candidats présentés, ouvertures,
+ * dates : on a filtré ce qu'on montre, pas ce qu'il a fait.
+ */
+export function filtrerParEtat(parrains: readonly Parrain[], etat: EtatDuParrain | null): Parrain[] {
+  if (etat === null) return [...parrains];
+  const gardes: Parrain[] = [];
+  for (const p of parrains) {
+    const lignes = p.lignes.filter((l) => l.etat === etat);
+    if (lignes.length > 0) gardes.push({ ...p, lignes });
+  }
+  return gardes;
+}

@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
   cleDuParrain,
+  compterParEtat,
   compteDuTableau,
   filtrerLesParrains,
+  filtrerParEtat,
   regrouperParParrain,
   type LigneDuTableau,
 } from '../src/lib/parrains';
@@ -182,5 +184,45 @@ describe('filtrerLesParrains', () => {
   it('exige que chaque mot se trouve', () => {
     expect(cles('hélène bob')).toEqual(['helene@example.org']);
     expect(cles('hélène samatan')).toEqual([]);
+  });
+});
+
+describe('filtrer par état', () => {
+  const parrains = regrouperParParrain([
+    ligne({ parrain_email: 'paul@example.org', etat: 'complete', candidat_id: 'c1', presente_le: '2026-10-02T09:00:00Z' }),
+    ligne({ parrain_email: 'paul@example.org', etat: 'attente_candidat', candidat_id: 'c2', presente_le: '2026-10-03T09:00:00Z' }),
+    ligne({ parrain_email: 'paul@example.org', etat: 'attente_parrain' }),
+    ligne({ parrain_email: 'vera@example.org', etat: 'complete', candidat_id: 'c3', presente_le: '2026-10-04T09:00:00Z' }),
+  ]);
+
+  it('compte les lignes de chaque état, zéro compris', () => {
+    expect(compterParEtat(parrains)).toEqual({
+      attente_parrain: 1,
+      attente_candidat: 1,
+      complete: 2,
+      repris: 0,
+      expire: 0,
+      revoque: 0,
+    });
+  });
+
+  it('rend tout sans état choisi', () => {
+    expect(filtrerParEtat(parrains, null)).toEqual(parrains);
+  });
+
+  it('ne garde que les lignes de l’état choisi, et les parrains qui en ont', () => {
+    const gardes = filtrerParEtat(parrains, 'attente_candidat');
+    expect(gardes.map((p) => p.cle)).toEqual(['paul@example.org']);
+    expect(gardes[0].lignes.map((l) => l.etat)).toEqual(['attente_candidat']);
+  });
+
+  it('laisse au parrain son total de candidats présentés', () => {
+    const [paul] = filtrerParEtat(parrains, 'attente_candidat');
+    expect(paul.candidats).toBe(2);
+  });
+
+  it('ne touche pas à la liste reçue', () => {
+    filtrerParEtat(parrains, 'complete');
+    expect(parrains.find((p) => p.cle === 'paul@example.org')?.lignes).toHaveLength(3);
   });
 });
