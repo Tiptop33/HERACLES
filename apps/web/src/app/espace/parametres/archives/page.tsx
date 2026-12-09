@@ -1,8 +1,15 @@
 import ColonnesDesArchives from '@/components/ColonnesDesArchives';
 import FenetreDEffacement from '@/components/FenetreDEffacement';
 import OngletsDesArchives from '@/components/OngletsDesArchives';
+import FiltreDesExercices from './FiltreDesExercices';
 import { listerLesPdfAnterieurs } from '@/lib/accueil';
-import { phraseDeRefusDocument, SORTES, totalDesColonnes } from '@/lib/documents/archives';
+import {
+  exercicesDesArchives,
+  filtrerParExercice,
+  phraseDeRefusDocument,
+  SORTES,
+  totalDesColonnes,
+} from '@/lib/documents/archives';
 import { dateEnLettres } from '@/lib/format';
 import { RUBRIQUES } from '@/lib/parametres';
 import { listerLesDossiersRefermes } from '@/lib/poste';
@@ -11,7 +18,11 @@ export const metadata = { title: 'Archives — Paramètres — HERACLES' };
 
 const ADRESSE = '/espace/parametres/archives';
 
-type Parametres = Promise<{ effacer?: string | string[]; document?: string | string[] }>;
+type Parametres = Promise<{
+  effacer?: string | string[];
+  document?: string | string[];
+  exercice?: string | string[];
+}>;
 
 const premier = (valeur: string | string[] | undefined) =>
   (Array.isArray(valeur) ? valeur[0] : valeur) ?? '';
@@ -24,6 +35,10 @@ const premier = (valeur: string | string[] | undefined) =>
  * Les deux écrans ne se recouvrent pas : un PDF est à l'accueil pendant son
  * exercice, ici ensuite. Aucune règle d'accès nouvelle : la même fonction de
  * la base, avec d'autres bornes, et la même corbeille.
+ *
+ * Le menu « Période » (`?exercice=2024`) réduit les trois colonnes à un
+ * exercice. Il ne filtre que ce que la base a déjà rendu : aucun droit n'en
+ * dépend, et une valeur inconnue laisse tout voir.
  */
 export default async function Archives({ searchParams }: { searchParams: Parametres }) {
   const parametres = await searchParams;
@@ -31,6 +46,11 @@ export default async function Archives({ searchParams }: { searchParams: Paramet
     listerLesPdfAnterieurs(),
     listerLesDossiersRefermes(),
   ]);
+
+  const exercices = exercicesDesArchives(colonnes, periode);
+  const demandeExercice = premier(parametres.exercice);
+  const exercice = exercices.some((e) => e.cle === demandeExercice) ? demandeExercice : '';
+  const affichees = filtrerParExercice(colonnes, exercice, periode);
 
   // La fenêtre d'effacement ne s'ouvre que sur une ligne que la base a dite
   // effaçable — comme à l'accueil.
@@ -63,8 +83,18 @@ export default async function Archives({ searchParams }: { searchParams: Paramet
         </p>
       )}
 
+      {exercices.length > 0 && <FiltreDesExercices exercices={exercices} choisi={exercice} />}
+
       <section className="bloc">
-        <ColonnesDesArchives colonnes={colonnes} adresse={ADRESSE} avant compter recherche enTeteFixe />
+        <ColonnesDesArchives
+          key={exercice}
+          colonnes={affichees}
+          adresse={ADRESSE}
+          avant
+          compter
+          recherche
+          enTeteFixe
+        />
       </section>
 
       {aEffacer && <FenetreDEffacement archive={aEffacer} adresse={ADRESSE} />}

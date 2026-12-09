@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
+  anneeDeLExercice,
   aujourdhuiAParis,
+  exercicesDesArchives,
+  filtrerParExercice,
   avantLaPeriode,
   chercherDansLaColonne,
   compteDeLaColonne,
@@ -202,5 +205,49 @@ describe('les refus de la corbeille', () => {
     expect(phraseDeRefusDocument('droit')).not.toMatch(/Vénérable|Secrétaire/);
     expect(phraseDeRefusDocument('<script>')).toBe(phraseDeRefusDocument('echec'));
     expect(phraseDeRefusDocument('')).toBeNull();
+  });
+});
+
+describe('le filtre « Période » de Paramètres › Archives', () => {
+  const pdf = (id: string, type_document: DocumentArchive['type_document'], date_document: string) =>
+    ({ id, nom: id, type_document, date_document, effacable: true }) as DocumentArchive;
+  const colonnes = rangerParSorte([
+    pdf('a', 'compte-rendu', '2026-06-10'),
+    pdf('b', 'affiche', '2025-10-01'),
+    pdf('c', 'affichette', '2025-08-20'),
+    pdf('d', 'compte-rendu', '2023-09-01'),
+  ]);
+
+  it('range une date dans l’exercice qui commence au 1er septembre, août compris', () => {
+    expect(anneeDeLExercice('2025-09-01')).toBe(2025);
+    expect(anneeDeLExercice('2026-07-31')).toBe(2025);
+    expect(anneeDeLExercice('2025-08-20')).toBe(2024);
+  });
+
+  it('laisse dans l’exercice précédent les jours d’avant un exercice réglé plus tard', () => {
+    const periode = { du: '2026-09-15', au: '2027-07-31' };
+    expect(anneeDeLExercice('2026-09-05', periode)).toBe(2025);
+    expect(anneeDeLExercice('2025-10-01', periode)).toBe(2025);
+  });
+
+  it('ne propose que les exercices qui ont un PDF, du plus récent au plus ancien', () => {
+    expect(exercicesDesArchives(colonnes)).toEqual([
+      { cle: '2025', libelle: 'Exercice 2025-2026' },
+      { cle: '2024', libelle: 'Exercice 2024-2025' },
+      { cle: '2023', libelle: 'Exercice 2023-2024' },
+    ]);
+  });
+
+  it('ne garde que les PDF de l’exercice choisi, dans les trois colonnes', () => {
+    const r = filtrerParExercice(colonnes, '2025');
+    expect(r['compte-rendu'].map((d) => d.id)).toEqual(['a']);
+    expect(r.affiche.map((d) => d.id)).toEqual(['b']);
+    expect(r.affichette).toEqual([]);
+  });
+
+  it('rend tout sur une clé vide ou inconnue', () => {
+    expect(filtrerParExercice(colonnes, '')).toBe(colonnes);
+    expect(filtrerParExercice(colonnes, '1999')).toBe(colonnes);
+    expect(filtrerParExercice(colonnes, '<script>')).toBe(colonnes);
   });
 });

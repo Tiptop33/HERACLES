@@ -140,6 +140,75 @@ export function avantLaPeriode(periode: Periode): Periode {
   return { du: '1900-01-01', au: veille(periode.du) };
 }
 
+/**
+ * Un exercice des archives, pour le filtre « Période » de Paramètres ›
+ * Archives : la clé est l'année où il commence (« 2024 »), le libellé dit
+ * l'exercice entier (« Exercice 2024-2025 »).
+ */
+export type ExerciceArchive = { cle: string; libelle: string };
+
+/**
+ * L'année où commence l'exercice d'une date « AAAA-MM-JJ » : du 1er septembre
+ * au 31 août suivant. Août est rattaché à l'exercice qui finit : un PDF d'août
+ * n'appartient à aucun exercice réglé (1er septembre – 31 juillet), mais il
+ * doit bien se trouver quelque part.
+ *
+ * `periode` est l'exercice en cours. Un PDF des archives est daté d'avant son
+ * premier jour ; si l'exercice en cours a commencé après le 1er septembre, les
+ * PDF de ces premiers jours de septembre restent dans l'exercice précédent,
+ * comme le veut le réglage.
+ */
+export function anneeDeLExercice(date: string, periode?: Periode): number {
+  const annee = Number(date.slice(0, 4));
+  const mois = Number(date.slice(5, 7));
+  const debut = mois >= 9 ? annee : annee - 1;
+  if (!periode) return debut;
+  const enCours = anneeDeLExercice(periode.du);
+  return date < periode.du && debut >= enCours ? enCours - 1 : debut;
+}
+
+/**
+ * Les exercices où se trouve au moins un PDF, du plus récent au plus ancien :
+ * le menu ne propose jamais une période vide.
+ */
+export function exercicesDesArchives(
+  colonnes: Record<Sorte, readonly DocumentArchive[]>,
+  periode?: Periode,
+): ExerciceArchive[] {
+  const annees = new Set<number>();
+  for (const sorte of SORTES) {
+    for (const d of colonnes[sorte]) {
+      if (/^\d{4}-\d{2}/.test(d.date_document ?? '')) {
+        annees.add(anneeDeLExercice(d.date_document, periode));
+      }
+    }
+  }
+  return [...annees]
+    .sort((a, b) => b - a)
+    .map((a) => ({ cle: String(a), libelle: `Exercice ${a}-${a + 1}` }));
+}
+
+/**
+ * Les trois colonnes réduites à un exercice. Une clé vide, ou qui ne désigne
+ * aucun exercice proposé (une adresse retouchée à la main), rend tout : le
+ * filtre ne fait jamais disparaître les archives sur une valeur inconnue.
+ */
+export function filtrerParExercice(
+  colonnes: Record<Sorte, DocumentArchive[]>,
+  cle: string,
+  periode?: Periode,
+): Record<Sorte, DocumentArchive[]> {
+  if (!exercicesDesArchives(colonnes, periode).some((e) => e.cle === cle)) return colonnes;
+  const annee = Number(cle);
+  const garder = (d: DocumentArchive) =>
+    /^\d{4}-\d{2}/.test(d.date_document ?? '') && anneeDeLExercice(d.date_document, periode) === annee;
+  return {
+    'compte-rendu': colonnes['compte-rendu'].filter(garder),
+    affiche: colonnes.affiche.filter(garder),
+    affichette: colonnes.affichette.filter(garder),
+  };
+}
+
 /** Une ligne d'une colonne de l'accueil, telle que la rend `documents_de_l_accueil()`. */
 export type DocumentArchive = {
   id: string;
