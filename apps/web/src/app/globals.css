@@ -1373,6 +1373,34 @@ tbody tr:focus-within {
   overflow-wrap: anywhere;
 }
 
+/* Les intitulés qui trient (demande du 9 décembre 2026) : un bouton qui se lit
+   comme l'intitulé lui-même ; la flèche dit la colonne et le sens du tri. */
+.tri-de-colonne {
+  all: unset;
+  cursor: pointer;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  color: inherit;
+}
+
+.tri-de-colonne:hover {
+  text-decoration: underline;
+}
+
+.tri-de-colonne:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+.tri-de-colonne--actif {
+  font-weight: 700;
+}
+
+.tri-de-colonne-sens {
+  white-space: nowrap;
+}
+
 .jauge {
   display: flex;
   align-items: center;
