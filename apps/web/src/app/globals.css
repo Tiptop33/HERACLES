@@ -1334,6 +1334,14 @@ tbody tr:focus-within {
   border-right: 1px solid var(--bordure);
 }
 
+/* Seize colonnes : leurs titres passent à la ligne, sans quoi le tableau
+   réclame 2 100 px et défile même sur un grand écran. Repliés, ils le
+   ramènent à 1 600 px environ, alignés en bas de l'en-tête. */
+.tableau-des-parrains thead th {
+  white-space: normal;
+  vertical-align: bottom;
+}
+
 .jauge {
   display: flex;
   align-items: center;

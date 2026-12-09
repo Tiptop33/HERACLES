@@ -30,7 +30,7 @@ export default async function Parrains() {
   const parrains = regrouperParParrain(await listerLesParrains());
 
   return (
-    <main className="corps">
+    <main className="corps corps--large">
       <div className="entete-liste">
         <div>
           <h1>Parrains</h1>
