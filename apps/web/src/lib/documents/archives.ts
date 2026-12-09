@@ -209,6 +209,30 @@ export function filtrerParExercice(
   };
 }
 
+/**
+ * Une clé d'exercice reçue d'une adresse ou d'un formulaire : quatre chiffres,
+ * rien d'autre. Elle repart dans une adresse : on n'y laisse rien passer
+ * d'autre qu'une année.
+ */
+export function estUneCleDExercice(valeur: unknown): valeur is string {
+  return typeof valeur === 'string' && /^\d{4}$/.test(valeur);
+}
+
+/**
+ * L'adresse d'une page des colonnes, avec l'exercice choisi s'il y en a un :
+ * la corbeille, « Annuler » et le retour après effacement y ramènent, et le
+ * filtre « Période » ne se perd pas en chemin.
+ */
+export function adresseAvecLExercice(adresse: Adresse, exercice?: string | null): string {
+  return estUneCleDExercice(exercice) ? `${adresse}?exercice=${exercice}` : adresse;
+}
+
+/** L'adresse qui ouvre la fenêtre d'effacement d'un PDF, filtre compris. */
+export function adresseDEffacement(adresse: Adresse, id: string, exercice?: string | null): string {
+  const base = adresseAvecLExercice(adresse, exercice);
+  return `${base}${base.includes('?') ? '&' : '?'}effacer=${encodeURIComponent(id)}`;
+}
+
 /** Une ligne d'une colonne de l'accueil, telle que la rend `documents_de_l_accueil()`. */
 export type DocumentArchive = {
   id: string;

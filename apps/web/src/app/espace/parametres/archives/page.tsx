@@ -94,10 +94,13 @@ export default async function Archives({ searchParams }: { searchParams: Paramet
           compter
           recherche
           enTeteFixe
+          exercice={exercice}
         />
       </section>
 
-      {aEffacer && <FenetreDEffacement archive={aEffacer} adresse={ADRESSE} />}
+      {aEffacer && (
+        <FenetreDEffacement archive={aEffacer} adresse={ADRESSE} exercice={exercice} />
+      )}
     </>
   );
 }

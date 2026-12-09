@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
+  adresseAvecLExercice,
+  adresseDEffacement,
   anneeDeLExercice,
   aujourdhuiAParis,
   exercicesDesArchives,
@@ -249,5 +251,30 @@ describe('le filtre « Période » de Paramètres › Archives', () => {
     expect(filtrerParExercice(colonnes, '')).toBe(colonnes);
     expect(filtrerParExercice(colonnes, '1999')).toBe(colonnes);
     expect(filtrerParExercice(colonnes, '<script>')).toBe(colonnes);
+  });
+});
+
+describe('le filtre « Période » survit à la corbeille', () => {
+  it('garde l’exercice dans l’adresse de la corbeille et du retour', () => {
+    expect(adresseDEffacement('/espace/parametres/archives', 'abc', '2024')).toBe(
+      '/espace/parametres/archives?exercice=2024&effacer=abc',
+    );
+    expect(adresseAvecLExercice('/espace/parametres/archives', '2024')).toBe(
+      '/espace/parametres/archives?exercice=2024',
+    );
+  });
+
+  it('ne change rien sans exercice', () => {
+    expect(adresseDEffacement('/espace/documents', 'abc')).toBe('/espace/documents?effacer=abc');
+    expect(adresseAvecLExercice('/espace/documents', '')).toBe('/espace/documents');
+  });
+
+  it('ne laisse passer qu’une année dans l’adresse', () => {
+    expect(adresseAvecLExercice('/espace/parametres/archives', '2024&x=1')).toBe(
+      '/espace/parametres/archives',
+    );
+    expect(adresseDEffacement('/espace/parametres/archives', 'abc', '//evil')).toBe(
+      '/espace/parametres/archives?effacer=abc',
+    );
   });
 });
