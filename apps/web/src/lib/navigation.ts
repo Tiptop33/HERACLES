@@ -39,6 +39,11 @@ export const FAMILLES: readonly Famille[] = [
       // et s'écrit désormais dans la fiche du candidat, et c'est la seule porte.
       { libelle: 'Relation', vers: null, lot: 'lot 4' },
       { libelle: 'Messagerie', vers: null, lot: 'lot 5' },
+      // Ajoutée le 9 décembre 2026, à la demande : les parrains et les
+      // candidats qu'ils ont présentés, avec leurs dates et le nombre
+      // d'ouvertures de leur page (migration 0127). En fin de famille, pour
+      // ne déplacer aucune entrée. Un référent n'y voit que sa loge.
+      { libelle: 'Parrains', vers: '/espace/parrains' },
     ],
   },
   {

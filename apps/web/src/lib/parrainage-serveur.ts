@@ -85,3 +85,18 @@ export async function listerParrainages(): Promise<LigneDeParrainage[]> {
   const { data } = await supabase.rpc('parrainages_de_ma_loge');
   return (data as LigneDeParrainage[]) ?? [];
 }
+
+/**
+ * Compte une ouverture de la page du parrain (migration 0127) : le nombre,
+ * la première et la dernière — ni l'heure de chaque passage, ni l'adresse IP.
+ *
+ * Un échec ne doit pas empêcher le parrain de présenter son candidat : il est
+ * noté au journal du serveur, et la page s'affiche.
+ */
+export async function noterLOuvertureDuParrain(jeton: string): Promise<void> {
+  if (!jetonPlausible(jeton)) return;
+  const { error } = await supabaseAdmin().rpc('noter_l_ouverture_du_parrain', {
+    empreinte: empreinte(jeton),
+  });
+  if (error) console.error('[parrainage] ouverture non comptée', error.code);
+}

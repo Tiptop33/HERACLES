@@ -30,8 +30,9 @@ describe('les cinq familles', () => {
     // à Réseau le 10 novembre 2026, plus « Documents » ajouté à Réseau le
     // 11 novembre 2026, plus « Comptes » et « Connexions » ajoutés à Admin le
     // 26 novembre 2026. « Réunion » et « Documents », passées de Réseau à
-    // Admin le 27 novembre 2026, ne changent pas le compte.
-    expect(total).toBe(20);
+    // Admin le 27 novembre 2026, ne changent pas le compte. « Parrains »
+    // ajoutée à Suivi le 9 décembre 2026.
+    expect(total).toBe(21);
   });
 
   it('ne propose plus « Action / Candidat »', () => {
@@ -109,6 +110,26 @@ describe('Nouveau candidat', () => {
     const visibles = famillesDuRole('referent').flatMap((f) => f.entrees);
     const candidats = visibles.find((e) => e.libelle === 'Candidats')!;
     expect(estCourante(candidats, '/espace/candidats/nouveau', visibles)).toBe(true);
+  });
+});
+
+describe('Parrains', () => {
+  it('ferme la famille Suivi, sans déplacer les entrées existantes', () => {
+    const suivi = FAMILLES.find((f) => f.nom === 'Suivi')!;
+    expect(suivi.entrees.map((e) => e.libelle)).toEqual([
+      'Candidats',
+      'Relation',
+      'Messagerie',
+      'Parrains',
+    ]);
+    expect(suivi.entrees[3].vers).toBe('/espace/parrains');
+  });
+
+  it('est offerte aux référents comme à l’administration', () => {
+    for (const role of ['referent', 'admin'] as const) {
+      const adresses = famillesDuRole(role).flatMap((f) => f.entrees.map((e) => e.vers));
+      expect(adresses, role).toContain('/espace/parrains');
+    }
   });
 });
 

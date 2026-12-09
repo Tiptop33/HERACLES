@@ -1,6 +1,6 @@
 import Aide from '@/components/aide/Aide';
 import Logo from '@/components/Logo';
-import { lireParrainage } from '@/lib/parrainage-serveur';
+import { lireParrainage, noterLOuvertureDuParrain } from '@/lib/parrainage-serveur';
 import FormulaireParrain from './FormulaireParrain';
 
 export const metadata = { title: 'Présenter un candidat — HERACLES' };
@@ -33,7 +33,10 @@ export default async function PageDuParrain({
 }) {
   const { jeton } = await params;
   const { erreur } = await searchParams;
-  const parrainage = await lireParrainage(jeton);
+  // Le compteur du tableau des parrains (0127) : chaque ouverture d'un lien
+  // reconnu compte, même servi ou expiré — le parrain est revenu sur sa page.
+  // Un jeton inconnu ne compte rien.
+  const [parrainage] = await Promise.all([lireParrainage(jeton), noterLOuvertureDuParrain(jeton)]);
 
   if (!parrainage || !parrainage.valable) {
     return (
