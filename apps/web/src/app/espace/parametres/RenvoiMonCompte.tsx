@@ -12,12 +12,13 @@ import Link from 'next/link';
 export default function RenvoiMonCompte() {
   return (
     <p className="aide parametres-pied">
-      {/* Ce que « Mon compte » règle vraiment : il n'a de champ ni pour
+      {/* Ce que « Mon compte » règle vraiment (le fond d'écran depuis le
+          9 décembre 2026) : il n'a de champ ni pour
           l'adresse électronique ni pour le mot de passe. */}
       {/* L'espace avant le tiret, écrite en toutes lettres : laissée nue après
           le lien, la compilation la perdait (« Mon compte— votre nom »). */}
       <Link href="/mon-compte">Mon compte</Link>
-      {' — '}votre nom, votre téléphone, votre photo. C&apos;est ailleurs : ce qui se règle ici vaut pour
+      {' — '}votre nom, votre téléphone, votre photo, votre fond d&apos;écran. C&apos;est ailleurs : ce qui se règle ici vaut pour
       tout le monde.
     </p>
   );
