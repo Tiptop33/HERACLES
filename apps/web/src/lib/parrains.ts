@@ -1,4 +1,4 @@
-import { ETATS, type EtatDuParrainage } from './parrainage';
+import { ETATS, type EtatDuParrainage } from "./parrainage";
 
 /**
  * Le tableau des parrains (migration 0127).
@@ -12,20 +12,23 @@ import { ETATS, type EtatDuParrainage } from './parrainage';
  * droit de voir.
  */
 
-export type EtatDuParrain = EtatDuParrainage | 'repris';
+export type EtatDuParrain = EtatDuParrainage | "repris";
 
 export const ETATS_DU_PARRAIN: Record<EtatDuParrain, string> = {
   ...ETATS,
-  repris: 'Repris de Bubble',
+  repris: "Repris de Bubble",
 };
 
-export const CLASSE_D_ETAT: Record<EtatDuParrain, 'suivi' | 'attente' | 'clos'> = {
-  attente_parrain: 'attente',
-  attente_candidat: 'attente',
-  complete: 'suivi',
-  repris: 'suivi',
-  expire: 'clos',
-  revoque: 'clos',
+export const CLASSE_D_ETAT: Record<
+  EtatDuParrain,
+  "suivi" | "attente" | "clos"
+> = {
+  attente_parrain: "attente",
+  attente_candidat: "attente",
+  complete: "suivi",
+  repris: "suivi",
+  expire: "clos",
+  revoque: "clos",
 };
 
 /** Une ligne de `les_parrains()`. */
@@ -88,7 +91,7 @@ export type Parrain = {
 
 /** La clé d'un parrain : son adresse, comme la base la compare. */
 export function cleDuParrain(email: string | null | undefined): string {
-  return (email ?? '').trim().toLowerCase();
+  return (email ?? "").trim().toLowerCase();
 }
 
 /** La plus récente de deux dates ISO, ou celle qui existe. */
@@ -105,10 +108,14 @@ function plusAncienne(a: string | null, b: string | null): string | null {
 }
 
 /** La première valeur non vide, dans l'ordre des lignes (la plus récente en tête). */
-function premiere<T>(lignes: readonly LigneDuTableau[], lire: (l: LigneDuTableau) => T | null): T | null {
+function premiere<T>(
+  lignes: readonly LigneDuTableau[],
+  lire: (l: LigneDuTableau) => T | null,
+): T | null {
   for (const ligne of lignes) {
     const valeur = lire(ligne);
-    if (valeur !== null && valeur !== undefined && String(valeur).trim() !== '') return valeur;
+    if (valeur !== null && valeur !== undefined && String(valeur).trim() !== "")
+      return valeur;
   }
   return null;
 }
@@ -121,7 +128,9 @@ function premiere<T>(lignes: readonly LigneDuTableau[], lire: (l: LigneDuTableau
  * un parrain qui a corrigé son nom d'une présentation à l'autre apparaît sous
  * le dernier.
  */
-export function regrouperParParrain(lignes: readonly LigneDuTableau[]): Parrain[] {
+export function regrouperParParrain(
+  lignes: readonly LigneDuTableau[],
+): Parrain[] {
   const groupes = new Map<string, LigneDuTableau[]>();
   for (const ligne of lignes) {
     const cle = cleDuParrain(ligne.parrain_email);
@@ -133,7 +142,9 @@ export function regrouperParParrain(lignes: readonly LigneDuTableau[]): Parrain[
 
   const parrains: Parrain[] = [];
   for (const [cle, groupe] of groupes) {
-    const tries = [...groupe].sort((a, b) => Date.parse(b.cree_le) - Date.parse(a.cree_le));
+    const tries = [...groupe].sort(
+      (a, b) => Date.parse(b.cree_le) - Date.parse(a.cree_le),
+    );
 
     let premiereInvitation: string | null = null;
     let derniereModification: string | null = null;
@@ -145,15 +156,22 @@ export function regrouperParParrain(lignes: readonly LigneDuTableau[]): Parrain[
 
     for (const l of tries) {
       premiereInvitation = plusAncienne(premiereInvitation, l.cree_le);
-      derniereModification = plusRecente(derniereModification, l.modifie_le ?? l.cree_le);
-      derniereOuverture = plusRecente(derniereOuverture, l.derniere_ouverture_le);
+      derniereModification = plusRecente(
+        derniereModification,
+        l.modifie_le ?? l.cree_le,
+      );
+      derniereOuverture = plusRecente(
+        derniereOuverture,
+        l.derniere_ouverture_le,
+      );
       derniereConnexion = plusRecente(derniereConnexion, l.derniere_connexion);
       // Une ligne reprise de Bubble n'a pas de lien : rien à compter.
       if (!l.repris_de_bubble) {
         mesurable = true;
         ouvertures += l.ouvertures ?? 0;
       }
-      if (l.connexions !== null) connexions = Math.max(connexions ?? 0, l.connexions);
+      if (l.connexions !== null)
+        connexions = Math.max(connexions ?? 0, l.connexions);
     }
 
     parrains.push({
@@ -163,7 +181,11 @@ export function regrouperParParrain(lignes: readonly LigneDuTableau[]): Parrain[
       nom: premiere(tries, (l) => l.parrain_nom),
       telephone: premiere(tries, (l) => l.parrain_telephone),
       logeDuParrain: premiere(tries, (l) => l.parrain_loge),
-      loges: [...new Set(tries.map((l) => l.loge_nom).filter((n): n is string => !!n))],
+      loges: [
+        ...new Set(
+          tries.map((l) => l.loge_nom).filter((n): n is string => !!n),
+        ),
+      ],
       aUnCompte: tries.some((l) => l.a_un_compte),
       connexions,
       derniereConnexion,
@@ -171,7 +193,9 @@ export function regrouperParParrain(lignes: readonly LigneDuTableau[]): Parrain[
       derniereModification: derniereModification ?? tries[0].cree_le,
       ouvertures: mesurable ? ouvertures : null,
       derniereOuverture,
-      candidats: tries.filter((l) => l.candidat_id !== null || l.presente_le !== null).length,
+      candidats: tries.filter(
+        (l) => l.candidat_id !== null || l.presente_le !== null,
+      ).length,
       lignes: tries,
     });
   }
@@ -185,9 +209,9 @@ export function regrouperParParrain(lignes: readonly LigneDuTableau[]): Parrain[
 
 /** Ce que le compte d'en-tête dit : « 12 parrains · 15 candidats ». */
 export function compteDuTableau(parrains: readonly Parrain[]): string {
-  if (parrains.length === 0) return 'aucun parrain pour l’instant';
+  if (parrains.length === 0) return "aucun parrain pour l’instant";
   const candidats = parrains.reduce((n, p) => n + p.candidats, 0);
-  const s = (n: number) => (n > 1 ? 's' : '');
+  const s = (n: number) => (n > 1 ? "s" : "");
   return `${parrains.length} parrain${s(parrains.length)} · ${candidats} candidat${s(candidats)} présenté${s(candidats)}`;
 }
 
@@ -200,7 +224,10 @@ export function compteDuTableau(parrains: readonly Parrain[]): string {
  * Un parrain trouvé par l'un de ses candidats garde toutes ses lignes : on
  * cherche une personne, on la montre entière.
  */
-export function filtrerLesParrains(parrains: readonly Parrain[], recherche: string): Parrain[] {
+export function filtrerLesParrains(
+  parrains: readonly Parrain[],
+  recherche: string,
+): Parrain[] {
   const mots = sansAccents(recherche).split(/\s+/).filter(Boolean);
   if (mots.length === 0) return [...parrains];
   return parrains.filter((p) => {
@@ -211,7 +238,7 @@ export function filtrerLesParrains(parrains: readonly Parrain[], recherche: stri
         p.email,
         p.telephone,
         // « 06 12 34 56 78 » se trouve aussi en tapant « 0612 ».
-        p.telephone?.replace(/\s/g, ''),
+        p.telephone?.replace(/\s/g, ""),
         p.logeDuParrain,
         ...p.loges,
         ...p.lignes.flatMap((l) => [
@@ -221,12 +248,108 @@ export function filtrerLesParrains(parrains: readonly Parrain[], recherche: stri
         ]),
       ]
         .filter(Boolean)
-        .join(' '),
+        .join(" "),
     );
     return mots.every((mot) => texte.includes(mot));
   });
 }
 
 function sansAccents(texte: string): string {
-  return texte.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+  return texte.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+}
+
+/**
+ * Les tris du tableau des parrains (demande du 9 décembre 2026) : on clique
+ * sur l'intitulé d'une colonne, un second clic renverse le sens.
+ */
+export type TriDesParrains =
+  | "nom"
+  | "loge"
+  | "invitation"
+  | "modification"
+  | "ouvertures"
+  | "candidats";
+export type SensDuTri = "croissant" | "decroissant";
+
+/**
+ * Le sens du premier clic sur une colonne : de A à Z pour un texte ; pour une
+ * date ou un nombre, le plus récent ou le plus grand en tête — ce que l'on
+ * cherche d'abord en triant sur ces colonnes.
+ */
+export const PREMIER_SENS: Record<TriDesParrains, SensDuTri> = {
+  nom: "croissant",
+  loge: "croissant",
+  invitation: "decroissant",
+  modification: "decroissant",
+  ouvertures: "decroissant",
+  candidats: "decroissant",
+};
+
+const COLLATION = new Intl.Collator("fr", {
+  sensitivity: "base",
+  numeric: true,
+});
+
+/** Un texte vide ne compte pas comme une valeur. */
+function texteOuRien(valeur: string | null | undefined): string | null {
+  const t = valeur?.trim();
+  return t ? t : null;
+}
+
+/** La valeur sur laquelle on trie ; `null` quand le parrain n'en a pas. */
+function valeurDuTri(p: Parrain, tri: TriDesParrains): string | number | null {
+  switch (tri) {
+    case "nom": {
+      // Le nom de famille d'abord, comme dans un annuaire ; le prénom
+      // départage deux homonymes, et suffit quand il est seul donné.
+      const nom = texteOuRien(p.nom);
+      const prenom = texteOuRien(p.prenom);
+      if (!nom && !prenom) return null;
+      return [nom, prenom].filter(Boolean).join(" ");
+    }
+    case "loge":
+      return texteOuRien(p.logeDuParrain);
+    case "invitation":
+      return Date.parse(p.premiereInvitation);
+    case "modification":
+      return Date.parse(p.derniereModification);
+    case "ouvertures":
+      return p.ouvertures;
+    case "candidats":
+      return p.candidats;
+  }
+}
+
+/**
+ * Range les parrains selon une colonne, dans un sens. Ceux qui n'ont pas de
+ * valeur (nom ou loge non donnés, ouvertures non mesurées) restent en fin de
+ * liste dans les deux sens : renverser le tri ne doit pas faire remonter les
+ * cases vides en tête. À égalité, l'ordre par défaut — le plus récemment
+ * modifié d'abord — départage, puis l'adresse.
+ */
+export function trierLesParrains(
+  parrains: readonly Parrain[],
+  tri: TriDesParrains,
+  sens: SensDuTri,
+): Parrain[] {
+  const signe = sens === "croissant" ? 1 : -1;
+  return [...parrains].sort((a, b) => {
+    const va = valeurDuTri(a, tri);
+    const vb = valeurDuTri(b, tri);
+    if (va === null || vb === null || Number.isNaN(va) || Number.isNaN(vb)) {
+      const videA = va === null || Number.isNaN(va);
+      const videB = vb === null || Number.isNaN(vb);
+      if (videA !== videB) return videA ? 1 : -1;
+    } else {
+      const ecart =
+        typeof va === "number" && typeof vb === "number"
+          ? va - vb
+          : COLLATION.compare(String(va), String(vb));
+      if (ecart !== 0) return ecart * signe;
+    }
+    return (
+      Date.parse(b.derniereModification) - Date.parse(a.derniereModification) ||
+      a.cle.localeCompare(b.cle)
+    );
+  });
 }
