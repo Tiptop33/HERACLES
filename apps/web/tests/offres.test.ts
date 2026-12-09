@@ -25,7 +25,11 @@ import {
   menusAAfficher,
   nomDuDepartement,
   resumeDesDepartements,
+  choisirTri,
+  triDesFiltres,
+  trierLesOffres,
 } from '../src/lib/offres';
+import type { Offre } from '../src/lib/accueil';
 
 describe('les départements', () => {
   it('sont les 96 de métropole, Corse en deux, et l’outre-mer', () => {
@@ -323,5 +327,83 @@ describe('la ligne d’une offre dans la liste', () => {
     expect(parution(offre)).toBeNull();
     expect(parution({ ...offre, date_creation: null })).toBeNull();
     expect(parution({ ...offre, date_creation: 'hier' })).toBeNull();
+  });
+});
+
+describe('le tri des offres (0131)', () => {
+  it('se lit dans l’adresse — seulement un tri proposé, croissant sauf « decroissant »', () => {
+    expect(lireFiltres({ tri: 'lieu' })).toMatchObject({ tri: 'lieu', sens: 'croissant' });
+    expect(lireFiltres({ tri: 'parution', sens: 'decroissant' })).toMatchObject({ tri: 'parution', sens: 'decroissant' });
+    expect(lireFiltres({ tri: 'salaire', sens: 'decroissant' }).tri).toBeUndefined();
+    expect(lireFiltres({ sens: 'decroissant' }).sens).toBeUndefined();
+  });
+
+  it('s’écrit dans l’adresse, et se relit', () => {
+    const filtres = { departements: ['33'], secteur: '', recherche: '', page: 2, tri: 'intitule' as const, sens: 'decroissant' as const };
+    const adresse = adresseDesOffres(filtres);
+    expect(adresse).toBe('/espace/france-travail?dep=33&tri=intitule&sens=decroissant&page=2');
+    const p = new URL(adresse, 'https://exemple.test').searchParams;
+    expect(lireFiltres({
+      dep: p.get('dep') ?? undefined,
+      tri: p.get('tri') ?? undefined,
+      sens: p.get('sens') ?? undefined,
+      page: p.get('page') ?? undefined,
+    })).toEqual(filtres);
+    // Croissant : le sens ne s'écrit pas.
+    expect(adresseDesOffres({ ...AUCUN_FILTRE, tri: 'lieu', sens: 'croissant' })).toBe('/espace/france-travail?tri=lieu');
+  });
+
+  it('change de tri en revenant à la première page, sans toucher aux filtres', () => {
+    const page7 = { departements: ['33'], secteur: 'F', recherche: 'maçon', page: 7 };
+    expect(choisirTri(page7, { tri: 'lieu', sens: 'decroissant' })).toEqual({ ...page7, page: 1, tri: 'lieu', sens: 'decroissant' });
+    expect(choisirTri({ ...page7, tri: 'lieu', sens: 'croissant' }, null)).toEqual({ ...page7, page: 1 });
+    expect(triDesFiltres(page7)).toBeNull();
+    expect(triDesFiltres({ ...page7, tri: 'lieu' })).toEqual({ tri: 'lieu', sens: 'croissant' });
+  });
+
+  it('se garde quand un filtre change', () => {
+    const trie = { departements: [], secteur: '', recherche: '', page: 3, tri: 'entreprise' as const, sens: 'decroissant' as const };
+    expect(basculerDepartement(trie, '33')).toMatchObject({ tri: 'entreprise', sens: 'decroissant', page: 1 });
+    expect(chercher(trie, 'maçon')).toMatchObject({ tri: 'entreprise', sens: 'decroissant', page: 1 });
+  });
+});
+
+describe('trierLesOffres — Offres internes', () => {
+  const offre = (id: string, o: Partial<Offre>): Offre => ({
+    id,
+    intitule: null,
+    entreprise_nom: null,
+    lieu_libelle: null,
+    type_contrat_libelle: null,
+    ...o,
+  });
+  // L'ordre de la base : la plus récemment publiée ou prolongée d'abord.
+  const offres = [
+    offre('a', { intitule: 'Électricien', entreprise_nom: 'Zénith', lieu_libelle: 'Agen', date_creation: '2026-12-01T09:00:00Z' }),
+    offre('b', { intitule: 'boulanger', lieu_libelle: 'Bordeaux', date_creation: '2026-12-05T09:00:00Z' }),
+    offre('c', { intitule: 'Charpentier', entreprise_nom: 'atelier', lieu_libelle: '  ', date_creation: null }),
+  ];
+  const ids = (l: Offre[]) => l.map((o) => o.id).join('');
+
+  it('trie par intitulé, sans accents ni casse', () => {
+    expect(ids(trierLesOffres(offres, 'intitule', 'croissant'))).toBe('bca');
+    expect(ids(trierLesOffres(offres, 'intitule', 'decroissant'))).toBe('acb');
+  });
+
+  it('laisse les cases vides en fin de liste, dans les deux sens', () => {
+    expect(ids(trierLesOffres(offres, 'entreprise', 'croissant'))).toBe('cab');
+    expect(ids(trierLesOffres(offres, 'entreprise', 'decroissant'))).toBe('acb');
+    expect(ids(trierLesOffres(offres, 'lieu', 'croissant'))).toBe('abc');
+    expect(ids(trierLesOffres(offres, 'lieu', 'decroissant'))).toBe('bac');
+  });
+
+  it('trie par date de parution, la date inconnue en dernier', () => {
+    expect(ids(trierLesOffres(offres, 'parution', 'decroissant'))).toBe('bac');
+    expect(ids(trierLesOffres(offres, 'parution', 'croissant'))).toBe('abc');
+  });
+
+  it('ne modifie pas la liste reçue', () => {
+    trierLesOffres(offres, 'intitule', 'croissant');
+    expect(ids(offres)).toBe('abc');
   });
 });

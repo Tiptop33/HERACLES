@@ -150,6 +150,25 @@ HTTP `401` sur la route elle-même : le secret ne correspond pas, ou il est
 absent — la route est alors fermée à tout le monde, et c'est voulu. HTTP `503` :
 les identifiants France Travail manquent.
 
+## Le tri de l'écran
+
+Depuis le 9 décembre 2026, une ligne **« Trier : Date de parution · Intitulé ·
+Entreprise · Lieu »** surmonte la liste — la même que sur Candidats et Offres
+internes. Un clic trie, un second renverse le sens ; la date se trie d'abord
+de la plus récente à la plus ancienne, les textes de A à Z. « Ordre par
+défaut » rend l'ordre d'ouverture : la plus récemment actualisée d'abord.
+
+La liste compte des milliers d'offres, cinquante par page : c'est donc la base
+qui trie, avant de découper en pages — `offres_en_cours_triees(…, le_tri,
+le_sens)` (migration 0131). Les textes s'y comparent sans accents ni
+majuscules ; une case vide (pas d'entreprise, pas de date) reste en fin de
+liste dans les deux sens. `offres_en_cours` garde sa signature et rappelle la
+nouvelle sans tri.
+
+Le tri vit dans l'adresse avec la recherche et les filtres
+(`?dep=33&tri=lieu&sens=decroissant&page=2`). Changer de tri ramène à la
+première page ; changer de filtre garde le tri.
+
 ## Les entreprises qui recrutent (La Bonne Boîte)
 
 Sous l'onglet « Profil » de la fiche d'un candidat, le bloc **« Entreprises qui

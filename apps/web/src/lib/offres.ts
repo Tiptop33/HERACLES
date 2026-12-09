@@ -2,6 +2,7 @@ import { z } from 'zod';
 import type { Offre } from './accueil';
 import { dateEnLettres } from './format';
 import { NOM_DU_TYPE, TYPES_D_OFFRE } from './offres-saisies';
+import { comparerPourLeTri, lireTri, texteOuRien, type OptionDeTri, type SensDuTri } from './tri';
 
 /**
  * Les filtres de l'écran « France Travail » : un ou plusieurs départements, un
@@ -67,7 +68,78 @@ export type FiltresDesOffres = {
   recherche: string;
   /** La page affichée, à partir de 1. */
   page: number;
+  /** Le tri choisi (0131) ; absent : la plus récemment actualisée d'abord. */
+  tri?: TriDesOffres;
+  /** Le sens du tri ; absent : croissant. */
+  sens?: SensDuTri;
 };
+
+/**
+ * Les tris des offres (demande du 9 décembre 2026) : les mêmes sur France
+ * Travail, où la base trie (0131), et sur Offres internes, où la page trie.
+ * La date se trie d'abord de la plus récente à la plus ancienne ; les textes,
+ * de A à Z.
+ */
+export type TriDesOffres = 'parution' | 'intitule' | 'entreprise' | 'lieu';
+
+export const TRIS_DES_OFFRES: readonly OptionDeTri<TriDesOffres>[] = [
+  { valeur: 'parution', libelle: 'Date de parution', titre: 'Trier par date de parution', premierSens: 'decroissant' },
+  { valeur: 'intitule', libelle: 'Intitulé', titre: 'Trier par intitulé', premierSens: 'croissant' },
+  { valeur: 'entreprise', libelle: 'Entreprise', titre: 'Trier par entreprise', premierSens: 'croissant' },
+  { valeur: 'lieu', libelle: 'Lieu', titre: 'Trier par lieu', premierSens: 'croissant' },
+];
+
+/** Le tri des filtres, sous la forme que la ligne de tri attend ; `null` : l'ordre par défaut. */
+export function triDesFiltres(filtres: FiltresDesOffres): { tri: TriDesOffres; sens: SensDuTri } | null {
+  return filtres.tri ? { tri: filtres.tri, sens: filtres.sens ?? 'croissant' } : null;
+}
+
+/**
+ * Change de tri (`null` : l'ordre par défaut), et revient à la première page :
+ * la page 7 d'un autre ordre ne montre plus les mêmes offres.
+ */
+export function choisirTri(
+  filtres: FiltresDesOffres,
+  choisi: { tri: TriDesOffres; sens: SensDuTri } | null,
+): FiltresDesOffres {
+  const reste: FiltresDesOffres = {
+    departements: filtres.departements,
+    secteur: filtres.secteur,
+    recherche: filtres.recherche,
+    page: 1,
+  };
+  return choisi ? { ...reste, tri: choisi.tri, sens: choisi.sens } : reste;
+}
+
+function valeurDuTriDOffre(o: Offre, tri: TriDesOffres): string | number | null {
+  switch (tri) {
+    case 'parution': {
+      const quand = o.date_creation ? Date.parse(o.date_creation) : NaN;
+      return Number.isNaN(quand) ? null : quand;
+    }
+    case 'intitule':
+      return texteOuRien(o.intitule);
+    case 'entreprise':
+      return texteOuRien(o.entreprise_nom);
+    case 'lieu':
+      return texteOuRien(o.lieu_libelle);
+  }
+}
+
+/**
+ * Range des offres déjà lues — celles d'« Offres internes », peu nombreuses.
+ * Les cases vides restent en fin de liste dans les deux sens ; à égalité,
+ * l'ordre reçu de la base, que le tri de JavaScript garde.
+ */
+export function trierLesOffres<T extends Offre>(
+  offres: readonly T[],
+  tri: TriDesOffres,
+  sens: SensDuTri,
+): T[] {
+  return [...offres].sort((a, b) =>
+    comparerPourLeTri(valeurDuTriDOffre(a, tri), valeurDuTriDOffre(b, tri), sens),
+  );
+}
 
 export const AUCUN_FILTRE: FiltresDesOffres = { departements: [], secteur: '', recherche: '', page: 1 };
 
@@ -101,6 +173,8 @@ export function lireFiltres(parametres: {
   dep?: Parametre;
   secteur?: Parametre;
   page?: Parametre;
+  tri?: Parametre;
+  sens?: Parametre;
 }): FiltresDesOffres {
   const bruts = (Array.isArray(parametres.dep) ? parametres.dep : [parametres.dep ?? ''])
     .flatMap((v) => v.split(','))
@@ -116,7 +190,16 @@ export function lireFiltres(parametres: {
 
   const recherche = nettoyerRecherche((Array.isArray(parametres.q) ? parametres.q[0] : parametres.q) ?? '');
 
-  return { departements, secteur: SECTION.test(secteur) ? secteur : '', recherche, page };
+  // Le tri (0131) : seulement l'un de ceux que l'écran propose.
+  const choisi = lireTri(TRIS_DES_OFFRES, parametres.tri, parametres.sens);
+
+  return {
+    departements,
+    secteur: SECTION.test(secteur) ? secteur : '',
+    recherche,
+    page,
+    ...(choisi ? { tri: choisi.tri, sens: choisi.sens } : {}),
+  };
 }
 
 /**
@@ -128,6 +211,8 @@ export function adresseDesOffres(filtres: FiltresDesOffres, offre?: string | nul
   if (filtres.recherche) p.set('q', filtres.recherche);
   if (filtres.departements.length > 0) p.set('dep', filtres.departements.join(','));
   if (filtres.secteur) p.set('secteur', filtres.secteur);
+  if (filtres.tri) p.set('tri', filtres.tri);
+  if (filtres.tri && filtres.sens === 'decroissant') p.set('sens', 'decroissant');
   if (filtres.page > 1) p.set('page', String(filtres.page));
   if (offre) p.set('offre', offre);
   const suite = p.toString().replaceAll('%2C', ',');

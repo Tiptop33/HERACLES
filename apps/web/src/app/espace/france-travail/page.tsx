@@ -1,14 +1,18 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
+import LigneDeTri from '@/components/LigneDeTri';
 import ListeDesOffres from '@/components/ListeDesOffres';
 import OffreOuverte from '@/components/OffreOuverte';
 import {
   adresseDesOffres,
+  choisirTri,
   estFiltre,
   lireFiltres,
   lireIdentifiantDOffre,
   menusAAfficher,
   nombreDePages,
+  triDesFiltres,
+  TRIS_DES_OFFRES,
 } from '@/lib/offres';
 import { lireMenusDesOffres, lireOffre, lirePageDOffres } from '@/lib/offres-serveur';
 import { exigerProfil } from '@/lib/profil';
@@ -34,8 +38,12 @@ export const metadata = { title: 'France Travail — HERACLES' };
  * moins de trente jours, les plus récentes d'abord, cinquante par page. Sous
  * la liste, de quoi passer d'une page à l'autre, jusqu'à la dernière.
  *
- * La recherche, les filtres et la page vivent dans l'adresse
- * (`?q=boulanger&dep=33,47&secteur=F&page=2`). Toucher une offre en ouvre le
+ * Au-dessus de la liste, la ligne « Trier : … » (9 décembre 2026, à la
+ * demande) : date de parution, intitulé, entreprise ou lieu, dans un sens ou
+ * dans l'autre. La base trie avant de découper en pages (0131).
+ *
+ * La recherche, les filtres, le tri et la page vivent dans l'adresse
+ * (`?q=boulanger&dep=33,47&secteur=F&tri=lieu&page=2`). Toucher une offre en ouvre le
  * détail dans une fenêtre flottante (`&offre=…`), lu dans la table sous RLS. Tout passe par
  * la base (migration 0097), avec la session de la personne : c'est elle qui
  * refuse un compte chercheur, range chaque offre dans son département et son
@@ -52,6 +60,8 @@ export default async function FranceTravail({
     dep?: string | string[];
     secteur?: string | string[];
     page?: string | string[];
+    tri?: string | string[];
+    sens?: string | string[];
     offre?: string | string[];
   }>;
 }) {
@@ -100,6 +110,13 @@ export default async function FranceTravail({
 
       <section className="bloc">
         <h2>Offres d&apos;emploi en cours</h2>
+        {/* Changer de tri ramène à la première page, comme changer de filtre. */}
+        <LigneDeTri
+          options={TRIS_DES_OFFRES}
+          choisi={triDesFiltres(filtres)}
+          vers={(choisi) => adresseDesOffres(choisirTri(filtres, choisi))}
+          ordreParDefaut="la plus récemment actualisée d’abord"
+        />
         {page ? (
           <ListeDesOffres
             offres={page.offres}

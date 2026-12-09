@@ -1,10 +1,10 @@
 import Link from 'next/link';
+import LigneDeTri from '@/components/LigneDeTri';
 import { redirect } from 'next/navigation';
 import {
   VUES,
   chercher,
   estVue,
-  estTriDesCandidats,
   filtrerParVue,
   lireDesignation,
   lireFiche,
@@ -18,8 +18,6 @@ import {
   trierLesCandidats,
   vueDOuverture,
   type LigneCandidat,
-  type SensDuTriDesCandidats,
-  type TriDesCandidats,
   type Vue,
 } from '@/lib/poste';
 import { dateEnLettres, initiales, nomComplet } from '@/lib/format';
@@ -43,6 +41,7 @@ import { lireLEtatDuCvAnonyme } from '@/lib/documents/donnees';
 import { listerAnnuaire } from '@/lib/annuaire';
 import { exigerProfil } from '@/lib/profil';
 import { accueilDuRole } from '@/lib/roles';
+import { lireTri, parametresDuTri } from '@/lib/tri';
 import OuvrirNouveauCandidat from '@/components/OuvrirNouveauCandidat';
 import PanneauFiche, { estOnglet, type Collegue, type Onglet } from './PanneauFiche';
 import { lireLesSecteursDuCandidat } from '@/lib/secteurs-du-candidat-serveur';
@@ -176,10 +175,8 @@ export default async function PosteDeTravail({
   const naturePreparee = NATURES.find((n) => n === premier(parametres.nature)) ?? null;
   // Le tri de la liste, lui aussi dans l'adresse : seulement l'un de ceux que
   // l'écran propose. Sans tri, l'ordre de la base — famille, puis numéro.
-  const demandeTri = premier(parametres.tri);
-  const tri: TriDesCandidats | null = estTriDesCandidats(demandeTri) ? demandeTri : null;
-  const sens: SensDuTriDesCandidats =
-    tri && premier(parametres.sens) === 'decroissant' ? 'decroissant' : 'croissant';
+  const triChoisi = lireTri(TRIS_DES_CANDIDATS, parametres.tri, parametres.sens);
+  const { tri, sens } = parametresDuTri(triChoisi);
 
   const tous = await listerCandidatsDeLaLoge();
 
@@ -208,7 +205,7 @@ export default async function PosteDeTravail({
 
   const deLaVue = filtrerParVue(tous, vue);
   const trouvees = chercher(deLaVue, recherche);
-  const lignes = tri ? trierLesCandidats(trouvees, tri, sens) : trouvees;
+  const lignes = triChoisi ? trierLesCandidats(trouvees, triChoisi.tri, triChoisi.sens) : trouvees;
 
   // La fiche se demande à la base, jamais à la liste : on ne se sert pas de ce
   // qu'un écran a déjà chargé pour décider de ce qu'un autre a le droit de
@@ -302,7 +299,7 @@ export default async function PosteDeTravail({
     if (onglet !== 'profil') p.set('onglet', onglet);
     if (corrige) p.set('note', corrige);
     if (tri) p.set('tri', tri);
-    if (tri && sens === 'decroissant') p.set('sens', sens);
+    if (sens) p.set('sens', sens);
     // `erreur` n'est pas repris : il vaut pour l'envoi qui vient d'échouer, et
     // le traîner d'un clic à l'autre ferait porter le refus à un autre geste.
 
@@ -352,7 +349,7 @@ export default async function PosteDeTravail({
             {demande && <input type="hidden" name="fiche" value={demande} />}
             {onglet !== 'profil' && <input type="hidden" name="onglet" value={onglet} />}
             {tri && <input type="hidden" name="tri" value={tri} />}
-            {tri && sens === 'decroissant' && <input type="hidden" name="sens" value={sens} />}
+            {sens && <input type="hidden" name="sens" value={sens} />}
             <input
               className="recherche"
               type="search"
@@ -383,61 +380,15 @@ export default async function PosteDeTravail({
           </div>
 
           {/* Les tris (demande du 9 décembre 2026) : un clic trie la liste
-              entière, un second renverse le sens. Des liens et non des
-              boutons : le tri vit dans l'adresse, comme la vue et la
-              recherche, et l'écran se passe toujours de script. */}
-          <nav className="poste-tri" aria-label="Trier la liste">
-            <span className="maigre">Trier :</span>
-            {TRIS_DES_CANDIDATS.map(({ valeur, libelle }, i) => {
-              const actif = tri === valeur;
-              const suivant: SensDuTriDesCandidats =
-                actif && sens === 'croissant' ? 'decroissant' : 'croissant';
-              return (
-                <span key={valeur}>
-                  {i > 0 && (
-                    <span className="poste-tri-separateur" aria-hidden="true">
-                      ·
-                    </span>
-                  )}
-                  <Link
-                    href={adresse({ tri: valeur, sens: suivant === 'decroissant' ? suivant : null })}
-                    className={`poste-tri-lien${actif ? ' poste-tri-lien--actif' : ''}`}
-                    aria-current={actif ? 'true' : undefined}
-                    title={`Trier par ${libelle === 'N°' ? 'numéro' : libelle.toLowerCase()}, ordre ${
-                      suivant === 'croissant' ? 'croissant' : 'décroissant'
-                    }`}
-                  >
-                    {libelle}
-                    {actif && (
-                      <>
-                        <span aria-hidden="true">{sens === 'croissant' ? ' ▲' : ' ▼'}</span>
-                        <span className="visuellement-cache">
-                          {sens === 'croissant' ? ', croissant' : ', décroissant'}
-                        </span>
-                      </>
-                    )}
-                  </Link>
-                </span>
-              );
-            })}
-            {/* Revenir à l'ordre de la base — famille, puis numéro — sans
-                avoir à rouvrir l'écran. Il ne paraît que quand un tri est
-                choisi : sans tri, la liste est déjà dans cet ordre. */}
-            {tri && (
-              <span>
-                <span className="poste-tri-separateur" aria-hidden="true">
-                  ·
-                </span>
-                <Link
-                  href={adresse({ tri: null, sens: null })}
-                  className="poste-tri-lien poste-tri-lien--defaut"
-                  title="Revenir à l’ordre par défaut : par famille de recherche, puis par numéro"
-                >
-                  Ordre par défaut
-                </Link>
-              </span>
-            )}
-          </nav>
+              entière, un second renverse le sens ; « Ordre par défaut »
+              rend l'ordre de la base. La même ligne que sur les offres. */}
+          <LigneDeTri
+            className="ligne-de-tri--volet"
+            options={TRIS_DES_CANDIDATS}
+            choisi={triChoisi}
+            vers={(choisi) => adresse(parametresDuTri(choisi))}
+            ordreParDefaut="par famille de recherche, puis par numéro"
+          />
         </div>
 
         {tous.length === 0 ? (

@@ -3681,37 +3681,44 @@ tbody tr:focus-within {
   text-overflow: ellipsis;
 }
 
-/* Les tris de la liste (demande du 9 décembre 2026) : une ligne discrète sous
-   les vues ; le tri choisi en gras, sa flèche en dit le sens. */
-.poste-tri {
+/* La ligne « Trier : … » des listes (demande du 9 décembre 2026) : Candidats,
+   France Travail, Offres internes. Le tri choisi en gras, sa flèche en dit le
+   sens ; « Ordre par défaut » se lit en retrait — un retour, pas un tri de plus. */
+.ligne-de-tri {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
   gap: 0.3rem;
-  font-size: 0.72rem;
+  font-size: 0.8rem;
+  margin-bottom: 0.6rem;
 }
 
-.poste-tri-separateur {
+/* Dans le volet des candidats, à la taille des pastilles de vue. */
+.ligne-de-tri--volet {
+  font-size: 0.72rem;
+  margin-bottom: 0;
+}
+
+.ligne-de-tri-separateur {
   margin-right: 0.3rem;
   color: var(--encre-tres-douce);
 }
 
-.poste-tri-lien {
+.ligne-de-tri-lien {
   color: inherit;
   text-decoration: none;
   white-space: nowrap;
 }
 
-.poste-tri-lien:hover {
+.ligne-de-tri-lien:hover {
   text-decoration: underline;
 }
 
-.poste-tri-lien--actif {
+.ligne-de-tri-lien--actif {
   font-weight: 700;
 }
 
-/* « Ordre par défaut » : un retour, pas un tri de plus — il se lit en retrait. */
-.poste-tri-lien--defaut {
+.ligne-de-tri-lien--defaut {
   color: var(--encre-douce);
   text-decoration: underline;
 }

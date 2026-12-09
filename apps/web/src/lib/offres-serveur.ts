@@ -31,17 +31,21 @@ export async function lireMenusDesOffres(): Promise<MenusDesOffres | null> {
 
 /**
  * La page demandée des offres en cours qui répondent aux filtres et aux mots
- * cherchés (0100), les plus récentes d'abord, et le total — qui dit combien
- * de pages il y a.
+ * cherchés (0100), dans l'ordre choisi (0131) — sans tri, les plus récentes
+ * d'abord —, et le total, qui dit combien de pages il y a.
  */
 export async function lirePageDOffres(filtres: FiltresDesOffres): Promise<PageDOffres | null> {
   const supabase = await supabaseServer();
-  const { data, error } = await supabase.rpc('offres_en_cours', {
+  // `offres_en_cours_triees` (0131) : la base trie avant de découper en
+  // pages — trier la page affichée ne rangerait que ses cinquante offres.
+  const { data, error } = await supabase.rpc('offres_en_cours_triees', {
     les_departements: filtres.departements,
     le_secteur: filtres.secteur || null,
     limite: OFFRES_PAR_PAGE,
     decalage: (filtres.page - 1) * OFFRES_PAR_PAGE,
     la_recherche: filtres.recherche || null,
+    le_tri: filtres.tri ?? null,
+    le_sens: filtres.tri ? (filtres.sens ?? 'croissant') : null,
   });
   if (error) return null;
   return lirePage(data);
