@@ -68,6 +68,15 @@ export const RUBRIQUES: readonly Rubrique[] = [
     propos: 'Les catégories sous lesquelles se rangent les documents.',
     lot: 'lot 5',
   },
+  {
+    // Ajoutée le 9 décembre 2026, en dernier : les rubriques déjà là gardent
+    // leur place.
+    libelle: 'Fond d’écran',
+    vers: '/espace/parametres/fond-d-ecran',
+    propos:
+      'Clair, sombre, ou comme l’appareil. Le choix vaut pour ce navigateur seulement et ' +
+      's’applique aussitôt.',
+  },
 ];
 
 /** La rubrique ouverte, d'après l'adresse courante. */
