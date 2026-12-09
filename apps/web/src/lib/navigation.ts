@@ -33,17 +33,18 @@ export const FAMILLES: readonly Famille[] = [
     nom: 'Suivi',
     entrees: [
       { libelle: 'Candidats', vers: '/espace/candidats' },
+      // Ajoutée le 9 décembre 2026, à la demande : les parrains et les
+      // candidats qu'ils ont présentés, avec leurs dates et le nombre
+      // d'ouvertures de leur page (migration 0127). D'abord en fin de
+      // famille ; remontée juste sous « Candidats » le même jour, à la
+      // demande. L'adresse ne change pas. Un référent n'y voit que sa loge.
+      { libelle: 'Parrains', vers: '/espace/parrains' },
       // « Action / Candidat » a été retiré le 8 août 2026 : d'abord du menu,
       // puis pour de bon — l'écran, sa route, et la fonction
       // `suivi_de_la_loge()` qui le servait (migration 0035). Le suivi se lit
       // et s'écrit désormais dans la fiche du candidat, et c'est la seule porte.
       { libelle: 'Relation', vers: null, lot: 'lot 4' },
       { libelle: 'Messagerie', vers: null, lot: 'lot 5' },
-      // Ajoutée le 9 décembre 2026, à la demande : les parrains et les
-      // candidats qu'ils ont présentés, avec leurs dates et le nombre
-      // d'ouvertures de leur page (migration 0127). En fin de famille, pour
-      // ne déplacer aucune entrée. Un référent n'y voit que sa loge.
-      { libelle: 'Parrains', vers: '/espace/parrains' },
     ],
   },
   {
