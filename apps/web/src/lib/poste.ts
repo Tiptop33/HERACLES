@@ -271,6 +271,90 @@ export function chercher(lignes: LigneCandidat[], recherche: string): LigneCandi
 }
 
 /**
+ * Les tris de la liste des candidats (demande du 9 décembre 2026), comme ceux
+ * du tableau des parrains : un clic trie, un second renverse le sens.
+ *
+ * Sans tri demandé, la liste garde l'ordre de la base : par famille de
+ * recherche, puis par numéro. Un tri demandé range la liste entière, familles
+ * mêlées — le liseré de couleur de chaque rang dit toujours la sienne.
+ */
+export const TRIS_DES_CANDIDATS = [
+  { valeur: 'numero', libelle: 'N°' },
+  { valeur: 'nom', libelle: 'Nom' },
+  { valeur: 'ville', libelle: 'Ville' },
+  { valeur: 'referent', libelle: 'Référent' },
+] as const;
+
+export type TriDesCandidats = (typeof TRIS_DES_CANDIDATS)[number]['valeur'];
+export type SensDuTriDesCandidats = 'croissant' | 'decroissant';
+
+export function estTriDesCandidats(valeur: unknown): valeur is TriDesCandidats {
+  return TRIS_DES_CANDIDATS.some((t) => t.valeur === valeur);
+}
+
+const COLLATION_DES_CANDIDATS = new Intl.Collator('fr', { sensitivity: 'base', numeric: true });
+
+/** Un texte vide ne compte pas comme une valeur. */
+function texteOuRien(valeur: string | null | undefined): string | null {
+  const t = valeur?.trim();
+  return t ? t : null;
+}
+
+/** Le nom tel que la liste l'affiche, « NOM Prénom » ; `null` s'il n'y en a pas. */
+function nomOuRien(l: LigneCandidat): string | null {
+  return texteOuRien([texteOuRien(l.nom), texteOuRien(l.prenom)].filter(Boolean).join(' '));
+}
+
+function valeurDuTri(l: LigneCandidat, tri: TriDesCandidats): string | number | null {
+  switch (tri) {
+    case 'numero':
+      return l.numero;
+    case 'nom':
+      return nomOuRien(l);
+    case 'ville':
+      return texteOuRien(l.ville);
+    case 'referent':
+      return texteOuRien(l.referent_nom);
+  }
+}
+
+function comparerValeurs(a: string | number, b: string | number): number {
+  return typeof a === 'number' && typeof b === 'number'
+    ? a - b
+    : COLLATION_DES_CANDIDATS.compare(String(a), String(b));
+}
+
+/**
+ * Range les candidats selon un critère, dans un sens. Les cases vides (pas de
+ * numéro, de ville, de référent) restent en fin de liste dans les deux sens :
+ * renverser le tri ne doit pas faire remonter les vides en tête. À égalité —
+ * même ville, même référent —, le nom départage, de A à Z ; puis l'ordre de la
+ * base, que le tri de JavaScript garde.
+ */
+export function trierLesCandidats(
+  lignes: readonly LigneCandidat[],
+  tri: TriDesCandidats,
+  sens: SensDuTriDesCandidats,
+): LigneCandidat[] {
+  const signe = sens === 'croissant' ? 1 : -1;
+  return [...lignes].sort((a, b) => {
+    const va = valeurDuTri(a, tri);
+    const vb = valeurDuTri(b, tri);
+    if (va === null || vb === null) {
+      if (va !== vb) return va === null ? 1 : -1;
+    } else {
+      const ecart = comparerValeurs(va, vb);
+      if (ecart !== 0) return ecart * signe;
+    }
+    if (tri === 'nom') return 0;
+    const na = nomOuRien(a);
+    const nb = nomOuRien(b);
+    if (na === null || nb === null) return na === nb ? 0 : na === null ? 1 : -1;
+    return COLLATION_DES_CANDIDATS.compare(na, nb);
+  });
+}
+
+/**
  * « 13 en cours », comme en tête du volet de la maquette — mais compté sur ce
  * que la vue montre, et non sur la loge entière. Un décompte qui annonce
  * treize au-dessus d'une liste de deux ne compte rien du tout.
