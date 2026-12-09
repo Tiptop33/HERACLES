@@ -29,8 +29,10 @@ export default async function Parrains() {
 
   const parrains = regrouperParParrain(await listerLesParrains());
 
+  // `corps--large` : le tableau prend toute la largeur du volet de droite
+  // (demande du 9 décembre 2026).
   return (
-    <main className="corps">
+    <main className="corps corps--large">
       <div className="entete-liste">
         <div>
           <h1>Parrains</h1>

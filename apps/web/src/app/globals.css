@@ -1334,6 +1334,30 @@ tbody tr:focus-within {
   border-right: 1px solid var(--bordure);
 }
 
+/* Toutes ses colonnes se lisent sans défiler de côté (demande du 9 décembre
+   2026) : les intitulés passent à la ligne, les cellules se resserrent, et une
+   adresse trop longue se coupe où il faut plutôt que d'élargir sa colonne.
+   Sur un écran trop étroit, l'enveloppe défile encore, en dernier recours. */
+.tableau-des-parrains {
+  font-size: 0.84rem;
+}
+
+.tableau-des-parrains thead th {
+  white-space: normal;
+  vertical-align: bottom;
+  letter-spacing: 0.02em;
+  font-size: 0.64rem;
+  padding: 0.5rem 0.3rem;
+}
+
+.tableau-des-parrains tbody td {
+  padding: 0.5rem 0.3rem;
+}
+
+.tableau-des-parrains td a[href^='mailto:'] {
+  overflow-wrap: anywhere;
+}
+
 .jauge {
   display: flex;
   align-items: center;

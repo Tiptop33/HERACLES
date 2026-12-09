@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useState } from 'react';
-import { dateEnLettres, heureEnClair, nomComplet } from '@/lib/format';
+import { dateAbregee, heureEnClair, nomComplet } from '@/lib/format';
 import { CLASSE_D_ETAT, ETATS_DU_PARRAIN, filtrerLesParrains, type Parrain } from '@/lib/parrains';
 
 /**
@@ -93,8 +93,8 @@ export default function TableauDesParrains({
                           <td rowSpan={n} className="maigre">
                             {p.logeDuParrain ?? '—'}
                           </td>
-                          <td rowSpan={n}>{dateEnLettres(p.premiereInvitation) ?? '—'}</td>
-                          <td rowSpan={n}>{dateEnLettres(p.derniereModification) ?? '—'}</td>
+                          <td rowSpan={n}>{dateAbregee(p.premiereInvitation) ?? '—'}</td>
+                          <td rowSpan={n}>{dateAbregee(p.derniereModification) ?? '—'}</td>
                           <td rowSpan={n}>
                             {p.ouvertures === null ? (
                               <span className="maigre">non mesuré</span>
@@ -105,7 +105,7 @@ export default function TableauDesParrains({
                                   <>
                                     <br />
                                     <span className="maigre">
-                                      dernière : {dateEnLettres(p.derniereOuverture)},{' '}
+                                      dernière : {dateAbregee(p.derniereOuverture)},{' '}
                                       {heureEnClair(p.derniereOuverture)}
                                     </span>
                                   </>
@@ -123,7 +123,7 @@ export default function TableauDesParrains({
                                     <>
                                       <br />
                                       <span className="maigre">
-                                        dernière : {dateEnLettres(p.derniereConnexion)},{' '}
+                                        dernière : {dateAbregee(p.derniereConnexion)},{' '}
                                         {heureEnClair(p.derniereConnexion)}
                                       </span>
                                     </>
@@ -154,7 +154,7 @@ export default function TableauDesParrains({
                       </td>
                       <td className="maigre">{l.loge_nom ?? '—'}</td>
                       <td>
-                        {dateEnLettres(l.cree_le) ?? '—'}
+                        {dateAbregee(l.cree_le) ?? '—'}
                         {l.envoye_par_nom && (
                           <>
                             <br />
@@ -164,14 +164,14 @@ export default function TableauDesParrains({
                         {l.relance_le && (
                           <>
                             <br />
-                            <span className="maigre">relancé le {dateEnLettres(l.relance_le)}</span>
+                            <span className="maigre">relancé le {dateAbregee(l.relance_le)}</span>
                           </>
                         )}
                       </td>
-                      <td>{dateEnLettres(l.presente_le) ?? '—'}</td>
-                      <td>{dateEnLettres(l.candidature_completee_le) ?? '—'}</td>
-                      <td>{dateEnLettres(l.candidat_cree_le) ?? '—'}</td>
-                      <td>{dateEnLettres(l.candidat_maj_le) ?? '—'}</td>
+                      <td>{dateAbregee(l.presente_le) ?? '—'}</td>
+                      <td>{dateAbregee(l.candidature_completee_le) ?? '—'}</td>
+                      <td>{dateAbregee(l.candidat_cree_le) ?? '—'}</td>
+                      <td>{dateAbregee(l.candidat_maj_le) ?? '—'}</td>
                       <td className="maigre">{l.candidat_referent_nom ?? '—'}</td>
                       <td>
                         <span className={`etat etat--${CLASSE_D_ETAT[l.etat]}`}>
