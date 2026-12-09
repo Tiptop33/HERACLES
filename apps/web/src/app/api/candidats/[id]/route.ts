@@ -83,9 +83,18 @@ export async function PATCH(requete: Request, { params }: { params: Promise<{ id
     return NextResponse.json({ erreur: 'Session expirée.' }, { status: 401 });
   }
 
+  // Le métier tient dans deux colonnes : `emploi_recherche`, saisi dans
+  // HERACLES, et `metier_libelle`, repris de Bubble, que l'en-tête de la fiche,
+  // la liste et les documents lisent en premier. Corriger l'un sans l'autre
+  // laisserait l'ancien métier affiché partout ailleurs : les deux suivent.
+  const champs =
+    lu.data.emploi_recherche === undefined
+      ? lu.data
+      : { ...lu.data, metier_libelle: lu.data.emploi_recherche };
+
   const { data, error } = await supabase
     .from('candidat')
-    .update(lu.data)
+    .update(champs)
     .eq('id', id)
     .select('id, maj_le')
     .maybeSingle();

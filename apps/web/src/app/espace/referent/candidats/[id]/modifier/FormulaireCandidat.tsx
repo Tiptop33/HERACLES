@@ -178,7 +178,9 @@ export default function FormulaireCandidat({ candidat }: { candidat: FicheCandid
                 <input
                   id="emploi_recherche"
                   name="emploi_recherche"
-                  defaultValue={candidat.emploi_recherche ?? ''}
+                  // Le métier affiché sur la fiche : sans lui, enregistrer
+                  // un autre champ effacerait le métier repris de Bubble.
+                  defaultValue={candidat.emploi_recherche ?? candidat.metier_libelle ?? ''}
                 />
               </div>
               <div className="champ">

@@ -4,6 +4,7 @@ import LigneDeSuivi from '@/components/LigneDeSuivi';
 import { Feuille, FeuilleVide, Stylo } from '@/components/Icones';
 import { DrapeauFrance } from '../referents/DrapeauFrance';
 import SecteursDeLaFiche from './SecteursDeLaFiche';
+import MetierDeLaFiche from './MetierDeLaFiche';
 import EntreprisesQuiRecrutent from './EntreprisesQuiRecrutent';
 import OffresEnAlternance from './OffresEnAlternance';
 import { estEnAlternance } from '@/lib/la-bonne-alternance';
@@ -678,8 +679,14 @@ function Profil({
         <dl className="champs">
           <dt>Type</dt>
           <Valeur>{libelleDeRecherche(fiche.type_emploi)}</Valeur>
-          <dt>Métier</dt>
-          <Valeur>{fiche.emploi_recherche ?? fiche.metier_libelle}</Valeur>
+          <dt id="intitule-metier">Métier</dt>
+          {/* Modifiable sur place pour qui peut corriger la fiche ; la base
+              refuserait quand même les autres. */}
+          {fiche.modifiable ? (
+            <MetierDeLaFiche candidat={fiche.id} initial={fiche.emploi_recherche ?? fiche.metier_libelle} />
+          ) : (
+            <Valeur>{fiche.emploi_recherche ?? fiche.metier_libelle}</Valeur>
+          )}
           <dt>Mobilité</dt>
           <Valeur>{fiche.mobilite_geographique}</Valeur>
           <dt>Précisions</dt>
