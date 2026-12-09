@@ -384,6 +384,12 @@ echo "HERACLES l'emporte. Rejouable. « sans_loge » ou « sans_fiche » non nul
 echo "des candidats restent sans parrain, à regarder un par un."
 docker exec -i "$PREFIXE-db" psql -U postgres -d postgres -v ON_ERROR_STOP=1 -c "
   select * from public.deverser_parrains_bubble()"
+echo "Puis, pour les seules lignes neuves (migration 0125) : le parrain qui a"
+echo "une fiche de référent, sous la même adresse, devient parrain du dossier —"
+echo "il lit et corrige ce candidat, et lui seul (0124). Un parrain déjà posé ou"
+echo "retiré dans HERACLES n'est pas touché."
+docker exec -i "$PREFIXE-db" psql -U postgres -d postgres -v ON_ERROR_STOP=1 -c "
+  select * from public.rattacher_les_parrains_bubble()"
 
 # ————— Les fichiers, si on les a demandés —————
 if [[ $FICHIERS -eq 1 ]]; then

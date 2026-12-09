@@ -23,7 +23,10 @@ eux-mêmes. Voir « La relance — désactivée », plus bas.
   du référent qui a invité, et le plus grand numéro déjà donné dans cette loge, plus
   un. La ligne de la loge est verrouillée pendant le calcul.
 - **Le parrain déjà dans HERACLES** — même adresse que celle à laquelle il a reçu le
-  lien — devient parrain du dossier au sens de la RLS : il le lit et le corrige.
+  lien — devient parrain du dossier au sens de la RLS : il le lit et le corrige. Ce
+  candidat-là, et lui seul : depuis la migration 0124, être parrain n'ouvre plus la
+  loge du candidat (ses autres candidats, ses documents, son suivi). Le parrain lit
+  seulement le nom de cette loge.
 - **Prendre en charge** : un référent de la loge, tant que personne n'accompagne le
   candidat ; ou son référent, qui le passe à un collègue. On ne retire pas un candidat
   à quelqu'un d'autre : cela se décide en commission.
@@ -99,6 +102,8 @@ Sans secret configuré, la route répond `401` à tout le monde.
   appartenance, se dévoiler, urgence) remplit les cases vides du candidat que la fiche
   Bubble désigne, ou du seul candidat du parrain. Ces lignes n'apparaissent ni dans le
   tableau de suivi de *Nouveau candidat*, ni pour *Renvoyer au candidat*.
+  Le parrain repris qui a une fiche de référent, sous la même adresse, devient
+  parrain du dossier (migration 0125), une fois : un retrait décidé ensuite tient.
 - **L'écran *Modifier*** ne corrige pas encore les champs ajoutés par 0057.
 - **Le secteur et le métier ROME** : le candidat dit son métier en clair, faute des
   référentiels (`SECTEUR_ACTIVITE` n'est pas exposé par l'API Bubble).
