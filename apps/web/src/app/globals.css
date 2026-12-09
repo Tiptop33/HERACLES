@@ -1347,11 +1347,11 @@ tbody tr:focus-within {
   vertical-align: bottom;
   letter-spacing: 0.02em;
   font-size: 0.64rem;
-  padding: 0.5rem 0.35rem;
+  padding: 0.5rem 0.3rem;
 }
 
 .tableau-des-parrains tbody td {
-  padding: 0.5rem 0.35rem;
+  padding: 0.5rem 0.3rem;
 }
 
 .tableau-des-parrains td a[href^='mailto:'] {

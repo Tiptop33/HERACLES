@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  dateAbregee,
   dateEnLettres,
   datePourChamp,
   depuis,
@@ -36,6 +37,25 @@ describe('nomComplet', () => {
   it('nomme les fiches sans nom plutôt que de les laisser vides', () => {
     expect(nomComplet(null, null)).toBe('Sans nom');
     expect(nomComplet('  ', null)).toBe('Sans nom');
+  });
+});
+
+describe('dateAbregee', () => {
+  it('abrège le mois', () => {
+    expect(dateAbregee('2026-11-12T10:00:00Z')).toBe('12 nov. 2026');
+  });
+
+  it('écrit « 1er » le premier du mois', () => {
+    expect(dateAbregee('2026-12-01T10:00:00Z')).toBe('1er déc. 2026');
+  });
+
+  it('laisse entier un mois sans abréviation', () => {
+    expect(dateAbregee('2026-05-05T10:00:00Z')).toBe('5 mai 2026');
+  });
+
+  it('ne rend rien quand il n’y a pas de date', () => {
+    expect(dateAbregee(null)).toBeNull();
+    expect(dateAbregee('pas une date')).toBeNull();
   });
 });
 

@@ -36,6 +36,25 @@ export function dateEnLettres(valeur: string | null | undefined): string | null 
   return enLettres.format(date).replace(/^1 /, '1er ');
 }
 
+const enAbrege = new Intl.DateTimeFormat('fr-FR', {
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric',
+  timeZone: PARIS,
+});
+
+/**
+ * « 12 nov. 2026 » : le mois abrégé, pour un tableau où chaque colonne compte
+ * (le tableau des parrains, demande du 9 décembre 2026). « 1er » comme en
+ * toutes lettres ; mai, juin et août n'ont pas d'abréviation et restent entiers.
+ */
+export function dateAbregee(valeur: string | null | undefined): string | null {
+  const date = lire(valeur);
+  if (!date) return null;
+
+  return enAbrege.format(date).replace(/^1 /, '1er ');
+}
+
 const heureMinute = new Intl.DateTimeFormat('fr-FR', {
   hour: '2-digit',
   minute: '2-digit',
