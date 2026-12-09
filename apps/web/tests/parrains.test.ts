@@ -119,6 +119,15 @@ describe('regrouperParParrain', () => {
   it('ignore une ligne sans adresse plutôt que d’en faire un parrain vide', () => {
     expect(regrouperParParrain([ligne({ parrain_email: '  ' })])).toEqual([]);
   });
+
+  it('ne montre pas un parrain effacé : ses lignes n’ont plus d’adresse (0129)', () => {
+    const [restant, ...autres] = regrouperParParrain([
+      ligne({ parrain_email: null, candidat_id: crypto.randomUUID(), presente_le: '2026-10-02T09:00:00Z' }),
+      ligne({ parrain_email: 'vera@example.org' }),
+    ]);
+    expect(autres).toEqual([]);
+    expect(restant.cle).toBe('vera@example.org');
+  });
 });
 
 describe('compteDuTableau', () => {

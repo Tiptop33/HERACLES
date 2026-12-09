@@ -31,7 +31,11 @@ export const CLASSE_D_ETAT: Record<EtatDuParrain, 'suivi' | 'attente' | 'clos'> 
 /** Une ligne de `les_parrains()`. */
 export type LigneDuTableau = {
   parrainage_id: string;
-  parrain_email: string;
+  /**
+   * `null` quand la ligne n'a plus de parrain : dossier ouvert sans parrain
+   * (0060), ou parrain effacé à sa demande (0129). Elle n'apparaît pas.
+   */
+  parrain_email: string | null;
   parrain_nom: string | null;
   parrain_prenom: string | null;
   parrain_telephone: string | null;
@@ -158,7 +162,7 @@ export function regrouperParParrain(lignes: readonly LigneDuTableau[]): Parrain[
 
     parrains.push({
       cle,
-      email: tries[0].parrain_email.trim(),
+      email: (tries[0].parrain_email ?? '').trim(),
       prenom: premiere(tries, (l) => l.parrain_prenom),
       nom: premiere(tries, (l) => l.parrain_nom),
       telephone: premiere(tries, (l) => l.parrain_telephone),

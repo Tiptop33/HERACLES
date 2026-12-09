@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useState } from 'react';
+import { Corbeille } from '@/components/Icones';
 import { dateAbregee, heureEnClair, nomComplet } from '@/lib/format';
 import { CLASSE_D_ETAT, ETATS_DU_PARRAIN, filtrerLesParrains, type Parrain } from '@/lib/parrains';
 
@@ -18,7 +19,10 @@ export default function TableauDesParrains({
   admin,
 }: {
   parrains: Parrain[];
-  /** La colonne des connexions à HERACLES n'existe que pour l'administration. */
+  /**
+   * La colonne des connexions à HERACLES et la corbeille (0129) n'existent
+   * que pour l'administration.
+   */
   admin: boolean;
 }) {
   const [recherche, setRecherche] = useState('');
@@ -89,6 +93,28 @@ export default function TableauDesParrains({
                               {p.candidats} candidat{p.candidats > 1 ? 's' : ''} présenté
                               {p.candidats > 1 ? 's' : ''}
                             </span>
+                            {/* Effacer le parrain à sa demande (0129) : la
+                                corbeille ouvre la fenêtre de confirmation,
+                                rendue par la page. Désigné par l'une de ses
+                                lignes, jamais par son adresse. */}
+                            {admin && (
+                              <>
+                                <br />
+                                <span className="gestes">
+                                  <Link
+                                    href={`/espace/parrains?effacer=${p.lignes[0].parrainage_id}`}
+                                    className="geste geste--retirer"
+                                    aria-label={`Effacer le parrain ${
+                                      p.prenom || p.nom ? nomComplet(p.prenom, p.nom) : p.email
+                                    }`}
+                                    title="Effacer ce parrain"
+                                    scroll={false}
+                                  >
+                                    <Corbeille />
+                                  </Link>
+                                </span>
+                              </>
+                            )}
                           </td>
                           <td rowSpan={n} className="maigre">
                             {p.logeDuParrain ?? '—'}
