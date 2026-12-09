@@ -114,15 +114,15 @@ describe('Nouveau candidat', () => {
 });
 
 describe('Parrains', () => {
-  it('ferme la famille Suivi, sans déplacer les entrées existantes', () => {
+  it('suit « Candidats » dans la famille Suivi', () => {
     const suivi = FAMILLES.find((f) => f.nom === 'Suivi')!;
     expect(suivi.entrees.map((e) => e.libelle)).toEqual([
       'Candidats',
+      'Parrains',
       'Relation',
       'Messagerie',
-      'Parrains',
     ]);
-    expect(suivi.entrees[3].vers).toBe('/espace/parrains');
+    expect(suivi.entrees[1].vers).toBe('/espace/parrains');
   });
 
   it('est offerte aux référents comme à l’administration', () => {
