@@ -7,6 +7,7 @@ import {
   nomDeFamilleDabord,
   resumeDeLaVue,
   sousTitreDuRang,
+  trierLesCandidats,
   vueDOuverture,
   type LigneCandidat,
 } from '../src/lib/poste';
@@ -187,5 +188,45 @@ describe('ce qu’un rang affiche', () => {
     expect(sousTitreDuRang(loge[0])).toBe('Consultant RH · Metz');
     expect(sousTitreDuRang(ligne({ ville: 'Metz' }))).toBe('Metz');
     expect(sousTitreDuRang(ligne({}))).toBe('');
+  });
+});
+
+describe('trierLesCandidats', () => {
+  // L'ordre de la base : par famille, puis par numéro.
+  const lignes = [
+    ligne({ id: 'a', numero: 3, nom: 'Élie', prenom: 'Zoé', ville: 'Agen', referent_nom: 'MARTIN Paul', famille: 'emploi' }),
+    ligne({ id: 'b', numero: 12, nom: 'durand', prenom: 'Anne', ville: 'auch', famille: 'emploi' }),
+    ligne({ id: 'c', numero: null, nom: 'Durand', prenom: 'Bruno', ville: 'Agen', referent_nom: 'ALBERT Luc', famille: 'stage' }),
+    ligne({ id: 'd', numero: 1, famille: 'stage' }),
+  ];
+  const ids = (l: LigneCandidat[]) => l.map((x) => x.id);
+
+  it('range la liste entière par nom, familles mêlées, sans accents ni casse', () => {
+    expect(ids(trierLesCandidats(lignes, 'nom', 'croissant'))).toEqual(['b', 'c', 'a', 'd']);
+  });
+
+  it('renverse le sens, mais laisse les sans-nom en fin de liste', () => {
+    expect(ids(trierLesCandidats(lignes, 'nom', 'decroissant'))).toEqual(['a', 'c', 'b', 'd']);
+  });
+
+  it('trie par numéro, les fiches sans numéro en dernier', () => {
+    expect(ids(trierLesCandidats(lignes, 'numero', 'croissant'))).toEqual(['d', 'a', 'b', 'c']);
+    expect(ids(trierLesCandidats(lignes, 'numero', 'decroissant'))).toEqual(['b', 'a', 'd', 'c']);
+  });
+
+  it('trie par ville ; à ville égale, le nom départage', () => {
+    expect(ids(trierLesCandidats(lignes, 'ville', 'croissant'))).toEqual(['c', 'a', 'b', 'd']);
+    // Renverser la ville ne renverse pas le nom qui départage.
+    expect(ids(trierLesCandidats(lignes, 'ville', 'decroissant'))).toEqual(['b', 'c', 'a', 'd']);
+  });
+
+  it('trie par référent, les dossiers sans référent en dernier', () => {
+    expect(ids(trierLesCandidats(lignes, 'referent', 'croissant'))).toEqual(['c', 'a', 'b', 'd']);
+    expect(ids(trierLesCandidats(lignes, 'referent', 'decroissant'))).toEqual(['a', 'c', 'b', 'd']);
+  });
+
+  it('ne modifie pas la liste reçue', () => {
+    trierLesCandidats(lignes, 'nom', 'croissant');
+    expect(ids(lignes)).toEqual(['a', 'b', 'c', 'd']);
   });
 });
