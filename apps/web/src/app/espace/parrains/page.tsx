@@ -56,6 +56,8 @@ export default async function Parrains({
   const parametres = await searchParams;
 
   const parrains = regrouperParParrain(await listerLesParrains());
+  // L'instant de la lecture : il fixe les jours d'attente de « À relancer ».
+  const maintenant = new Date().getTime();
 
   const refus = REFUS[premier(parametres.erreur)] ?? null;
   const efface = premier(parametres.efface);
@@ -97,7 +99,7 @@ export default async function Parrains({
           </p>
         )}
 
-        {parrains.length > 0 && <TableauDesParrains parrains={parrains} admin={admin} />}
+        {parrains.length > 0 && <TableauDesParrains parrains={parrains} admin={admin} maintenant={maintenant} />}
       </main>
 
       {aEffacer && <FenetreDEffacement parrain={aEffacer} ligne={ligneAEffacer} />}

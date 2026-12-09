@@ -1,7 +1,12 @@
 import { describe, expect, it } from "vitest";
 import {
   cleDuParrain,
+  A_RELANCER,
+  compterARelancer,
   compterParEtat,
+  depuis,
+  estARelancer,
+  joursDAttente,
   compteDuTableau,
   filtrerLesParrains,
   filtrerParEtat,
@@ -361,5 +366,88 @@ describe('filtrer par état', () => {
   it('ne touche pas à la liste reçue', () => {
     filtrerParEtat(parrains, 'complete');
     expect(parrains.find((p) => p.cle === 'paul@example.org')?.lignes).toHaveLength(3);
+  });
+});
+
+describe('à relancer', () => {
+  const maintenant = Date.parse('2026-12-09T12:00:00Z');
+  const ilYA = (jours: number) => new Date(maintenant - jours * 24 * 60 * 60 * 1000).toISOString();
+
+  it('compte les jours depuis l’invitation, ou sa relance, pour le parrain', () => {
+    expect(joursDAttente(ligne({ etat: 'attente_parrain', cree_le: ilYA(10) }), maintenant)).toBe(10);
+    expect(
+      joursDAttente(ligne({ etat: 'attente_parrain', cree_le: ilYA(10), relance_le: ilYA(2) }), maintenant),
+    ).toBe(2);
+  });
+
+  it('compte les jours depuis la présentation, pour le candidat', () => {
+    expect(
+      joursDAttente(ligne({ etat: 'attente_candidat', cree_le: ilYA(20), presente_le: ilYA(9) }), maintenant),
+    ).toBe(9);
+  });
+
+  it('ne compte rien pour une ligne qui n’attend personne', () => {
+    expect(joursDAttente(ligne({ etat: 'complete', cree_le: ilYA(30) }), maintenant)).toBeNull();
+    expect(joursDAttente(ligne({ etat: 'expire', cree_le: ilYA(40) }), maintenant)).toBeNull();
+  });
+
+  it('relance passé sept jours, pas avant', () => {
+    const [p] = regrouperParParrain([
+      ligne({ etat: 'attente_parrain', cree_le: ilYA(8) }),
+      ligne({ etat: 'attente_candidat', cree_le: ilYA(20), presente_le: ilYA(7), candidat_id: 'c1' }),
+    ]);
+    const a = p.lignes.find((l) => l.etat === 'attente_parrain')!;
+    const b = p.lignes.find((l) => l.etat === 'attente_candidat')!;
+    expect(estARelancer(a, p, maintenant)).toBe(true);
+    expect(estARelancer(b, p, maintenant)).toBe(false);
+  });
+
+  it('relance un lien de parrain expiré, sauf si une invitation est partie depuis', () => {
+    const [seul] = regrouperParParrain([ligne({ etat: 'expire', cree_le: ilYA(40) })]);
+    expect(estARelancer(seul.lignes[0], seul, maintenant)).toBe(true);
+
+    const [reinvite] = regrouperParParrain([
+      ligne({ etat: 'expire', cree_le: ilYA(40) }),
+      ligne({ etat: 'attente_parrain', cree_le: ilYA(2) }),
+    ]);
+    const expiree = reinvite.lignes.find((l) => l.etat === 'expire')!;
+    expect(estARelancer(expiree, reinvite, maintenant)).toBe(false);
+  });
+
+  it('relance un lien de candidat expiré : il n’a jamais complété sa fiche', () => {
+    const [p] = regrouperParParrain([
+      ligne({ etat: 'expire', cree_le: ilYA(60), presente_le: ilYA(50), candidat_id: 'c1' }),
+      ligne({ etat: 'attente_parrain', cree_le: ilYA(1) }),
+    ]);
+    const expiree = p.lignes.find((l) => l.etat === 'expire')!;
+    expect(estARelancer(expiree, p, maintenant)).toBe(true);
+  });
+
+  it('ne relance ni une fiche complète, ni une ligne remplacée, ni une ligne de Bubble', () => {
+    const [p] = regrouperParParrain([
+      ligne({ etat: 'complete', cree_le: ilYA(30), presente_le: ilYA(30), candidat_id: 'c1' }),
+      ligne({ etat: 'revoque', cree_le: ilYA(30) }),
+      ligne({ etat: 'repris', cree_le: ilYA(300), presente_le: ilYA(300), candidat_id: 'c2' }),
+    ]);
+    expect(p.lignes.some((l) => estARelancer(l, p, maintenant))).toBe(false);
+  });
+
+  it('compte et filtre les lignes à relancer, parrain par parrain', () => {
+    const parrains = regrouperParParrain([
+      ligne({ parrain_email: 'paul@example.org', etat: 'attente_parrain', cree_le: ilYA(9) }),
+      ligne({ parrain_email: 'paul@example.org', etat: 'complete', cree_le: ilYA(20), presente_le: ilYA(19), candidat_id: 'c1' }),
+      ligne({ parrain_email: 'vera@example.org', etat: 'attente_parrain', cree_le: ilYA(1) }),
+    ]);
+    expect(compterARelancer(parrains, maintenant)).toBe(1);
+    const gardes = filtrerParEtat(parrains, A_RELANCER, maintenant);
+    expect(gardes.map((p) => p.cle)).toEqual(['paul@example.org']);
+    expect(gardes[0].lignes.map((l) => l.etat)).toEqual(['attente_parrain']);
+    expect(gardes[0].candidats).toBe(1);
+  });
+
+  it('dit l’attente en clair', () => {
+    expect(depuis(0)).toBe('depuis aujourd’hui');
+    expect(depuis(1)).toBe('depuis 1 jour');
+    expect(depuis(12)).toBe('depuis 12 jours');
   });
 });

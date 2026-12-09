@@ -1335,6 +1335,12 @@ tbody tr:focus-within {
   margin-bottom: 0.9rem;
 }
 
+.filtres-des-parrains-separation {
+  align-self: center;
+  color: var(--encre-douce);
+  padding: 0 0.2rem;
+}
+
 .filtres-des-parrains .filtre[aria-pressed='true'] {
   background: var(--encre);
   color: var(--surface);

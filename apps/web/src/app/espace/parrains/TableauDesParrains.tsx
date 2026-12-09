@@ -7,13 +7,17 @@ import { dateAbregee, heureEnClair, nomComplet } from "@/lib/format";
 import {
   CLASSE_D_ETAT,
   ETATS_DU_PARRAIN,
+  A_RELANCER,
   ORDRE_DES_ETATS,
   PREMIER_SENS,
+  compterARelancer,
   compterParEtat,
+  depuis,
   filtrerLesParrains,
   filtrerParEtat,
+  joursDAttente,
   trierLesParrains,
-  type EtatDuParrain,
+  type FiltreDesParrains,
   type Parrain,
   type SensDuTri,
   type TriDesParrains,
@@ -36,12 +40,20 @@ import {
  * de chaque état parmi celles que la recherche a gardées. Un état choisi ne
  * laisse sous chaque parrain que ses lignes de cet état ; le parrain garde
  * son total de candidats présentés.
+ *
+ * La dernière pastille, « À relancer », garde les lignes qui attendent depuis
+ * plus de sept jours et les liens expirés sans suite ; sous l'état d'une ligne
+ * en attente, « depuis N jours ». `maintenant` vient du serveur : la page et
+ * le navigateur comptent les mêmes jours.
  */
 export default function TableauDesParrains({
   parrains,
   admin,
+  maintenant,
 }: {
   parrains: Parrain[];
+  /** L'instant de la lecture, en millisecondes : il fixe les jours d'attente. */
+  maintenant: number;
   /**
    * La colonne des connexions à HERACLES et la corbeille (0129) n'existent
    * que pour l'administration.
@@ -49,7 +61,7 @@ export default function TableauDesParrains({
   admin: boolean;
 }) {
   const [recherche, setRecherche] = useState("");
-  const [etat, setEtat] = useState<EtatDuParrain | null>(null);
+  const [etat, setEtat] = useState<FiltreDesParrains | null>(null);
   // Par défaut, l'ordre d'avant les tris : le plus récemment modifié en tête.
   const [tri, setTri] = useState<{ colonne: TriDesParrains; sens: SensDuTri }>({
     colonne: "modification",
@@ -58,8 +70,9 @@ export default function TableauDesParrains({
   const cherches = filtrerLesParrains(parrains, recherche);
   const comptes = compterParEtat(cherches);
   const total = ORDRE_DES_ETATS.reduce((n, e) => n + comptes[e], 0);
+  const aRelancer = compterARelancer(cherches, maintenant);
   const trouves = trierLesParrains(
-    filtrerParEtat(cherches, etat),
+    filtrerParEtat(cherches, etat, maintenant),
     tri.colonne,
     tri.sens,
   );
@@ -149,15 +162,27 @@ export default function TableauDesParrains({
             {ETATS_DU_PARRAIN[e]} {comptes[e]}
           </button>
         ))}
+        <span className="filtres-des-parrains-separation" aria-hidden="true">
+          ·
+        </span>
+        <button
+          type="button"
+          className="filtre"
+          aria-pressed={etat === A_RELANCER}
+          onClick={() => setEtat(A_RELANCER)}
+          title="En attente depuis plus de sept jours, ou lien expiré sans nouvelle invitation"
+        >
+          À relancer {aRelancer}
+        </button>
       </div>
 
       {trouves.length === 0 ? (
         <p className="aide">
           {recherche.trim()
             ? `Aucun parrain ne correspond à « ${recherche.trim()} »${
-                etat ? ` dans l’état « ${ETATS_DU_PARRAIN[etat]} »` : ''
+                etat ? ` parmi « ${libelleDuFiltre(etat)} »` : ''
               }.`
-            : `Aucune ligne dans l’état « ${etat ? ETATS_DU_PARRAIN[etat] : ''} ».`}
+            : `Aucune ligne parmi « ${etat ? libelleDuFiltre(etat) : ''} ».`}
         </p>
       ) : (
         <div className="tableau-enveloppe" data-aide="tableau-des-parrains">
@@ -340,6 +365,16 @@ export default function TableauDesParrains({
                         <span className={`etat etat--${CLASSE_D_ETAT[l.etat]}`}>
                           {ETATS_DU_PARRAIN[l.etat]}
                         </span>
+                        {(() => {
+                          const jours = joursDAttente(l, maintenant);
+                          if (jours === null) return null;
+                          return (
+                            <>
+                              <br />
+                              <span className="maigre">{depuis(jours)}</span>
+                            </>
+                          );
+                        })()}
                         {l.candidat_cloture && (
                           <>
                             <br />
@@ -359,4 +394,9 @@ export default function TableauDesParrains({
       )}
     </>
   );
+}
+
+/** Le nom d'une pastille, pour la phrase « aucune ligne ». */
+function libelleDuFiltre(filtre: FiltreDesParrains): string {
+  return filtre === A_RELANCER ? "À relancer" : ETATS_DU_PARRAIN[filtre];
 }

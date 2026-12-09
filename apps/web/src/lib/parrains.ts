@@ -386,17 +386,89 @@ export function compterParEtat(parrains: readonly Parrain[]): Record<EtatDuParra
 }
 
 /**
- * Ne garde, sous chaque parrain, que les lignes de l'état choisi ; un parrain
- * sans aucune ligne de cet état disparaît. `null` rend tout.
+ * « À relancer » (demande du 9 décembre 2026) : depuis le 8 novembre, aucune
+ * relance ne part toute seule, les référents relancent eux-mêmes. La pastille
+ * leur montre qui.
+ */
+export const A_RELANCER = 'a_relancer' as const;
+
+/** Ce qu'une pastille garde : un état, ou les lignes à relancer. */
+export type FiltreDesParrains = EtatDuParrain | typeof A_RELANCER;
+
+/** Une ligne en attente depuis plus de ce délai est à relancer. */
+export const DELAI_DE_RELANCE_JOURS = 7;
+
+const JOUR = 24 * 60 * 60 * 1000;
+
+/**
+ * Depuis quand une ligne attend : l'invitation ou sa dernière relance pour le
+ * parrain, la présentation pour le candidat. `null` pour une ligne qui
+ * n'attend rien de personne.
+ */
+export function debutDeLAttente(ligne: LigneDuTableau): string | null {
+  if (ligne.etat === 'attente_parrain') return plusRecente(ligne.cree_le, ligne.relance_le);
+  if (ligne.etat === 'attente_candidat') return ligne.presente_le;
+  return null;
+}
+
+/** Le nombre de jours entiers d'attente, ou `null`. */
+export function joursDAttente(ligne: LigneDuTableau, maintenant: number): number | null {
+  const debut = debutDeLAttente(ligne);
+  if (!debut) return null;
+  const ecoule = maintenant - Date.parse(debut);
+  return Number.isFinite(ecoule) ? Math.max(0, Math.floor(ecoule / JOUR)) : null;
+}
+
+/** « depuis aujourd’hui », « depuis 1 jour », « depuis 12 jours ». */
+export function depuis(jours: number): string {
+  if (jours < 1) return 'depuis aujourd’hui';
+  return `depuis ${jours} jour${jours > 1 ? 's' : ''}`;
+}
+
+/**
+ * Une ligne à relancer :
+ * - en attente du parrain ou du candidat depuis plus de sept jours ;
+ * - ou au lien expiré : celui du candidat, qui n'a jamais complété sa fiche
+ *   (« Renvoyer au candidat » la remet en attente) ; celui du parrain, tant
+ *   qu'aucune invitation ne lui a été envoyée depuis.
+ *
+ * `parrain` est le parrain entier, toutes lignes : une invitation plus récente
+ * compte même si un filtre la cache.
+ */
+export function estARelancer(ligne: LigneDuTableau, parrain: Parrain, maintenant: number): boolean {
+  const jours = joursDAttente(ligne, maintenant);
+  if (jours !== null) return jours > DELAI_DE_RELANCE_JOURS;
+  if (ligne.etat !== 'expire') return false;
+  if (ligne.presente_le !== null) return true;
+  const invite = Date.parse(ligne.cree_le);
+  return !parrain.lignes.some((l) => l !== ligne && Date.parse(l.cree_le) > invite);
+}
+
+/** Le nombre de lignes à relancer, sur les parrains donnés. */
+export function compterARelancer(parrains: readonly Parrain[], maintenant: number): number {
+  let n = 0;
+  for (const p of parrains) for (const l of p.lignes) if (estARelancer(l, p, maintenant)) n += 1;
+  return n;
+}
+
+/**
+ * Ne garde, sous chaque parrain, que les lignes de l'état choisi — ou à
+ * relancer ; un parrain sans aucune de ces lignes disparaît. `null` rend tout.
  *
  * Le parrain garde ses chiffres d'ensemble — candidats présentés, ouvertures,
  * dates : on a filtré ce qu'on montre, pas ce qu'il a fait.
  */
-export function filtrerParEtat(parrains: readonly Parrain[], etat: EtatDuParrain | null): Parrain[] {
-  if (etat === null) return [...parrains];
+export function filtrerParEtat(
+  parrains: readonly Parrain[],
+  filtre: FiltreDesParrains | null,
+  maintenant: number = Date.now(),
+): Parrain[] {
+  if (filtre === null) return [...parrains];
+  const garder = (l: LigneDuTableau, p: Parrain) =>
+    filtre === A_RELANCER ? estARelancer(l, p, maintenant) : l.etat === filtre;
   const gardes: Parrain[] = [];
   for (const p of parrains) {
-    const lignes = p.lignes.filter((l) => l.etat === etat);
+    const lignes = p.lignes.filter((l) => garder(l, p));
     if (lignes.length > 0) gardes.push({ ...p, lignes });
   }
   return gardes;
