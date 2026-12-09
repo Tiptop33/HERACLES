@@ -45,6 +45,8 @@ export type LigneDuTableau = {
   parrain_loge: string | null;
   loge_nom: string | null;
   envoye_par_nom: string | null;
+  /** Le référent qui a invité le parrain (0130). */
+  envoye_par_id: string | null;
   repris_de_bubble: boolean;
   cree_le: string;
   modifie_le: string | null;
@@ -62,6 +64,8 @@ export type LigneDuTableau = {
   candidat_maj_le: string | null;
   candidature_completee_le: string | null;
   candidat_referent_nom: string | null;
+  /** Le référent du candidat, s'il est visible (0130). */
+  candidat_referent_id: string | null;
   candidat_cloture: string | null;
   a_un_compte: boolean;
   /** Connexions à HERACLES : `null` pour qui n'est pas administrateur. */
@@ -91,6 +95,11 @@ export type Parrain = {
   /** Nombre de candidats présentés (dossiers ouverts). */
   candidats: number;
   lignes: LigneDuTableau[];
+  /**
+   * Toutes ses lignes, quand un filtre n'en montre qu'une partie : « À
+   * relancer » y cherche une invitation plus récente, même cachée.
+   */
+  toutesSesLignes?: LigneDuTableau[];
 };
 
 /** La clé d'un parrain : son adresse, comme la base la compare. */
@@ -441,7 +450,8 @@ export function estARelancer(ligne: LigneDuTableau, parrain: Parrain, maintenant
   if (ligne.etat !== 'expire') return false;
   if (ligne.presente_le !== null) return true;
   const invite = Date.parse(ligne.cree_le);
-  return !parrain.lignes.some((l) => l !== ligne && Date.parse(l.cree_le) > invite);
+  const toutes = parrain.toutesSesLignes ?? parrain.lignes;
+  return !toutes.some((l) => l !== ligne && Date.parse(l.cree_le) > invite);
 }
 
 /** Le nombre de lignes à relancer, sur les parrains donnés. */
@@ -469,7 +479,58 @@ export function filtrerParEtat(
   const gardes: Parrain[] = [];
   for (const p of parrains) {
     const lignes = p.lignes.filter((l) => garder(l, p));
-    if (lignes.length > 0) gardes.push({ ...p, lignes });
+    if (lignes.length > 0) gardes.push({ ...p, lignes, toutesSesLignes: p.toutesSesLignes ?? p.lignes });
+  }
+  return gardes;
+}
+
+/** Un référent du menu « Référent » (demande du 9 décembre 2026). */
+export type ReferentDuTableau = { id: string; nom: string };
+
+/**
+ * Une ligne est celle d'un référent s'il a invité le parrain, ou s'il est le
+ * référent du candidat présenté. Les deux : une invitation sans réponse n'a
+ * pas encore de candidat, donc pas de référent, et c'est elle qu'on relance.
+ */
+export function estALuiLaLigne(ligne: LigneDuTableau, referent: string): boolean {
+  return ligne.envoye_par_id === referent || ligne.candidat_referent_id === referent;
+}
+
+/**
+ * Les référents nommés dans le tableau, auteurs d'invitations ou référents
+ * de candidats, chacun une fois, par ordre alphabétique — sans `moi`, que le
+ * menu met en tête sous « Moi ».
+ */
+export function referentsDuTableau(
+  parrains: readonly Parrain[],
+  moi: string | null = null,
+): ReferentDuTableau[] {
+  const vus = new Map<string, string>();
+  for (const p of parrains) {
+    for (const l of p.lignes) {
+      if (l.envoye_par_id && l.envoye_par_nom) vus.set(l.envoye_par_id, l.envoye_par_nom);
+      if (l.candidat_referent_id && l.candidat_referent_nom) {
+        vus.set(l.candidat_referent_id, l.candidat_referent_nom);
+      }
+    }
+  }
+  if (moi) vus.delete(moi);
+  return [...vus]
+    .map(([id, nom]) => ({ id, nom }))
+    .sort((a, b) => COLLATION.compare(a.nom, b.nom) || a.id.localeCompare(b.id));
+}
+
+/**
+ * Ne garde, sous chaque parrain, que les lignes du référent choisi ; un
+ * parrain sans aucune disparaît. `null` rend tout. Comme le filtre par état,
+ * le parrain garde ses chiffres d'ensemble.
+ */
+export function filtrerParReferent(parrains: readonly Parrain[], referent: string | null): Parrain[] {
+  if (referent === null) return [...parrains];
+  const gardes: Parrain[] = [];
+  for (const p of parrains) {
+    const lignes = p.lignes.filter((l) => estALuiLaLigne(l, referent));
+    if (lignes.length > 0) gardes.push({ ...p, lignes, toutesSesLignes: p.toutesSesLignes ?? p.lignes });
   }
   return gardes;
 }

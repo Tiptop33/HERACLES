@@ -15,7 +15,9 @@ import {
   depuis,
   filtrerLesParrains,
   filtrerParEtat,
+  filtrerParReferent,
   joursDAttente,
+  referentsDuTableau,
   trierLesParrains,
   type FiltreDesParrains,
   type Parrain,
@@ -45,15 +47,22 @@ import {
  * plus de sept jours et les liens expirés sans suite ; sous l'état d'une ligne
  * en attente, « depuis N jours ». `maintenant` vient du serveur : la page et
  * le navigateur comptent les mêmes jours.
+ *
+ * À côté de la recherche, le menu « Référent » : tous, « Moi », ou l'un des
+ * référents du tableau. Il garde les lignes que ce référent a envoyées ou
+ * dont il suit le candidat ; les pastilles comptent après lui.
  */
 export default function TableauDesParrains({
   parrains,
   admin,
   maintenant,
+  moi,
 }: {
   parrains: Parrain[];
   /** L'instant de la lecture, en millisecondes : il fixe les jours d'attente. */
   maintenant: number;
+  /** La fiche référent de la personne connectée : « Moi » dans le menu. */
+  moi: string | null;
   /**
    * La colonne des connexions à HERACLES et la corbeille (0129) n'existent
    * que pour l'administration.
@@ -67,7 +76,10 @@ export default function TableauDesParrains({
     colonne: "modification",
     sens: "decroissant",
   });
-  const cherches = filtrerLesParrains(parrains, recherche);
+  const [referent, setReferent] = useState<string | null>(null);
+  const referents = referentsDuTableau(parrains, moi);
+  // La recherche, puis le référent : les chiffres des pastilles suivent les deux.
+  const cherches = filtrerParReferent(filtrerLesParrains(parrains, recherche), referent);
   const comptes = compterParEtat(cherches);
   const total = ORDRE_DES_ETATS.reduce((n, e) => n + comptes[e], 0);
   const aRelancer = compterARelancer(cherches, maintenant);
@@ -131,16 +143,33 @@ export default function TableauDesParrains({
 
   return (
     <>
-      <input
-        className="recherche"
-        type="search"
-        value={recherche}
-        onChange={(e) => setRecherche(e.target.value)}
-        placeholder="Chercher un parrain ou un candidat…"
-        aria-label="Chercher un parrain ou un candidat"
-        data-aide="recherche-des-parrains"
-        style={{ marginBottom: "0.6rem" }}
-      />
+      <div className="recherche-des-parrains">
+        <input
+          className="recherche"
+          type="search"
+          value={recherche}
+          onChange={(e) => setRecherche(e.target.value)}
+          placeholder="Chercher un parrain ou un candidat…"
+          aria-label="Chercher un parrain ou un candidat"
+          data-aide="recherche-des-parrains"
+        />
+        {/* Une ligne est celle d'un référent s'il a invité le parrain ou
+            s'il suit le candidat (0130). */}
+        <select
+          className="filtre-loge"
+          value={referent ?? ""}
+          onChange={(e) => setReferent(e.target.value || null)}
+          aria-label="Ne garder que les lignes d’un référent"
+        >
+          <option value="">Tous les référents</option>
+          {moi && <option value={moi}>Moi</option>}
+          {referents.map((r) => (
+            <option key={r.id} value={r.id}>
+              {r.nom}
+            </option>
+          ))}
+        </select>
+      </div>
 
       <div className="filtres-des-parrains" role="group" aria-label="Filtrer par état">
         <button

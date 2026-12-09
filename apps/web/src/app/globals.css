@@ -1326,6 +1326,16 @@ tbody tr:focus-within {
 
 /* Le tableau des parrains (0127) : les cellules du parrain couvrent toutes
    ses lignes ; lues de haut en bas, elles s'alignent sur la première. */
+/* La recherche du tableau des parrains et son menu « Référent », côte à
+   côte. */
+.recherche-des-parrains {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  margin-bottom: 0.6rem;
+}
+
 /* Le filtre par état du tableau des parrains : des pastilles, une seule
    active. */
 .filtres-des-parrains {

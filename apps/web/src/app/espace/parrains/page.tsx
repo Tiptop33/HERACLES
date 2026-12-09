@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { nomComplet } from '@/lib/format';
 import { compteDuTableau, regrouperParParrain, type Parrain } from '@/lib/parrains';
-import { listerLesParrains } from '@/lib/parrains-serveur';
+import { listerLesParrains, monIdentifiantDeReferent } from '@/lib/parrains-serveur';
 import { exigerProfil } from '@/lib/profil';
 import { accueilDuRole } from '@/lib/roles';
 import TableauDesParrains from './TableauDesParrains';
@@ -55,7 +55,8 @@ export default async function Parrains({
   const admin = profil.role === 'admin';
   const parametres = await searchParams;
 
-  const parrains = regrouperParParrain(await listerLesParrains());
+  const [lignes, moi] = await Promise.all([listerLesParrains(), monIdentifiantDeReferent()]);
+  const parrains = regrouperParParrain(lignes);
   // L'instant de la lecture : il fixe les jours d'attente de « À relancer ».
   const maintenant = new Date().getTime();
 
@@ -99,7 +100,7 @@ export default async function Parrains({
           </p>
         )}
 
-        {parrains.length > 0 && <TableauDesParrains parrains={parrains} admin={admin} maintenant={maintenant} />}
+        {parrains.length > 0 && <TableauDesParrains parrains={parrains} admin={admin} maintenant={maintenant} moi={moi} />}
       </main>
 
       {aEffacer && <FenetreDEffacement parrain={aEffacer} ligne={ligneAEffacer} />}

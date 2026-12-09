@@ -5,6 +5,9 @@ import {
   compterARelancer,
   compterParEtat,
   depuis,
+  estALuiLaLigne,
+  filtrerParReferent,
+  referentsDuTableau,
   estARelancer,
   joursDAttente,
   compteDuTableau,
@@ -26,6 +29,7 @@ function ligne(partiel: Partial<LigneDuTableau>): LigneDuTableau {
     parrain_loge: null,
     loge_nom: "Lombez",
     envoye_par_nom: null,
+    envoye_par_id: null,
     repris_de_bubble: false,
     cree_le: "2026-10-01T09:00:00Z",
     modifie_le: null,
@@ -43,6 +47,7 @@ function ligne(partiel: Partial<LigneDuTableau>): LigneDuTableau {
     candidat_maj_le: null,
     candidature_completee_le: null,
     candidat_referent_nom: null,
+    candidat_referent_id: null,
     candidat_cloture: null,
     a_un_compte: false,
     connexions: null,
@@ -449,5 +454,68 @@ describe('à relancer', () => {
     expect(depuis(0)).toBe('depuis aujourd’hui');
     expect(depuis(1)).toBe('depuis 1 jour');
     expect(depuis(12)).toBe('depuis 12 jours');
+  });
+});
+
+describe('filtrer par référent', () => {
+  const lea = 'ref-lea';
+  const max = 'ref-max';
+  const parrains = regrouperParParrain([
+    // Léa a invité Paul, qui n'a pas répondu.
+    ligne({ parrain_email: 'paul@example.org', envoye_par_id: lea, envoye_par_nom: 'Léa Lefèvre' }),
+    // Léa a invité Paul, qui a présenté un candidat que Max suit.
+    ligne({
+      parrain_email: 'paul@example.org',
+      envoye_par_id: lea,
+      envoye_par_nom: 'Léa Lefèvre',
+      candidat_id: 'c1',
+      presente_le: '2026-10-02T09:00:00Z',
+      candidat_referent_id: max,
+      candidat_referent_nom: 'Max Arnaud',
+    }),
+    // Vera, invitée par Max.
+    ligne({ parrain_email: 'vera@example.org', envoye_par_id: max, envoye_par_nom: 'Max Arnaud' }),
+  ]);
+
+  it('une ligne est à qui a invité le parrain, ou à qui suit le candidat', () => {
+    const suivie = parrains.find((p) => p.cle === 'paul@example.org')!.lignes.find((l) => l.candidat_id)!;
+    expect(estALuiLaLigne(suivie, lea)).toBe(true);
+    expect(estALuiLaLigne(suivie, max)).toBe(true);
+    expect(estALuiLaLigne(suivie, 'autre')).toBe(false);
+  });
+
+  it('garde les lignes de Léa : ses deux invitations, pas celle de Max', () => {
+    const gardes = filtrerParReferent(parrains, lea);
+    expect(gardes.map((p) => p.cle)).toEqual(['paul@example.org']);
+    expect(gardes[0].lignes).toHaveLength(2);
+  });
+
+  it('garde les lignes de Max : le candidat qu’il suit, et Vera qu’il a invitée', () => {
+    const gardes = filtrerParReferent(parrains, max);
+    expect(gardes.map((p) => p.cle).sort()).toEqual(['paul@example.org', 'vera@example.org']);
+    expect(gardes.find((p) => p.cle === 'paul@example.org')!.lignes).toHaveLength(1);
+  });
+
+  it('rend tout sans référent choisi', () => {
+    expect(filtrerParReferent(parrains, null)).toEqual(parrains);
+  });
+
+  it('liste les référents une fois chacun, par ordre alphabétique, sans moi', () => {
+    expect(referentsDuTableau(parrains)).toEqual([
+      { id: lea, nom: 'Léa Lefèvre' },
+      { id: max, nom: 'Max Arnaud' },
+    ]);
+    expect(referentsDuTableau(parrains, lea)).toEqual([{ id: max, nom: 'Max Arnaud' }]);
+  });
+
+  it('ne prend pas pour à relancer un lien expiré dont la nouvelle invitation est cachée', () => {
+    const maintenant = Date.parse('2026-12-09T12:00:00Z');
+    const [paul] = regrouperParParrain([
+      ligne({ etat: 'expire', cree_le: '2026-10-01T09:00:00Z', envoye_par_id: lea }),
+      ligne({ etat: 'attente_parrain', cree_le: '2026-12-08T09:00:00Z', envoye_par_id: max }),
+    ]);
+    const [deLea] = filtrerParReferent([paul], lea);
+    expect(deLea.lignes).toHaveLength(1);
+    expect(estARelancer(deLea.lignes[0], deLea, maintenant)).toBe(false);
   });
 });
