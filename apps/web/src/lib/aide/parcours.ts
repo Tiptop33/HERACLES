@@ -1547,6 +1547,35 @@ export const PARCOURS: readonly Parcours[] = [
     ],
   },
   {
+    id: 'parrains',
+    titre: 'Voir les parrains et les candidats qu’ils ont présentés',
+    motsCles: ['parrains', 'parrain', 'marraine', 'chercher un parrain', 'retrouver un parrain', 'parrainage', 'qui a présenté', 'candidats présentés', 'ouvertures', 'page du parrain', 'a-t-il ouvert le lien'],
+    destination: '/espace/parrains',
+    etapes: [
+      {
+        ancre: 'menu:/espace/parrains',
+        texte: 'Dans la colonne de gauche, famille « Suivi », cliquez sur « Parrains ».',
+        court: 'Sous « Plus », famille « Suivi », touchez « Parrains ».',
+      },
+      {
+        ancre: 'tableau-des-parrains',
+        ecran: '/espace/parrains',
+        texte:
+          'Une ligne par parrain, le plus récemment modifié en tête : son adresse, sa loge, la date de sa première invitation, combien de fois il a ouvert sa page. À droite, chacun des candidats qu’il a présentés, avec les dates du dossier, son référent et où il en est. Le nom du candidat ouvre sa fiche.',
+        court: 'Un parrain par ligne ; à droite, ses candidats. Le nom ouvre la fiche.',
+        siAbsent: 'Aucun parrain pour l’instant : le premier apparaîtra à la première invitation envoyée depuis « Nouveau candidat ».',
+      },
+      {
+        ancre: 'recherche-des-parrains',
+        ecran: '/espace/parrains',
+        texte:
+          'Pour retrouver quelqu’un, tapez dans le champ au-dessus du tableau : nom, adresse ou téléphone du parrain, sa loge, ou le nom ou le numéro d’un candidat qu’il a présenté. Le tableau se resserre à chaque lettre.',
+        court: 'Tapez un nom, une adresse ou un numéro : le tableau se resserre.',
+        siAbsent: 'Aucun parrain pour l’instant : il n’y a rien à chercher.',
+      },
+    ],
+  },
+  {
     id: 'connexions',
     titre: 'Voir les connexions des référents',
     motsCles: ['connexions', 'journal des connexions', 'historique des connexions', 'quand s’est-il connecté', 'dernière connexion', 'durée de connexion', 'durée cumulée', 'temps passé', 'activité des référents'],

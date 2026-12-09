@@ -1324,6 +1324,16 @@ tbody tr:focus-within {
   color: var(--clos);
 }
 
+/* Le tableau des parrains (0127) : les cellules du parrain couvrent toutes
+   ses lignes ; lues de haut en bas, elles s'alignent sur la première. */
+.tableau-des-parrains td {
+  vertical-align: top;
+}
+
+.tableau-des-parrains td[rowspan] {
+  border-right: 1px solid var(--bordure);
+}
+
 .jauge {
   display: flex;
   align-items: center;
