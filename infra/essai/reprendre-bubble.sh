@@ -390,6 +390,8 @@ echo "il lit et corrige ce candidat, et lui seul (0124). Un parrain déjà posé
 echo "retiré dans HERACLES n'est pas touché."
 docker exec -i "$PREFIXE-db" psql -U postgres -d postgres -v ON_ERROR_STOP=1 -c "
   select * from public.rattacher_les_parrains_bubble()"
+docker exec -i "$PREFIXE-db" psql -U postgres -d postgres -v ON_ERROR_STOP=1 -c "
+  select * from public.revoir_les_presentations_bubble()"
 
 # ————— Les fichiers, si on les a demandés —————
 if [[ $FICHIERS -eq 1 ]]; then
