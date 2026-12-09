@@ -1,7 +1,13 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
-import { nomComplet } from '@/lib/format';
-import { compteDuTableau, regrouperParParrain, type Parrain } from '@/lib/parrains';
+import { lireLExercice } from '@/lib/exercice';
+import { dateEnLettres, nomComplet } from '@/lib/format';
+import {
+  compteDuTableau,
+  lignesDeLExercice,
+  regrouperParParrain,
+  type Parrain,
+} from '@/lib/parrains';
 import { listerLesParrains, monIdentifiantDeReferent } from '@/lib/parrains-serveur';
 import { exigerProfil } from '@/lib/profil';
 import { accueilDuRole } from '@/lib/roles';
@@ -55,16 +61,28 @@ export default async function Parrains({
   const admin = profil.role === 'admin';
   const parametres = await searchParams;
 
-  const [lignes, moi] = await Promise.all([listerLesParrains(), monIdentifiantDeReferent()]);
-  const parrains = regrouperParParrain(lignes);
+  const [lignes, moi, exercice] = await Promise.all([
+    listerLesParrains(),
+    monIdentifiantDeReferent(),
+    lireLExercice(),
+  ]);
+  // L'exercice de Paramètres › Exercice (demande du 9 décembre 2026) : seules
+  // ses lignes entrent dans le tableau, ses comptes, ses menus et ses
+  // pastilles. Une ligne en est si l'une de ses activités y tombe.
+  const parrains = regrouperParParrain(lignesDeLExercice(lignes, exercice));
+  const exerciceRegle = Boolean(exercice.debut && exercice.fin);
   // L'instant de la lecture : il fixe les jours d'attente de « À relancer ».
   const maintenant = new Date().getTime();
 
   const refus = REFUS[premier(parametres.erreur)] ?? null;
   const efface = premier(parametres.efface);
   const ligneAEffacer = admin ? premier(parametres.effacer) : '';
+  // Cherché parmi toutes les lignes : l'effacement emporte le parrain entier,
+  // exercices passés compris, et la fenêtre doit le dire de lui entier.
   const aEffacer = ligneAEffacer
-    ? (parrains.find((p) => p.lignes.some((l) => l.parrainage_id === ligneAEffacer)) ?? null)
+    ? (regrouperParParrain(lignes).find((p) =>
+        p.lignes.some((l) => l.parrainage_id === ligneAEffacer),
+      ) ?? null)
     : null;
 
   // `corps--large` : le tableau prend toute la largeur du volet de droite
@@ -81,7 +99,11 @@ export default async function Parrains({
 
         <p className="aide" style={{ margin: '0 0 0.9rem' }}>
           Une ligne par parrain, le plus récemment modifié en tête, et à droite les candidats
-          qu&apos;il a présentés. {admin ? 'Tous les parrains' : 'Les parrains de votre loge'}. Les
+          qu&apos;il a présentés. {admin ? 'Tous les parrains' : 'Les parrains de votre loge'}
+          {exerciceRegle
+            ? `, pour l’exercice du ${dateEnLettres(exercice.debut)} au ${dateEnLettres(exercice.fin)} : une ligne y figure si elle a été invitée, relancée, présentée, complétée ou modifiée pendant l’exercice`
+            : ', tous exercices confondus : les dates de l’exercice ne sont pas réglées dans Paramètres › Exercice'}
+          . Les
           ouvertures de la page du parrain sont comptées depuis la mise en service de ce tableau ;
           Bubble ne les comptait pas. Une messagerie qui vérifie les liens avant de les remettre
           peut en ajouter une.
