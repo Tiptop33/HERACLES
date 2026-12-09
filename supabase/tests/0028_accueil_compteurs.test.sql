@@ -57,8 +57,9 @@ insert into public.candidat (bubble_id, nom, prenom, ville, type_emploi, loge_id
    now() - interval '2 days');
 
 -- Le cas qui piégeait le compteur de référents : un candidat qu'Ada accompagne,
--- mais rattaché à Quercy. `loges_visibles()` lui ouvre donc Quercy — pour lire
--- ce dossier, et pour rien d'autre.
+-- mais rattaché à Quercy. Jusqu'à 0126, `loges_visibles()` lui ouvrait donc
+-- Quercy ; depuis, elle lit ce dossier par son `referent_id`, et Quercy reste
+-- fermée. Le compteur doit, dans les deux cas, ne compter que Guyenne.
 insert into public.candidat (bubble_id, nom, prenom, ville, type_emploi, loge_id, referent_id, cree_le) values
   ('cand-0028-ailleurs', 'Ailleurs', 'Alba', 'Cahors', 'CDI',
    (select id from public.loge where bubble_id = 'loge-0028-quercy'),
@@ -77,8 +78,8 @@ begin;
     'Ada et Bruno : les deux fiches de Guyenne, y compris celle sans compte');
 
   select public.verifier(
-    (select count(*) from public.loges_visibles()) = 2,
-    'deux loges lui sont pourtant visibles — la sienne, et celle du candidat qu''elle suit à Quercy');
+    (select count(*) from public.loges_visibles()) = 1,
+    'une seule loge lui est visible depuis 0126 : la sienne, et non celle du candidat qu''elle suit à Quercy');
 commit;
 
 begin;
