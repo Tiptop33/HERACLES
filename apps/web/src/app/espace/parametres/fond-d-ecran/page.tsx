@@ -1,7 +1,7 @@
 import { cookies } from 'next/headers';
 import { COOKIE_DU_FOND, lireLeFond } from '@/lib/fond-d-ecran';
 import { RUBRIQUES } from '@/lib/parametres';
-import ChoixDuFond from './ChoixDuFond';
+import ChoixDuFond from '@/components/ChoixDuFond';
 
 export const metadata = { title: 'Fond d’écran — Paramètres — HERACLES' };
 

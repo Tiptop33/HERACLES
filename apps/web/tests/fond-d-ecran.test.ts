@@ -80,6 +80,12 @@ describe('le fond d’écran', () => {
     }
   });
 
+  it('se règle aussi dans « Mon compte », avec le même sélecteur', () => {
+    const page = readFileSync(join(__dirname, '..', 'src', 'app', 'mon-compte', 'page.tsx'), 'utf8');
+    expect(page).toContain("import ChoixDuFond from '@/components/ChoixDuFond';");
+    expect(page).toMatch(/<ChoixDuFond initial=\{fond\} \/>/);
+  });
+
   it('a sa rubrique dans les paramètres', () => {
     expect(RUBRIQUES.find((r) => r.vers === '/espace/parametres/fond-d-ecran')).toBeDefined();
   });
