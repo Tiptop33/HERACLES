@@ -75,6 +75,10 @@ L'**adresse électronique** est affichée, pas modifiable : elle sert à se conn
 changer, le référent la change sur la fiche — et le candidat continue de se connecter avec
 l'adresse de son compte (voir « Ce qui reste »).
 
+Le **métier** qu'il change sur sa page remplace aussi celui repris de Bubble
+(`metier_libelle`, migration 0122) : c'est celui que lisent en premier l'en-tête de la fiche,
+la liste et les documents de la commission. Sans cela, la fiche gardait l'ancien métier.
+
 La **situation familiale** ne propose que l'état civil, « Célibataire » compris. La liste de
 Bubble commence par « le fils, la fille, la femme, la concubine » : le lien avec le parrain,
 qui n'a rien à faire sur la page du candidat. Une valeur reprise reste affichée tant qu'il ne
