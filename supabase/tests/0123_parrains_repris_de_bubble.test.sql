@@ -177,3 +177,14 @@ begin;
     not has_function_privilege('authenticated', 'public.deverser_parrains_bubble()', 'execute'),
     'un référent ne peut pas lancer le dépliage');
 commit;
+
+-- Le déploiement du 9 décembre 2026 s'est arrêté là : le serveur rejoue
+-- toutes les migrations, 0060 passe avant 0123 et reposait sa contrainte à
+-- deux cas, que les lignes reprises (adresse du parrain, pas de jeton) ne
+-- respectent pas. Les rejouer ici, sur une base qui porte ces lignes.
+\echo '— Rejouer 0060 puis 0123 sur une base qui porte des lignes reprises'
+\ir ../migrations/0060_candidat_sans_parrain.sql
+\ir ../migrations/0123_parrains_repris_de_bubble.sql
+select public.verifier(
+  (select count(*) from public.parrainage where bubble_id like 'par-0123-%') = 3,
+  'les lignes reprises survivent au rejeu des migrations');

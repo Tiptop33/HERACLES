@@ -27,14 +27,29 @@
 alter table public.parrainage alter column parrain_email drop not null;
 alter table public.parrainage alter column jeton_parrain_empreinte drop not null;
 
-alter table public.parrainage
-  drop constraint if exists parrainage_designe_quelquun;
-alter table public.parrainage
-  add constraint parrainage_designe_quelquun
-  check (
-    (parrain_email is not null and jeton_parrain_empreinte is not null)
-    or (parrain_email is null and candidat_id is not null)
-  );
+-- Posée seulement si elle n'existe pas encore (correction du 9 décembre
+-- 2026). 0123 l'élargit d'un troisième cas, les lignes reprises de Bubble —
+-- une adresse de parrain sans jeton. Le serveur rejoue toutes les migrations
+-- à chaque déploiement : la supprimer puis la reposer ici, à deux cas,
+-- échouait sur ces lignes, avant que 0123 n'ait pu la rélargir, et le
+-- déploiement s'arrêtait. Sur une base neuve, rien ne change : 0060 la pose,
+-- 0123 la remplace.
+do $$
+begin
+  if not exists (
+    select 1 from pg_constraint
+     where conname = 'parrainage_designe_quelquun'
+       and conrelid = 'public.parrainage'::regclass
+  ) then
+    alter table public.parrainage
+      add constraint parrainage_designe_quelquun
+      check (
+        (parrain_email is not null and jeton_parrain_empreinte is not null)
+        or (parrain_email is null and candidat_id is not null)
+      );
+  end if;
+end;
+$$;
 
 -- 2. Ouvrir le dossier, et rendre au candidat son lien --------------------
 create or replace function public.inviter_un_candidat(adresse text, empreinte text)
