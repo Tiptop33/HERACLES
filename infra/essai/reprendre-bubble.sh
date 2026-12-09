@@ -374,6 +374,17 @@ echo "avec --fichiers, ou avec --loges-du-reseau."
 docker exec -i "$PREFIXE-db" psql -U postgres -d postgres -v ON_ERROR_STOP=1 -c "
   select * from public.deverser_loges_du_reseau_bubble()"
 
+# ————— Passe 8 : les parrains —————
+etape "Parrains — de la réserve brute vers la fiche des candidats"
+echo "Le type « parrain » de Bubble arrive en JSON dans bubble_brut. La migration"
+echo "0123 le déplie dans « parrainage » : nom, téléphone et loge du parrain sur"
+echo "la fiche de chaque candidat qu'il a présenté, et la présentation (lien de"
+echo "parenté, urgence…) dans les seules cases vides. Un parrainage saisi dans"
+echo "HERACLES l'emporte. Rejouable. « sans_loge » ou « sans_fiche » non nuls :"
+echo "des candidats restent sans parrain, à regarder un par un."
+docker exec -i "$PREFIXE-db" psql -U postgres -d postgres -v ON_ERROR_STOP=1 -c "
+  select * from public.deverser_parrains_bubble()"
+
 # ————— Les fichiers, si on les a demandés —————
 if [[ $FICHIERS -eq 1 ]]; then
   etape "Fichiers — du CDN de Bubble vers le stockage"

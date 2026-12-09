@@ -93,9 +93,12 @@ Sans secret configuré, la route répond `401` à tout le monde.
 
 ## Ce qui reste à faire
 
-- **Déverser les 102 fiches PARRAIN de Bubble** — elles sont dans `bubble_brut` — vers
-  les colonnes de présentation des candidats reprises (lien, appartenance, se dévoiler,
-  urgence). Jusque-là, le bloc *Présentation* n'apparaît que sur les nouveaux dossiers.
+- ~~**Déverser les 102 fiches PARRAIN de Bubble**~~ Fait : migration 0123,
+  `deverser_parrains_bubble()`. Chaque candidat repris reçoit une ligne `parrainage`
+  (nom, prénom, téléphone, loge du parrain), sans jeton ; la présentation (lien,
+  appartenance, se dévoiler, urgence) remplit les cases vides du candidat que la fiche
+  Bubble désigne, ou du seul candidat du parrain. Ces lignes n'apparaissent ni dans le
+  tableau de suivi de *Nouveau candidat*, ni pour *Renvoyer au candidat*.
 - **L'écran *Modifier*** ne corrige pas encore les champs ajoutés par 0057.
 - **Le secteur et le métier ROME** : le candidat dit son métier en clair, faute des
   référentiels (`SECTEUR_ACTIVITE` n'est pas exposé par l'API Bubble).

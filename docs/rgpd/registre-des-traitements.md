@@ -56,6 +56,7 @@ traitements.
 | **Données** | Du parrain : nom, prénom, téléphone, loge, adresse électronique d'invitation. Du candidat : nom, prénom, adresse électronique, type de recherche, lien avec le parrain. Pour la commission : le candidat connaît-il l'appartenance du parrain, un membre peut-il se dévoiler, degré et motif d'urgence. |
 | **Données sensibles** | ⚖️ *L'appartenance d'une personne à une loge peut révéler des convictions philosophiques (article 9 du RGPD). Elle se lit dans le rattachement d'un parrain ou d'un référent à une loge, et dans les réponses « connaît votre appartenance » et « peut se dévoiler ». L'exception de l'article 9.2.d (traitement par une association à but philosophique, pour ses membres, sans communication à des tiers) est à confirmer.* |
 | **Destinataires** | Les référents de la loge qui a invité le parrain. |
+| **Origine** | Le formulaire du parrain, pour les dossiers ouverts dans HERACLES. Pour les candidats repris de Bubble : les fiches `parrain` de l'application d'origine, recopiées dans `bubble_brut` puis dépliées dans `parrainage` (migration 0123) — mêmes données, sans lien ni jeton ; elles s'affichent sur la fiche du candidat, à ceux qui la lisent déjà (§ 1). |
 | **Sous-traitants** | Hostinger, Brevo. |
 | **Transferts hors UE** | Aucun. |
 | **Durée de conservation** | Lien du parrain : valable 30 jours. Données de la présentation : ⚠️ *celle du dossier du candidat (§ 1).* |
