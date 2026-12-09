@@ -44,6 +44,8 @@ export type LigneDuTableau = {
   parrain_telephone: string | null;
   parrain_loge: string | null;
   loge_nom: string | null;
+  /** La loge du dossier, où l'invitation est partie (0130). */
+  loge_id: string;
   envoye_par_nom: string | null;
   /** Le référent qui a invité le parrain (0130). */
   envoye_par_id: string | null;
@@ -474,8 +476,20 @@ export function filtrerParEtat(
   maintenant: number = Date.now(),
 ): Parrain[] {
   if (filtre === null) return [...parrains];
-  const garder = (l: LigneDuTableau, p: Parrain) =>
-    filtre === A_RELANCER ? estARelancer(l, p, maintenant) : l.etat === filtre;
+  return garderLesLignes(parrains, (l, p) =>
+    filtre === A_RELANCER ? estARelancer(l, p, maintenant) : l.etat === filtre,
+  );
+}
+
+/**
+ * Le filtre commun aux pastilles et aux menus : sous chaque parrain, les
+ * seules lignes retenues ; un parrain sans aucune disparaît. Il garde ses
+ * chiffres d'ensemble, et toutes ses lignes pour « À relancer ».
+ */
+function garderLesLignes(
+  parrains: readonly Parrain[],
+  garder: (ligne: LigneDuTableau, parrain: Parrain) => boolean,
+): Parrain[] {
   const gardes: Parrain[] = [];
   for (const p of parrains) {
     const lignes = p.lignes.filter((l) => garder(l, p));
@@ -527,10 +541,27 @@ export function referentsDuTableau(
  */
 export function filtrerParReferent(parrains: readonly Parrain[], referent: string | null): Parrain[] {
   if (referent === null) return [...parrains];
-  const gardes: Parrain[] = [];
-  for (const p of parrains) {
-    const lignes = p.lignes.filter((l) => estALuiLaLigne(l, referent));
-    if (lignes.length > 0) gardes.push({ ...p, lignes, toutesSesLignes: p.toutesSesLignes ?? p.lignes });
-  }
-  return gardes;
+  return garderLesLignes(parrains, (l) => estALuiLaLigne(l, referent));
+}
+
+/** Une loge du menu « Loge » (demande du 9 décembre 2026). */
+export type LogeDuTableau = { id: string; nom: string };
+
+/** Les loges des dossiers du tableau, chacune une fois, par ordre alphabétique. */
+export function logesDuTableau(parrains: readonly Parrain[]): LogeDuTableau[] {
+  const vues = new Map<string, string>();
+  for (const p of parrains) for (const l of p.lignes) vues.set(l.loge_id, l.loge_nom ?? 'Loge sans nom');
+  return [...vues]
+    .map(([id, nom]) => ({ id, nom }))
+    .sort((a, b) => COLLATION.compare(a.nom, b.nom) || a.id.localeCompare(b.id));
+}
+
+/**
+ * Ne garde que les lignes dont le dossier est dans la loge choisie — la
+ * loge du dossier, liste fermée, et non celle que le parrain a écrite à la
+ * main. `null` rend tout.
+ */
+export function filtrerParLoge(parrains: readonly Parrain[], loge: string | null): Parrain[] {
+  if (loge === null) return [...parrains];
+  return garderLesLignes(parrains, (l) => l.loge_id === loge);
 }

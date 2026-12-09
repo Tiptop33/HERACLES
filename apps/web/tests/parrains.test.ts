@@ -6,7 +6,9 @@ import {
   compterParEtat,
   depuis,
   estALuiLaLigne,
+  filtrerParLoge,
   filtrerParReferent,
+  logesDuTableau,
   referentsDuTableau,
   estARelancer,
   joursDAttente,
@@ -28,6 +30,7 @@ function ligne(partiel: Partial<LigneDuTableau>): LigneDuTableau {
     parrain_telephone: null,
     parrain_loge: null,
     loge_nom: "Lombez",
+    loge_id: "loge-lombez",
     envoye_par_nom: null,
     envoye_par_id: null,
     repris_de_bubble: false,
@@ -517,5 +520,33 @@ describe('filtrer par référent', () => {
     const [deLea] = filtrerParReferent([paul], lea);
     expect(deLea.lignes).toHaveLength(1);
     expect(estARelancer(deLea.lignes[0], deLea, maintenant)).toBe(false);
+  });
+});
+
+describe('filtrer par loge', () => {
+  const parrains = regrouperParParrain([
+    ligne({ parrain_email: 'paul@example.org', loge_id: 'loge-samatan', loge_nom: 'Samatan' }),
+    ligne({ parrain_email: 'paul@example.org', loge_id: 'loge-lombez', loge_nom: 'Lombez' }),
+    ligne({ parrain_email: 'vera@example.org', loge_id: 'loge-lombez', loge_nom: 'Lombez' }),
+    // La loge écrite à la main par le parrain ne compte pas.
+    ligne({ parrain_email: 'ugo@example.org', loge_id: 'loge-auch', loge_nom: 'Auch', parrain_loge: 'Lombez' }),
+  ]);
+
+  it('liste les loges des dossiers, une fois chacune, par ordre alphabétique', () => {
+    expect(logesDuTableau(parrains)).toEqual([
+      { id: 'loge-auch', nom: 'Auch' },
+      { id: 'loge-lombez', nom: 'Lombez' },
+      { id: 'loge-samatan', nom: 'Samatan' },
+    ]);
+  });
+
+  it('ne garde que les lignes des dossiers de la loge, pas la loge déclarée par le parrain', () => {
+    const gardes = filtrerParLoge(parrains, 'loge-lombez');
+    expect(gardes.map((p) => p.cle).sort()).toEqual(['paul@example.org', 'vera@example.org']);
+    expect(gardes.find((p) => p.cle === 'paul@example.org')!.lignes).toHaveLength(1);
+  });
+
+  it('rend tout sans loge choisie', () => {
+    expect(filtrerParLoge(parrains, null)).toEqual(parrains);
   });
 });

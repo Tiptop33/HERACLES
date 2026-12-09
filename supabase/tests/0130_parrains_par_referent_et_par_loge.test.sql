@@ -1,4 +1,4 @@
--- Tests de la migration 0130_parrains_par_referent.sql.
+-- Tests de la migration 0130_parrains_par_referent_et_par_loge.sql.
 --
 -- Une loge, Fleurance-0130. Léa invite Paul, qui présente Bob ; Bob est suivi
 -- par Max. Une invitation de Léa reste sans réponse. Un dossier de Mirande,
@@ -58,6 +58,10 @@ begin;
             and candidat_referent_nom = 'Max MAX'
        from public.les_parrains() where candidat_id = :'c_bob'::uuid),
     'l''auteur de l''invitation et le référent du candidat, par leur identifiant');
+  select public.verifier(
+    (select bool_and(loge_id = :'fleurance'::uuid and loge_nom = 'Fleurance — 0130')
+       from public.les_parrains() where parrain_email = 'paul0130@example.org'),
+    'la loge du dossier, par son identifiant');
   select public.verifier(
     (select envoye_par_id = :'r_lea'::uuid and candidat_referent_id is null
        from public.les_parrains()

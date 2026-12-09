@@ -1,8 +1,10 @@
 -- ---------------------------------------------------------------------------
--- 0130 — le tableau des parrains, filtré par référent
+-- 0130 — le tableau des parrains, filtré par référent et par loge
 --
 -- Ce que ça change : sur Suivi › Parrains, un menu « Référent » ne garde que
--- les lignes d'un référent — « Moi » en tête. Une ligne est celle d'un
+-- les lignes d'un référent — « Moi » en tête —, et, pour l'administration,
+-- un menu « Loge » celles d'une loge : la loge du dossier, où l'invitation
+-- est partie. Une ligne est celle d'un
 -- référent s'il a invité le parrain, ou s'il est le référent du candidat
 -- présenté : une invitation sans réponse n'a pas encore de candidat, donc
 -- pas de référent, et c'est justement elle qu'il faut relancer.
@@ -10,12 +12,12 @@
 -- `les_parrains()` (0127) ne rendait que les NOMS de ces deux personnes.
 -- Comparer des noms tromperait au premier homonyme ou au premier nom
 -- corrigé : elle rend aussi leurs identifiants, `envoye_par_id` et
--- `candidat_referent_id`.
+-- `candidat_referent_id`, et celui de la loge du dossier, `loge_id`.
 --
--- Ce que chacun voit ne change pas : deux identifiants internes de plus, sur
+-- Ce que chacun voit ne change pas : trois identifiants internes de plus, sur
 -- des lignes qu'il voyait déjà, et `candidat_referent_id` reste vide quand le
 -- candidat n'est pas visible, comme son nom. Le corps de la fonction est
--- celui de 0127, à ces deux colonnes près.
+-- celui de 0127, à ces trois colonnes près.
 --
 -- Rejouable : le type de retour change, la fonction est supprimée puis
 -- recréée — 0127, rejouée avant, la recrée sous son ancienne forme.
@@ -32,6 +34,7 @@ returns table (
   parrain_telephone         text,
   parrain_loge              text,
   loge_nom                  text,
+  loge_id                   uuid,
   envoye_par_nom            text,
   envoye_par_id             uuid,
   repris_de_bubble          boolean,
@@ -74,6 +77,7 @@ as $$
          p.parrain_telephone,
          p.parrain_loge,
          l.nom,
+         l.id,
          nullif(btrim(coalesce(e.prenom, '') || ' ' || coalesce(e.nom, '')), ''),
          e.id,
          p.bubble_id is not null,
@@ -139,8 +143,8 @@ $$;
 comment on function public.les_parrains() is
   'Le tableau des parrains (0127) : une ligne par parrainage. Tout pour '
   'l''administration ; sa loge pour un référent, sans les connexions. Depuis '
-  '0130, l''identifiant de l''auteur de l''invitation et du référent du '
-  'candidat, pour le filtre par référent.';
+  '0130, les identifiants de la loge du dossier, de l''auteur de l''invitation '
+  'et du référent du candidat, pour les filtres par loge et par référent.';
 
 revoke all on function public.les_parrains() from public, anon;
 grant execute on function public.les_parrains() to authenticated;

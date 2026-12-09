@@ -15,8 +15,10 @@ import {
   depuis,
   filtrerLesParrains,
   filtrerParEtat,
+  filtrerParLoge,
   filtrerParReferent,
   joursDAttente,
+  logesDuTableau,
   referentsDuTableau,
   trierLesParrains,
   type FiltreDesParrains,
@@ -50,7 +52,8 @@ import {
  *
  * À côté de la recherche, le menu « Référent » : tous, « Moi », ou l'un des
  * référents du tableau. Il garde les lignes que ce référent a envoyées ou
- * dont il suit le candidat ; les pastilles comptent après lui.
+ * dont il suit le candidat ; les pastilles comptent après lui. Pour
+ * l'administration, un menu « Loge » : la loge du dossier.
  */
 export default function TableauDesParrains({
   parrains,
@@ -78,8 +81,13 @@ export default function TableauDesParrains({
   });
   const [referent, setReferent] = useState<string | null>(null);
   const referents = referentsDuTableau(parrains, moi);
-  // La recherche, puis le référent : les chiffres des pastilles suivent les deux.
-  const cherches = filtrerParReferent(filtrerLesParrains(parrains, recherche), referent);
+  // La recherche, le référent, puis la loge : les chiffres des pastilles les suivent.
+  const [loge, setLoge] = useState<string | null>(null);
+  const loges = logesDuTableau(parrains);
+  const cherches = filtrerParLoge(
+    filtrerParReferent(filtrerLesParrains(parrains, recherche), referent),
+    loge,
+  );
   const comptes = compterParEtat(cherches);
   const total = ORDRE_DES_ETATS.reduce((n, e) => n + comptes[e], 0);
   const aRelancer = compterARelancer(cherches, maintenant);
@@ -169,6 +177,23 @@ export default function TableauDesParrains({
             </option>
           ))}
         </select>
+        {/* La loge du dossier (option retenue le 9 décembre 2026), pour
+            l'administration : un référent ne voit que la sienne. */}
+        {admin && loges.length > 1 && (
+          <select
+            className="filtre-loge"
+            value={loge ?? ""}
+            onChange={(e) => setLoge(e.target.value || null)}
+            aria-label="Ne garder que les dossiers d’une loge"
+          >
+            <option value="">Toutes les loges</option>
+            {loges.map((l) => (
+              <option key={l.id} value={l.id}>
+                {l.nom}
+              </option>
+            ))}
+          </select>
+        )}
       </div>
 
       <div className="filtres-des-parrains" role="group" aria-label="Filtrer par état">
