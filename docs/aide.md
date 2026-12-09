@@ -204,8 +204,9 @@ effacée : elle se rend depuis « notes retirées ».
 `/mon-compte` est une page connectée, mais hors de la coquille des espaces :
 l'aide y a son propre catalogue (`compte`, dans `parcours-publics.ts`), sur le
 modèle des formulaires publics — une étape par réponse, sur la page, sans
-Claude. Trois parcours : changer ses informations, mettre ou changer sa photo,
-retirer sa photo.
+Claude. Quatre parcours : changer ses informations, mettre ou changer sa photo,
+retirer sa photo, et — depuis le 9 décembre 2026 — passer en fond clair ou
+sombre (ancre `fond-d-ecran`, posée par `components/ChoixDuFond.tsx`).
 
 Depuis l'espace de travail, « retirer ma photo » mène à la pastille « Mon
 compte » ; l'aide de la page prend le relais. Pour la photo d'un autre
@@ -405,7 +406,7 @@ dit où l'on en est et ce qui reste à éprouver.
 | Espace de travail (référents, administration) | 60 | Filtrés par rôle ; Claude en renfort |
 | Fiche du candidat (formulaire public) | 9 | Une étape par réponse, sans Claude, bulles courtes sur téléphone |
 | Présentation du parrain (formulaire public) | 5 | Idem |
-| Mon compte | 3 | Idem |
+| Mon compte | 4 | Idem |
 | Page du candidat (ajoutée le 27 novembre) | 12 | Idem |
 
 ### Ce que couvrent les 60 parcours de l'espace de travail

@@ -23,7 +23,7 @@ export default function ChoixDuFond({ initial }: { initial: Fond }) {
   }
 
   return (
-    <fieldset className="choix-en-ligne">
+    <fieldset className="choix-en-ligne" data-aide="fond-d-ecran">
       <legend>Fond de l’application sur ce navigateur</legend>
       <div className="choix-en-ligne-options">
         {FONDS.map((valeur) => (
