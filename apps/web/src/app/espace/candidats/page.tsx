@@ -420,6 +420,23 @@ export default async function PosteDeTravail({
                 </span>
               );
             })}
+            {/* Revenir à l'ordre de la base — famille, puis numéro — sans
+                avoir à rouvrir l'écran. Il ne paraît que quand un tri est
+                choisi : sans tri, la liste est déjà dans cet ordre. */}
+            {tri && (
+              <span>
+                <span className="poste-tri-separateur" aria-hidden="true">
+                  ·
+                </span>
+                <Link
+                  href={adresse({ tri: null, sens: null })}
+                  className="poste-tri-lien poste-tri-lien--defaut"
+                  title="Revenir à l’ordre par défaut : par famille de recherche, puis par numéro"
+                >
+                  Ordre par défaut
+                </Link>
+              </span>
+            )}
           </nav>
         </div>
 

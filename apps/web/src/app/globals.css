@@ -3694,6 +3694,12 @@ tbody tr:focus-within {
   font-weight: 700;
 }
 
+/* « Ordre par défaut » : un retour, pas un tri de plus — il se lit en retrait. */
+.poste-tri-lien--defaut {
+  color: var(--encre-douce);
+  text-decoration: underline;
+}
+
 .poste-rangs {
   list-style: none;
   margin: 0;
