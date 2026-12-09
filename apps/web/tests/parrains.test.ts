@@ -12,6 +12,7 @@ import {
   referentsDuTableau,
   estARelancer,
   joursDAttente,
+  PREMIER_SENS,
   compteDuTableau,
   filtrerLesParrains,
   filtrerParEtat,
@@ -548,5 +549,32 @@ describe('filtrer par loge', () => {
 
   it('rend tout sans loge choisie', () => {
     expect(filtrerParLoge(parrains, null)).toEqual(parrains);
+  });
+});
+
+describe("trier par compte HERACLES et par connexions", () => {
+  const parrains = regrouperParParrain([
+    ligne({ parrain_email: "sans@example.org", a_un_compte: false, cree_le: "2026-10-03T09:00:00Z" }),
+    ligne({ parrain_email: "peu@example.org", a_un_compte: true, connexions: 1, cree_le: "2026-10-02T09:00:00Z" }),
+    ligne({ parrain_email: "beaucoup@example.org", a_un_compte: true, connexions: 9, cree_le: "2026-10-01T09:00:00Z" }),
+  ]);
+  const cles = (liste: { cle: string }[]) => liste.map((p) => p.cle);
+
+  it("met les « Oui » en tête au premier clic, les « Non » au second", () => {
+    expect(cles(trierLesParrains(parrains, "compte", PREMIER_SENS.compte)).at(-1)).toBe("sans@example.org");
+    expect(cles(trierLesParrains(parrains, "compte", "croissant"))[0]).toBe("sans@example.org");
+  });
+
+  it("met le plus de connexions en tête, et le parrain sans compte en bas dans les deux sens", () => {
+    expect(cles(trierLesParrains(parrains, "connexions", PREMIER_SENS.connexions))).toEqual([
+      "beaucoup@example.org",
+      "peu@example.org",
+      "sans@example.org",
+    ]);
+    expect(cles(trierLesParrains(parrains, "connexions", "croissant"))).toEqual([
+      "peu@example.org",
+      "beaucoup@example.org",
+      "sans@example.org",
+    ]);
   });
 });

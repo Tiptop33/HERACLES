@@ -283,7 +283,9 @@ export type TriDesParrains =
   | "invitation"
   | "modification"
   | "ouvertures"
-  | "candidats";
+  | "candidats"
+  | "compte"
+  | "connexions";
 export type SensDuTri = "croissant" | "decroissant";
 
 /**
@@ -298,6 +300,9 @@ export const PREMIER_SENS: Record<TriDesParrains, SensDuTri> = {
   modification: "decroissant",
   ouvertures: "decroissant",
   candidats: "decroissant",
+  // « Oui » en tête, puis le plus de connexions (demande du 9 décembre 2026).
+  compte: "decroissant",
+  connexions: "decroissant",
 };
 
 const COLLATION = new Intl.Collator("fr", {
@@ -332,6 +337,11 @@ function valeurDuTri(p: Parrain, tri: TriDesParrains): string | number | null {
       return p.ouvertures;
     case "candidats":
       return p.candidats;
+    case "compte":
+      return p.aUnCompte ? 1 : 0;
+    case "connexions":
+      // Sans compte, la case dit « — » : elle reste en bas, comme une case vide.
+      return p.aUnCompte ? (p.connexions ?? 0) : null;
   }
 }
 

@@ -35,8 +35,9 @@ import {
  * On cherche un parrain par son nom, son adresse, son téléphone, sa loge, ou
  * par le nom ou le numéro d'un des candidats qu'il a présentés.
  *
- * Les intitulés de six colonnes trient le tableau : un clic range selon la
- * colonne, un second renverse le sens. Le tri se fait ici, sur les lignes déjà
+ * Les intitulés de huit colonnes (sept pour un référent, sans Connexions)
+ * trient le tableau : un clic range selon la colonne, un second renverse le
+ * sens. Le tri se fait ici, sur les lignes déjà
  * lues — il ne change rien à ce que la RLS laisse voir.
  *
  * Sous la recherche, les pastilles du filtre par état (même demande) : une
@@ -248,8 +249,8 @@ export default function TableauDesParrains({
                 {intitule("invitation", "Invité le")}
                 {intitule("modification", "Modifié le")}
                 {intitule("ouvertures", "Ouvertures de sa page")}
-                <th scope="col">Compte HERACLES</th>
-                {admin && <th scope="col">Connexions</th>}
+                {intitule("compte", "Compte HERACLES")}
+                {admin && intitule("connexions", "Connexions")}
                 {intitule("candidats", "Candidat")}
                 <th scope="col">Loge du dossier</th>
                 <th scope="col">Invitation</th>
