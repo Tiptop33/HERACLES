@@ -56,6 +56,12 @@ import {
  * dont il suit le candidat ; les pastilles comptent après lui. Pour
  * l'administration, un menu « Loge » : la loge du dossier.
  */
+/** L'ordre d'ouverture du tableau : le plus récemment modifié en tête. */
+const TRI_PAR_DEFAUT: { colonne: TriDesParrains; sens: SensDuTri } = {
+  colonne: "modification",
+  sens: "decroissant",
+};
+
 export default function TableauDesParrains({
   parrains,
   admin,
@@ -76,10 +82,11 @@ export default function TableauDesParrains({
   const [recherche, setRecherche] = useState("");
   const [etat, setEtat] = useState<FiltreDesParrains | null>(null);
   // Par défaut, l'ordre d'avant les tris : le plus récemment modifié en tête.
-  const [tri, setTri] = useState<{ colonne: TriDesParrains; sens: SensDuTri }>({
-    colonne: "modification",
-    sens: "decroissant",
-  });
+  const [tri, setTri] = useState<{ colonne: TriDesParrains; sens: SensDuTri }>(
+    TRI_PAR_DEFAUT,
+  );
+  const triParDefaut =
+    tri.colonne === TRI_PAR_DEFAUT.colonne && tri.sens === TRI_PAR_DEFAUT.sens;
   const [referent, setReferent] = useState<string | null>(null);
   const referents = referentsDuTableau(parrains, moi);
   // La recherche, le référent, puis la loge : les chiffres des pastilles les suivent.
@@ -194,6 +201,19 @@ export default function TableauDesParrains({
               </option>
             ))}
           </select>
+        )}
+        {/* Revenir à l'ordre d'ouverture — le plus récemment modifié en
+            tête — sans recharger la page, comme sur la liste des candidats.
+            Il ne paraît que quand un autre tri est choisi. */}
+        {!triParDefaut && (
+          <button
+            type="button"
+            className="retour-ordre-par-defaut"
+            onClick={() => setTri(TRI_PAR_DEFAUT)}
+            title="Revenir à l’ordre par défaut : le plus récemment modifié en tête"
+          >
+            Ordre par défaut
+          </button>
         )}
       </div>
 

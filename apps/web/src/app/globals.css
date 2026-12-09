@@ -1336,6 +1336,22 @@ tbody tr:focus-within {
   margin-bottom: 0.6rem;
 }
 
+/* « Ordre par défaut » du tableau des parrains : un bouton qui se lit comme le
+   lien du même nom sur la liste des candidats. */
+.retour-ordre-par-defaut {
+  all: unset;
+  cursor: pointer;
+  font-size: 0.8rem;
+  color: var(--encre-douce);
+  text-decoration: underline;
+  white-space: nowrap;
+}
+
+.retour-ordre-par-defaut:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
 /* Le filtre par état du tableau des parrains : des pastilles, une seule
    active. */
 .filtres-des-parrains {
