@@ -190,3 +190,43 @@ export function compteDuTableau(parrains: readonly Parrain[]): string {
   const s = (n: number) => (n > 1 ? 's' : '');
   return `${parrains.length} parrain${s(parrains.length)} · ${candidats} candidat${s(candidats)} présenté${s(candidats)}`;
 }
+
+/**
+ * Ne garde que les parrains où l'on trouve le texte cherché : nom, prénom,
+ * adresse, téléphone, loge du parrain ou du dossier, ou le nom ou le numéro
+ * d'un de leurs candidats. Sans accents ni casse — « helene » trouve
+ * « Hélène » ; plusieurs mots doivent tous se trouver.
+ *
+ * Un parrain trouvé par l'un de ses candidats garde toutes ses lignes : on
+ * cherche une personne, on la montre entière.
+ */
+export function filtrerLesParrains(parrains: readonly Parrain[], recherche: string): Parrain[] {
+  const mots = sansAccents(recherche).split(/\s+/).filter(Boolean);
+  if (mots.length === 0) return [...parrains];
+  return parrains.filter((p) => {
+    const texte = sansAccents(
+      [
+        p.prenom,
+        p.nom,
+        p.email,
+        p.telephone,
+        // « 06 12 34 56 78 » se trouve aussi en tapant « 0612 ».
+        p.telephone?.replace(/\s/g, ''),
+        p.logeDuParrain,
+        ...p.loges,
+        ...p.lignes.flatMap((l) => [
+          l.candidat_prenom,
+          l.candidat_nom,
+          l.candidat_numero === null ? null : String(l.candidat_numero),
+        ]),
+      ]
+        .filter(Boolean)
+        .join(' '),
+    );
+    return mots.every((mot) => texte.includes(mot));
+  });
+}
+
+function sansAccents(texte: string): string {
+  return texte.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+}

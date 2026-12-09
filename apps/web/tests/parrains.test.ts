@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { cleDuParrain, compteDuTableau, regrouperParParrain, type LigneDuTableau } from '../src/lib/parrains';
+import {
+  cleDuParrain,
+  compteDuTableau,
+  filtrerLesParrains,
+  regrouperParParrain,
+  type LigneDuTableau,
+} from '../src/lib/parrains';
 
 /** Une ligne de `les_parrains()`, fabriquée : aucune personne réelle. */
 function ligne(partiel: Partial<LigneDuTableau>): LigneDuTableau {
@@ -120,5 +126,52 @@ describe('compteDuTableau', () => {
     expect(compteDuTableau([])).toBe('aucun parrain pour l’instant');
     const un = regrouperParParrain([ligne({ candidat_id: 'x', presente_le: '2026-10-02T09:00:00Z' })]);
     expect(compteDuTableau(un)).toBe('1 parrain · 1 candidat présenté');
+  });
+});
+
+describe('filtrerLesParrains', () => {
+  const parrains = regrouperParParrain([
+    ligne({
+      parrain_email: 'helene@example.org',
+      parrain_prenom: 'Hélène',
+      parrain_nom: 'DURAND',
+      parrain_telephone: '06 12 34 56 78',
+      parrain_loge: 'Les Amis du Gers',
+      candidat_id: 'c1',
+      candidat_prenom: 'Bob',
+      candidat_nom: 'MARTIN',
+      candidat_numero: 1271,
+      presente_le: '2026-10-02T09:00:00Z',
+    }),
+    ligne({ parrain_email: 'helene@example.org', cree_le: '2026-11-01T09:00:00Z' }),
+    ligne({ parrain_email: 'paul@example.org', parrain_prenom: 'Paul', loge_nom: 'Samatan' }),
+  ]);
+  const cles = (q: string) => filtrerLesParrains(parrains, q).map((p) => p.cle);
+
+  it('rend tout pour une recherche vide', () => {
+    expect(cles('   ')).toHaveLength(2);
+  });
+
+  it('cherche sans accents ni casse', () => {
+    expect(cles('HELENE')).toEqual(['helene@example.org']);
+    expect(cles('amis du gers')).toEqual(['helene@example.org']);
+  });
+
+  it('trouve un parrain par son adresse, son téléphone ou la loge du dossier', () => {
+    expect(cles('paul@')).toEqual(['paul@example.org']);
+    expect(cles('0612')).toEqual(['helene@example.org']);
+    expect(cles('samatan')).toEqual(['paul@example.org']);
+  });
+
+  it('trouve un parrain par le nom ou le numéro de son candidat, et le montre entier', () => {
+    const [p] = filtrerLesParrains(parrains, 'martin');
+    expect(p.cle).toBe('helene@example.org');
+    expect(p.lignes).toHaveLength(2);
+    expect(cles('1271')).toEqual(['helene@example.org']);
+  });
+
+  it('exige que chaque mot se trouve', () => {
+    expect(cles('hélène bob')).toEqual(['helene@example.org']);
+    expect(cles('hélène samatan')).toEqual([]);
   });
 });
