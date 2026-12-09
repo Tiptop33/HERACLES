@@ -1,4 +1,5 @@
 import Aide from '@/components/aide/Aide';
+import ChoixDuFond from '@/components/ChoixDuFond';
 import DepotDePhoto from '@/components/DepotDePhoto';
 import EnTete from '@/components/EnTete';
 import FenetreDeRetraitDePhoto from '@/components/FenetreDeRetraitDePhoto';
@@ -6,6 +7,8 @@ import PortraitDeposable from '@/components/PortraitDeposable';
 import { initiales } from '@/lib/format';
 import { exigerProfil, lireMaPhoto } from '@/lib/profil';
 import Link from 'next/link';
+import { cookies } from 'next/headers';
+import { COOKIE_DU_FOND, lireLeFond } from '@/lib/fond-d-ecran';
 import { accueilDuRole, libelleDuRole } from '@/lib/roles';
 import FormulaireProfil from './FormulaireProfil';
 
@@ -32,6 +35,7 @@ export default async function MonCompte({
 }) {
   const [profil, maPhoto] = await Promise.all([exigerProfil(), lireMaPhoto()]);
   const { erreur, maj, photo } = await searchParams;
+  const fond = lireLeFond((await cookies()).get(COOKIE_DU_FOND)?.value);
 
   const message = erreur && erreur in ERREURS ? ERREURS[erreur] : null;
 
@@ -119,6 +123,13 @@ export default async function MonCompte({
           />
         </div>
       )}
+
+      {/* Le fond d'écran, le même réglage que Paramètres › Fond d'écran :
+          un choix de ce navigateur, ouvert à tous ceux qui ont un compte et
+          non aux seuls administrateurs. */}
+      <div className="carte" style={{ marginTop: '1rem' }}>
+        <ChoixDuFond initial={fond} />
+      </div>
 
       {photo === 'retirer' && maPhoto?.a_une_photo && (
         <FenetreDeRetraitDePhoto

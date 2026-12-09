@@ -9,6 +9,10 @@ import { FONDS, LIBELLES_DES_FONDS, appliquerLeFond, type Fond } from '@/lib/fon
  * Le clic écrit le cookie (relu au prochain chargement par le script de
  * `layout.tsx`) et pose aussitôt l'attribut sur `<html>` : l'écran change de
  * fond sous le doigt, sans rechargement.
+ *
+ * Deux écrans le posent, et c'est le même réglage : Paramètres › Fond d'écran
+ * et « Mon compte » (demande du 9 décembre 2026). Le cookie est commun, un
+ * choix fait à l'un se retrouve coché à l'autre.
  */
 export default function ChoixDuFond({ initial }: { initial: Fond }) {
   const [fond, setFond] = useState<Fond>(initial);
