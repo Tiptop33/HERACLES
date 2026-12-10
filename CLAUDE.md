@@ -196,7 +196,11 @@ sert**, pas la liste des fichiers touchés.
   Abandonnée le 24 novembre 2026, **rétablie le 26** : une reprise complète
   est rejouée à la main sur le serveur ; les mises en ligne, elles,
   n'interrogent toujours plus Bubble. Le document est le mode d'emploi de
-  `reprendre-bubble.sh`, qui fonctionne tant que Bubble répond.
+  `reprendre-bubble.sh`, qui fonctionne tant que Bubble répond. **Constat du
+  10 décembre 2026** : seize types que Bubble cache à l'API sans jeton
+  (`Messages`, `CORRESPONDANTS`, `CVANO`, `MEMBRES GNLF`…) n'ont jamais été
+  lus dans la base en service ; ils se chargent depuis un export CSV de
+  l'éditeur (`reprendre-bubble.sh --exports-csv`).
 - **Courriels** — `docs/brevo.md` : les deux canaux d'envoi (authentification
   en SMTP, application par l'API) et le paramétrage de Brevo.
 - **Lecture du CV** — `docs/lecture-du-cv.md` : le CV du candidat lu par Claude

@@ -7,6 +7,16 @@
 #   sudo ./infra/essai/reprendre-bubble.sh --dates-candidats  # une date seule
 #   BUBBLE_TOKEN=xxx sudo -E ./infra/essai/reprendre-bubble.sh --provinces
 #   sudo ./infra/essai/reprendre-bubble.sh --loges-du-reseau  # les 73 loges du réseau
+#   sudo ./infra/essai/reprendre-bubble.sh --exports-csv /root/exports-bubble [--a-blanc]
+#
+# `--exports-csv` charge dans la réserve brute les exports CSV des types que
+# Bubble cache à l'API sans jeton — `Messages`, `CORRESPONDANTS`, `CVANO`,
+# `MEMBRES GNLF`… (constat du 10 décembre 2026, `docs/MAJBUBBLE.md`). Un
+# fichier par type, nommé d'après lui (`messages.csv`), exporté depuis
+# l'éditeur Bubble, Data › App data, base Live : l'export ne change rien dans
+# Bubble. Tout ou rien : un fichier refusé, et rien n'est écrit. `--a-blanc`
+# fait tout le chemin et annule à la fin. Le dossier reste hors du dépôt, et
+# s'efface une fois le chargement vérifié : il contient des données réelles.
 #
 # `--loges-du-reseau` ne reprend que le type Bubble `loges`, en réserve brute,
 # puis pose dans Paramètres › Loges de Guyenne et Gascogne celles que Bubble rattache à la
@@ -73,6 +83,8 @@ PDF_COMMISSION=0
 DATES_CANDIDATS=0
 PROVINCES=0
 LOGES_DU_RESEAU=0
+EXPORTS_CSV=""
+A_BLANC=0
 case "${1:-}" in
   "") ;;
   --fichiers) FICHIERS=1 ;;
@@ -80,6 +92,16 @@ case "${1:-}" in
   --dates-candidats) DATES_CANDIDATS=1 ;;
   --provinces) PROVINCES=1 ;;
   --loges-du-reseau) LOGES_DU_RESEAU=1 ;;
+  --exports-csv)
+    EXPORTS_CSV="${2:-}"
+    [[ -n "$EXPORTS_CSV" && "$EXPORTS_CSV" != --* ]] \
+      || { printf 'Indiquer le dossier des exports : --exports-csv /root/exports-bubble\n' >&2; exit 1; }
+    case "${3:-}" in
+      "") ;;
+      --a-blanc) A_BLANC=1 ;;
+      *) printf 'Option inconnue après le dossier : %s (seule --a-blanc est admise)\n' "$3" >&2; exit 1 ;;
+    esac
+    ;;
   *) printf 'Option inconnue : %s\n' "$1" >&2; exit 1 ;;
 esac
 
@@ -130,6 +152,55 @@ if [[ ! -d "$DEPOT/outils/node_modules/pg" ]]; then
   vert "pg installé"
 else
   vert "déjà là"
+fi
+
+# ————— Les exports CSV des types fermés, et rien d'autre —————
+if [[ -n "$EXPORTS_CSV" ]]; then
+  # Les types dont la règle de confidentialité « everyone » ne montre rien :
+  # sans jeton, l'API les dit vides, qu'ils le soient ou non, et aucun jeton
+  # n'est reconnu par la base en service sans redéployer Bubble. L'export de
+  # l'éditeur les montre, sans rien changer dans Bubble.
+  #
+  # Aucun réseau ici : on lit des fichiers déjà sur le serveur, montés en
+  # lecture seule dans le conteneur.
+  EXPORTS_CSV="$(cd "$EXPORTS_CSV" 2>/dev/null && pwd)" \
+    || { rouge "Dossier introuvable : ${2:-}"; exit 1; }
+  case "$EXPORTS_CSV/" in
+    "$DEPOT"/*)
+      rouge "Le dossier des exports est dans le dépôt ($DEPOT)."
+      echo  "Des données réelles n'ont rien à faire là : le déplacer, par exemple dans /root/exports-bubble."
+      exit 1 ;;
+  esac
+
+  etape "Exports CSV de Bubble — vers la réserve brute"
+  [[ $A_BLANC -eq 1 ]] && echo "À blanc : tout sera lu, vérifié et écrit, puis annulé."
+  ARGS=(/exports)
+  [[ $A_BLANC -eq 1 ]] && ARGS+=(--a-blanc)
+  outil -v "$EXPORTS_CSV:/exports:ro" "$IMAGE" node charger-exports-csv.mjs "${ARGS[@]}"
+
+  etape "Exports CSV — la réserve, type par type"
+  # Des nombres, jamais une fiche. « depuis_un_export » : les fiches portant
+  # la marque `_origine = export_csv` ; « en_reserve » : toutes celles du
+  # type, celles reprises de l'éditeur en août comprises.
+  docker exec -i "$PREFIXE-db" psql -U postgres -d postgres -c "
+    select type_bubble,
+           count(*) filter (where donnees->>'_origine' = 'export_csv')                  as depuis_un_export,
+           count(*)                                                                    as en_reserve,
+           (max(recupere_le) filter (where donnees->>'_origine' = 'export_csv'))::date as charge_le
+      from public.bubble_brut
+     where type_bubble in (select distinct type_bubble from public.bubble_brut
+                            where donnees->>'_origine' = 'export_csv')
+     group by 1
+     order by 1"
+
+  if [[ $A_BLANC -eq 0 ]]; then
+    echo
+    echo "Une fois les comptes vérifiés contre ceux de Bubble, effacer les exports :"
+    echo "  rm -r $EXPORTS_CSV"
+    echo "et leur copie sur le poste. Ils contiennent des données réelles ; la réserve"
+    echo "en garde la copie, et la sauvegarde de la nuit l'emportera."
+  fi
+  exit 0
 fi
 
 # ————— La date de modification Bubble des candidats, et rien d'autre —————

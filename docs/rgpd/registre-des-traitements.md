@@ -194,7 +194,7 @@ traitements.
 | | |
 | --- | --- |
 | **Finalité** | Reprendre dans HERACLES les dossiers tenus dans l'application Bubble (`heracles-42268`), qui ferme le 5 décembre 2026. |
-| **Données** | 107 candidats, 71 comptes, leurs documents. |
+| **Données** | 107 candidats, 71 comptes, leurs documents. Depuis le 10 décembre 2026, peuvent s'y ajouter les types que Bubble cache à l'API sans jeton, chargés depuis un export CSV de l'éditeur (`reprendre-bubble.sh --exports-csv`, `docs/MAJBUBBLE.md`) : messages, correspondants, CV anonymes, membres GNLF, bilans, liens de parenté, relances, courriels d'offres, appels, tenues… Ils vont dans la seule réserve brute (`bubble_brut`, fermée par la RLS, lue par aucun écran) ; les exports s'effacent du serveur et du poste une fois chargés. ⚠️ *Leur contenu exact n'est connu qu'une fois exportés : à relire ici, et à joindre à la décision sur la durée de `bubble_brut`.* |
 | **Sous-traitant** | Bubble Group, Inc. ⚠️ *Hébergement à vérifier (probablement aux États-Unis) — jusqu'à la fermeture de l'application.* |
 | **Durée** | Fin du traitement à la fermeture de Bubble. ⚠️ *Après la bascule : supprimer l'application Bubble et ses données, et la table `bubble_brut` une fois la reprise vérifiée — à décider.* |
 | **Remarque** | Le 4 août 2026, l'API de Bubble exposait les fiches à tout Internet (cadrage, § 9). Le correctif a été transmis. ⚖️ *Une violation de données a-t-elle à être notifiée à la CNIL ? À examiner.* |
