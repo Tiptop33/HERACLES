@@ -11,6 +11,7 @@ import {
 import { listerLesParrains, monIdentifiantDeReferent } from '@/lib/parrains-serveur';
 import { exigerProfil } from '@/lib/profil';
 import { accueilDuRole } from '@/lib/roles';
+import FenetreDeLOffre from '@/components/FenetreDeLOffre';
 import TableauDesParrains from './TableauDesParrains';
 
 export const metadata = { title: 'Parrains — HERACLES' };
@@ -131,9 +132,11 @@ export default async function Parrains({
 }
 
 /**
- * La fenêtre de confirmation, sur le modèle de celle d'Administration ›
- * Comptes. Amovible de trois façons : « Annuler », un clic à côté — le fond
- * est lui-même un lien —, et le bouton « retour » du navigateur.
+ * La fenêtre de confirmation. Flottante, non modale et déplaçable par sa
+ * barre de titre (demande du 10 décembre 2026), dans le cadre de la fenêtre
+ * d'une offre : pas de voile, le tableau reste lisible dessous. Elle se
+ * referme par « Annuler », la croix, « Échap » ou le bouton « retour » du
+ * navigateur. L'effacement reste un formulaire rendu par le serveur.
  *
  * Elle dit ce qui part et ce qui reste, plutôt que « êtes-vous sûr ? ».
  */
@@ -142,41 +145,40 @@ function FenetreDEffacement({ parrain, ligne }: { parrain: Parrain; ligne: strin
   const fermer = '/espace/parrains';
 
   return (
-    <div className="fenetre-fond">
-      <Link href={fermer} className="fenetre-voile" aria-label="Fermer sans rien effacer" scroll={false} />
-
-      <div className="fenetre" role="dialog" aria-modal="true" aria-labelledby="effacement-titre">
-        <h2 id="effacement-titre">Effacer le parrain {nom}&nbsp;?</h2>
-
-        <p>
-          Son nom, son adresse, son téléphone et sa loge quittent HERACLES, dans toutes les loges.
-          Ses invitations restées sans candidat sont supprimées, et leur lien cesse de valoir.
+    <FenetreDeLOffre
+      titre={`Effacer le parrain ${nom}\u00a0?`}
+      fermer={fermer}
+      classe="fenetre-effacement-parrain"
+      libelleFermer="Fermer sans rien effacer"
+    >
+      <p>
+        Son nom, son adresse, son téléphone et sa loge quittent HERACLES, dans toutes les loges.
+        Ses invitations restées sans candidat sont supprimées, et leur lien cesse de valoir.
+      </p>
+      <p>
+        Les candidats qu’il a présentés restent, avec la date de leur présentation et ce qu’il en
+        avait dit. Une reprise de Bubble ne le ramènera pas.
+      </p>
+      {parrain.aUnCompte && (
+        <p className="aide">
+          Il a aussi un compte HERACLES : celui-ci n’est pas touché, et s’efface dans
+          Administration › Comptes. Il perd en revanche l’accès aux dossiers qu’il a présentés.
         </p>
-        <p>
-          Les candidats qu’il a présentés restent, avec la date de leur présentation et ce qu’il en
-          avait dit. Une reprise de Bubble ne le ramènera pas.
-        </p>
-        {parrain.aUnCompte && (
-          <p className="aide">
-            Il a aussi un compte HERACLES : celui-ci n’est pas touché, et s’efface dans
-            Administration › Comptes. Il perd en revanche l’accès aux dossiers qu’il a présentés.
-          </p>
-        )}
-        <p className="aide">Cela ne se défait pas.</p>
+      )}
+      <p className="aide">Cela ne se défait pas.</p>
 
-        <div className="fenetre-gestes">
-          <Link href={fermer} className="bouton" scroll={false}>
-            Annuler
-          </Link>
+      <div className="fenetre-gestes">
+        <Link href={fermer} className="bouton" scroll={false}>
+          Annuler
+        </Link>
 
-          <form method="post" action="/api/parrains/effacer">
-            <input type="hidden" name="ligne" value={ligne} />
-            <button className="bouton bouton--danger" type="submit">
-              Effacer le parrain
-            </button>
-          </form>
-        </div>
+        <form method="post" action="/api/parrains/effacer">
+          <input type="hidden" name="ligne" value={ligne} />
+          <button className="bouton bouton--danger" type="submit">
+            Effacer le parrain
+          </button>
+        </form>
       </div>
-    </div>
+    </FenetreDeLOffre>
   );
 }

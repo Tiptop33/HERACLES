@@ -291,12 +291,31 @@ export default function TableauDesParrains({
                       {i === 0 && (
                         <>
                           <td rowSpan={n}>
-                            <strong>
-                              {p.prenom || p.nom
-                                ? nomComplet(p.prenom, p.nom)
-                                : "Nom non donné"}
-                            </strong>
-                            <br />
+                            <div className="parrain-nom">
+                              {/* Effacer le parrain à sa demande (0129) : la
+                                  corbeille, juste avant son nom, ouvre la
+                                  fenêtre de confirmation rendue par la page.
+                                  Désigné par l'une de ses lignes, jamais par
+                                  son adresse. */}
+                              {admin && (
+                                <Link
+                                  href={`/espace/parrains?effacer=${p.lignes[0].parrainage_id}`}
+                                  className="geste geste--retirer"
+                                  aria-label={`Effacer le parrain ${
+                                    p.prenom || p.nom ? nomComplet(p.prenom, p.nom) : p.email
+                                  }`}
+                                  title="Effacer ce parrain"
+                                  scroll={false}
+                                >
+                                  <Corbeille />
+                                </Link>
+                              )}
+                              <strong>
+                                {p.prenom || p.nom
+                                  ? nomComplet(p.prenom, p.nom)
+                                  : "Nom non donné"}
+                              </strong>
+                            </div>
                             <a className="maigre" href={`mailto:${p.email}`}>
                               {p.email}
                             </a>
@@ -312,28 +331,6 @@ export default function TableauDesParrains({
                               présenté
                               {p.candidats > 1 ? "s" : ""}
                             </span>
-                            {/* Effacer le parrain à sa demande (0129) : la
-                                corbeille ouvre la fenêtre de confirmation,
-                                rendue par la page. Désigné par l'une de ses
-                                lignes, jamais par son adresse. */}
-                            {admin && (
-                              <>
-                                <br />
-                                <span className="gestes">
-                                  <Link
-                                    href={`/espace/parrains?effacer=${p.lignes[0].parrainage_id}`}
-                                    className="geste geste--retirer"
-                                    aria-label={`Effacer le parrain ${
-                                      p.prenom || p.nom ? nomComplet(p.prenom, p.nom) : p.email
-                                    }`}
-                                    title="Effacer ce parrain"
-                                    scroll={false}
-                                  >
-                                    <Corbeille />
-                                  </Link>
-                                </span>
-                              </>
-                            )}
                           </td>
                           <td rowSpan={n} className="maigre">
                             {p.logeDuParrain ?? "—"}

@@ -1381,6 +1381,26 @@ tbody tr:focus-within {
   border-right: 1px solid var(--bordure);
 }
 
+/* La corbeille juste avant le nom du parrain, sur la même ligne
+   (demande du 10 décembre 2026). */
+.tableau-des-parrains .parrain-nom {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+/* La confirmation d'effacement d'un parrain : flottante, en haut à droite
+   tant qu'on ne l'a pas déplacée, de la largeur d'une fenêtre ordinaire. */
+.flottante.fenetre-effacement-parrain {
+  top: 5rem;
+  right: 1rem;
+  width: min(480px, calc(100vw - 2rem));
+}
+
+.fenetre-effacement-parrain .flottante-corps p {
+  margin: 0;
+}
+
 /* Toutes ses colonnes se lisent sans défiler de côté (demande du 9 décembre
    2026) : les intitulés passent à la ligne, les cellules se resserrent, et une
    adresse trop longue se coupe où il faut plutôt que d'élargir sa colonne.
