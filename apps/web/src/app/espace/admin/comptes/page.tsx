@@ -3,13 +3,19 @@ import { redirect } from 'next/navigation';
 import { Corbeille } from '@/components/Icones';
 import {
   filtrerComptes,
+  lireTriDesComptes,
   listerComptes,
   listerLoges,
+  trierLesComptes,
+  TRI_DES_COMPTES_PAR_DEFAUT,
+  TRIS_DES_COMPTES,
   type CompteVisible,
+  type TriDesComptes,
 } from '@/lib/administration';
 import { nomComplet } from '@/lib/format';
 import { exigerProfil } from '@/lib/profil';
 import { accueilDuRole } from '@/lib/roles';
+import { parametresDuTri, sensDuClic, type SensDuTri } from '@/lib/tri';
 import ChoixDuCompte from './ChoixDuCompte';
 
 export const metadata = { title: 'Comptes — HERACLES' };
@@ -32,10 +38,26 @@ const REFUS: Record<string, string> = {
   echec: 'Le compte n’a pas pu être effacé.',
 };
 
-/** L'adresse de la liste, recherche gardée, fenêtre d'effacement ouverte ou non. */
-function adresseDeLaListe(recherche: string, effacer?: string): string {
+type TriChoisi = { tri: TriDesComptes; sens: SensDuTri } | null;
+
+/** Vrai pour l'ordre d'ouverture — par nom, de A à Z : rien à écrire dans l'adresse. */
+function estParDefaut(choisi: TriChoisi): boolean {
+  return (
+    !choisi ||
+    (choisi.tri === TRI_DES_COMPTES_PAR_DEFAUT.tri && choisi.sens === TRI_DES_COMPTES_PAR_DEFAUT.sens)
+  );
+}
+
+/**
+ * L'adresse de la liste, recherche et tri gardés, fenêtre d'effacement ouverte
+ * ou non.
+ */
+function adresseDeLaListe(recherche: string, choisi: TriChoisi, effacer?: string): string {
   const parametres = new URLSearchParams();
   if (recherche) parametres.set('q', recherche);
+  const { tri, sens } = parametresDuTri(estParDefaut(choisi) ? null : choisi);
+  if (tri) parametres.set('tri', tri);
+  if (sens) parametres.set('sens', sens);
   if (effacer) parametres.set('effacer', effacer);
   const suite = parametres.toString();
   return suite ? `/espace/admin/comptes?${suite}` : '/espace/admin/comptes';
@@ -50,12 +72,20 @@ function adresseDeLaListe(recherche: string, effacer?: string): string {
  * attente crée un compte avant le clic, et il se gère dans les invitations.
  *
  * Chaque compte s'efface par sa corbeille (migration 0113), sauf le sien.
+ *
+ * Les intitulés Nom, Rôle et Loge trient le tableau (10 décembre 2026, à la
+ * demande) : un clic range selon la colonne, un second renverse le sens. Des
+ * liens et non des boutons : le tri vit dans l'adresse avec la recherche, et
+ * l'écran se passe de script. « Ordre par défaut », à côté de la recherche,
+ * rend l'ordre d'ouverture — par nom, de A à Z.
  */
 export default async function Comptes({
   searchParams,
 }: {
   searchParams: Promise<{
     q?: string | string[];
+    tri?: string | string[];
+    sens?: string | string[];
     effacer?: string | string[];
     erreur?: string | string[];
   }>;
@@ -69,7 +99,39 @@ export default async function Comptes({
   // `lister_comptes` ne rend rien à qui n'est pas administrateur (migration
   // 0109) : la vérification ci-dessus range, la base protège.
   const [tous, loges] = await Promise.all([listerComptes(), listerLoges()]);
-  const comptes = filtrerComptes(tous, recherche);
+  // Le tri, lu dans l'adresse ; `null` : l'ordre de la base, par nom.
+  const triChoisi = lireTriDesComptes(parametres.tri, parametres.sens);
+  const trouves = filtrerComptes(tous, recherche);
+  const comptes = triChoisi ? trierLesComptes(trouves, triChoisi.tri, triChoisi.sens) : trouves;
+  // Ce que disent les en-têtes : l'ordre d'ouverture est un tri par nom.
+  const affiche = triChoisi ?? TRI_DES_COMPTES_PAR_DEFAUT;
+
+  /** Un intitulé qui trie : un lien dans la cellule, et `aria-sort` pour les lecteurs d'écran. */
+  const intitule = (colonne: TriDesComptes) => {
+    const option = TRIS_DES_COMPTES.find((o) => o.valeur === colonne)!;
+    const actif = affiche.tri === colonne;
+    const suivant = sensDuClic(option, affiche);
+    return (
+      <th
+        scope="col"
+        aria-sort={actif ? (affiche.sens === 'croissant' ? 'ascending' : 'descending') : undefined}
+      >
+        <Link
+          href={adresseDeLaListe(recherche, { tri: colonne, sens: suivant })}
+          className={`tri-de-colonne${actif ? ' tri-de-colonne--actif' : ''}`}
+          title={`${option.titre}, ordre ${suivant === 'croissant' ? 'croissant' : 'décroissant'}`}
+          scroll={false}
+        >
+          {option.libelle}
+          {actif && (
+            <span className="tri-de-colonne-sens" aria-hidden="true">
+              {affiche.sens === 'croissant' ? ' ▲' : ' ▼'}
+            </span>
+          )}
+        </Link>
+      </th>
+    );
+  };
 
   // La fenêtre de confirmation est rendue par le serveur, sur la seule foi de
   // l'adresse : elle s'ouvre sans script, et le bouton « retour » la referme.
@@ -99,6 +161,22 @@ export default async function Comptes({
             placeholder="Chercher un nom, une adresse…"
             aria-label="Chercher un compte"
           />
+          {/* Le tri part avec la recherche : chercher ne le défait pas. */}
+          {triChoisi && <input type="hidden" name="tri" value={triChoisi.tri} />}
+          {triChoisi?.sens === 'decroissant' && <input type="hidden" name="sens" value="decroissant" />}
+          {/* Revenir à l'ordre d'ouverture — par nom, de A à Z —, comme sur
+              le tableau des parrains. Il ne paraît que quand un autre tri est
+              choisi. */}
+          {triChoisi && (
+            <Link
+              href={adresseDeLaListe(recherche, null)}
+              className="retour-ordre-par-defaut"
+              title="Revenir à l’ordre par défaut : par nom, de A à Z"
+              scroll={false}
+            >
+              Ordre par défaut
+            </Link>
+          )}
         </form>
       </div>
 
@@ -115,10 +193,10 @@ export default async function Comptes({
           <table>
             <thead>
               <tr>
-                <th scope="col">Nom</th>
+                {intitule('nom')}
                 <th scope="col">Adresse</th>
-                <th scope="col">Rôle</th>
-                <th scope="col">Loge</th>
+                {intitule('role')}
+                {intitule('loge')}
                 <th scope="col">
                   <span className="visuellement-cache">Effacer</span>
                 </th>
@@ -151,7 +229,7 @@ export default async function Comptes({
                       {!compte.c_est_moi && (
                         <span className="gestes">
                           <Link
-                            href={adresseDeLaListe(recherche, compte.id)}
+                            href={adresseDeLaListe(recherche, triChoisi, compte.id)}
                             className="geste geste--retirer"
                             data-aide="effacer-compte"
                             aria-label={`Effacer le compte de ${nom}`}
@@ -172,7 +250,7 @@ export default async function Comptes({
       )}
     </main>
 
-      {aEffacer && <FenetreDEffacement compte={aEffacer} fermer={adresseDeLaListe(recherche)} />}
+      {aEffacer && <FenetreDEffacement compte={aEffacer} fermer={adresseDeLaListe(recherche, triChoisi)} />}
     </>
   );
 }
