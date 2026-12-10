@@ -15,6 +15,10 @@ import { useRouter } from 'next/navigation';
  * Le détail lui-même est rendu par le serveur et passé en `children` : ce
  * composant ne fait que le cadre. L'offre ouverte est dans l'adresse
  * (`?offre=…`) ; fermer, c'est y revenir sans elle.
+ *
+ * Le même cadre sert à la confirmation d'effacement d'un parrain (demande du
+ * 10 décembre 2026) : `classe` et `libelleFermer` l'adaptent, sans rien
+ * changer à la fenêtre de l'offre.
  */
 
 type Position = { x: number; y: number };
@@ -33,11 +37,17 @@ export default function FenetreDeLOffre({
   titre,
   fermer,
   children,
+  classe = 'fenetre-offre',
+  libelleFermer = 'Fermer le détail de l’offre',
 }: {
   titre: string;
   /** L'adresse de l'écran sans l'offre : où mène la croix. */
   fermer: string;
   children: React.ReactNode;
+  /** La classe qui place et dimensionne la fenêtre. */
+  classe?: string;
+  /** Ce que la croix dit aux lecteurs d'écran. */
+  libelleFermer?: string;
 }) {
   const router = useRouter();
   const fenetre = useRef<HTMLDivElement>(null);
@@ -98,7 +108,7 @@ export default function FenetreDeLOffre({
   return (
     <div
       ref={fenetre}
-      className="flottante fenetre-offre"
+      className={`flottante ${classe}`}
       role="dialog"
       aria-labelledby="fenetre-offre-titre"
       style={position ? { left: position.x, top: position.y, right: 'auto' } : undefined}
@@ -111,7 +121,7 @@ export default function FenetreDeLOffre({
         onPointerCancel={lacher}
       >
         <h2 id="fenetre-offre-titre">{titre}</h2>
-        <Link href={fermer} scroll={false} className="fenetre-offre-fermer" aria-label="Fermer le détail de l’offre">
+        <Link href={fermer} scroll={false} className="fenetre-offre-fermer" aria-label={libelleFermer}>
           ✕
         </Link>
       </div>
