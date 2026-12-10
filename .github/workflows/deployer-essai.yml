@@ -155,6 +155,12 @@ jobs:
           PGPASSWORD: postgres
         run: ./supabase/tests/executer.sh
 
+      - name: Outils de reprise
+        # La lecture des exports CSV de Bubble (`outils/exports-csv.mjs`) :
+        # ni dépendance, ni base, ni réseau — des données fabriquées.
+        working-directory: outils
+        run: node --test
+
   # ———————————————————————————————————————————————————————————————————————————
   # Trois tentatives, trois machines. Le geste lui-même est dans l'action
   # `.github/actions/deployer-par-ssh` : écrit une fois, appelé trois fois.

@@ -23,6 +23,162 @@
 > faisant foi, en laissant derrière elle ce qui avait été saisi dans Bubble
 > depuis la dernière reprise complète, et les fichiers que Bubble refusait de
 > servir (1 CV sur 95, 9 PDF sur 188, dont six en « HTTP 403 »).
+>
+> **Constat du 10 décembre 2026** : la reprise du 26 novembre a bien tout pris
+> de ce que l'API montre sans jeton, et rien n'a bougé dans Bubble depuis. Mais
+> **dix-huit types n'ont jamais été lus dans la base en service** : leur règle
+> de confidentialité les cache à l'API sans jeton. Ils se chargent depuis un
+> export CSV de l'éditeur — voir [« Constat du 10 décembre
+> 2026 »](#constat-du-10-décembre-2026). À faire tant que Bubble répond.
+
+## Constat du 10 décembre 2026
+
+Relevé ce jour-là, Bubble toujours joignable : par l'API sans jeton, sur les
+deux bases, et dans la copie Buildprint de l'application. Des comptes, jamais
+une fiche.
+
+### Ce que la reprise du 26 novembre a pris
+
+Les comptes de la base en service tombent juste :
+
+| Type Bubble | Dans Bubble le 10 décembre | Repris le 26 novembre |
+| --- | ---: | ---: |
+| `candidats` | 123 | 123 |
+| `user` (référents) | 70 | 70 |
+| `loges_referents` | 3 | 3 |
+| `pdfs` | 191 | 191 |
+| `offreemploi` | 4 539 | 4 539 |
+
+La colonne de droite est celle du bilan du 26 novembre, plus bas : la base
+HERACLES n'a pas été recomptée ce jour-là.
+
+**Rien n'a bougé dans Bubble depuis**, sur les types lisibles sans jeton.
+Aucune fiche créée après le 26 novembre à 15 h. Deux fiches modifiées : deux
+référents qui se sont connectés à Bubble le soir même, à 16 h 53 et 17 h 26 —
+leur date de dernière visite (`LAST_SEEN`) et leur compteur de visites
+(`VISITE`), rien d'autre. Les tâches (537), les parrains (102) et les réunions
+(4 dans la base en service, les 24 de l'éditeur reprises en août) sont
+lisibles sans jeton, donc à la portée de la même reprise. Leur compte dans la
+réserve se vérifie par la requête de « Une reprise peut s'arrêter en route
+sans le dire », plus bas : `tache` doit y être au moins à 537, `parrain` à
+102.
+
+### Ce qu'aucune reprise n'a lu
+
+Dix-huit types ferment leur règle de confidentialité « everyone » : ni
+*View all fields*, ni *Find this in searches*. Interrogés sans jeton, ils
+répondent « 0 fiche », **qu'ils soient vides ou non**. Or la reprise se fait
+sans jeton : celui créé dans l'éditeur n'est reconnu par la base en service
+qu'une fois Bubble redéployé, ce qu'on ne fait pas (décision du 12 novembre
+2026 ; et Bubble ne se modifie pas). Ce que ces types contiennent dans la base
+en service n'a donc jamais été lu.
+
+| Nom du fichier à charger | Nom dans Bubble |
+| --- | --- |
+| `messages.csv` | Messages |
+| `correspondants.csv` | CORRESPONDANTS |
+| `cvano.csv` | CVANO |
+| `membresgnlf.csv` | MEMBRES GNLF |
+| `bilan.csv` | BILAN |
+| `lienparente.csv` | LIEN PARENTE |
+| `relancecandidat.csv` | relance candidat |
+| `emailsoffrescandidat.csv` | EMAILS OFFRES CANDIDAT |
+| `appels.csv` | APPELS |
+| `tenue.csv` | TENUE |
+| `tag.csv` | Tag |
+| `villes.csv` | VILLES |
+| `groupesmetiers.csv` | GROUPES METIERS |
+| `aide.csv` | AIDE |
+| `biblio_maconnique.csv` | BIBLIO_MACONNIQUE |
+| `channel.csv` | Channel |
+
+Les deux autres ne se chargent pas d'un export, et le chargement les refuse :
+
+- **`PROVINCES`** — déjà dans HERACLES, qui fait foi (migration 0096), par
+  `--provinces` ; son dépliage lit le JSON de l'API, qu'un export ne
+  reproduit pas ;
+- **`FT_Auth`** — des jetons de connexion à France Travail : des secrets.
+
+À savoir aussi :
+
+- Les règles ont été lues dans la copie Buildprint de la branche **Test**,
+  du 6 novembre 2026 : Buildprint s'est vu refuser la branche Live (HTTP 401)
+  le 10 décembre. Les zéros que rend l'API en service concordent.
+- La reprise du 4 août, faite avec un jeton sur la base de l'éditeur, en a
+  peut-être recopié une partie dans `bubble_brut` — 12 847 fiches brutes ce
+  jour-là. Ce serait la version de l'éditeur, datée d'août. Pour le savoir :
+
+  ```sql
+  select type_bubble, count(*), max(recupere_le)::date
+    from public.bubble_brut
+   where type_bubble in ('messages', 'correspondants', 'cvano', 'membresgnlf',
+                         'bilan', 'lienparente', 'relancecandidat',
+                         'emailsoffrescandidat', 'appels', 'tenue', 'tag',
+                         'villes', 'groupesmetiers', 'aide',
+                         'biblio_maconnique', 'channel')
+   group by 1 order by 1;
+  ```
+
+- `appels`, `tag`, `tenue` et `ft_auth` sont parmi les « sept types vides »
+  du 4 août (plus bas) : sans jeton, leur zéro ne prouvait rien.
+- Les types que l'API n'expose pas du tout — `AFFICHES`, `Compte-Rendu`,
+  `CR`, `CVA`, `CVANONYME`, `REFERENTS`… — sont des types **supprimés** dans
+  Bubble : rien à reprendre.
+- **Les fichiers** : toujours 11 absents du stockage (1 CV, 3 CV anonymes,
+  7 PDF), presque tous en `HTTP 403`. Hypothèse **non vérifiée** : un 403 du
+  CDN de Bubble désigne souvent un fichier privé, qu'un accès authentifié
+  servirait peut-être.
+
+### Ce qu'il faut faire, tant que Bubble répond
+
+1. **Compter.** Éditeur Bubble → Data → App data, sur la base **Live**. Pour
+   chacun des seize types du tableau, relever le nombre de fiches. Tous à
+   zéro : rien de plus à faire, le noter ici.
+2. **Exporter** chaque type non vide, depuis le même écran, en CSV. L'export
+   lit sans rien changer ; en revanche cet écran permet aussi de modifier et
+   de supprimer, sur la base en service : n'y toucher à rien d'autre.
+3. **Renommer** chaque fichier d'après la première colonne du tableau
+   (`MEMBRES GNLF.csv` passe aussi : casse, espaces et tirets ne comptent
+   pas). **Ne pas l'ouvrir dans un tableur** : réenregistré, il change de
+   codage, et le chargement le refuse.
+4. **Le poser sur le serveur, hors du dépôt** — le script refuse un dossier
+   du dépôt :
+
+   ```bash
+   rsync -av ~/exports-bubble/ root@<le-serveur>:/root/exports-bubble/
+   ```
+
+5. **Sauvegarder**, essayer **à blanc**, puis **charger** :
+
+   ```bash
+   sudo /opt/heracles-essai-depot/infra/essai/sauvegarder.sh
+   sudo /opt/heracles-essai-depot/infra/essai/reprendre-bubble.sh --exports-csv /root/exports-bubble --a-blanc
+   sudo /opt/heracles-essai-depot/infra/essai/reprendre-bubble.sh --exports-csv /root/exports-bubble
+   ```
+
+6. **Vérifier** : pour chaque type, « lues » égale le compte relevé au
+   point 1.
+7. **Effacer les exports**, sur le serveur et sur le poste : ils contiennent
+   des données réelles, et la réserve en garde la copie.
+8. **Noter ici** la date, les comptes et les écarts.
+
+Ce que fait le chargement (`outils/charger-exports-csv.mjs`) :
+
+- **tout ou rien** : chaque fichier est lu et vérifié avant la première
+  écriture — nom reconnu, UTF-8, colonne `unique id`, même nombre de colonnes
+  partout, aucun identifiant vide ni en double —, puis tout s'écrit en une
+  transaction ;
+- une ligne de `bubble_brut` par fiche, à la forme de l'API : l'identifiant
+  sous `_id`, une clé par champ au nom affiché par Bubble, les champs vides
+  absents. **Les valeurs restent le texte de l'export** : dates, nombres et
+  listes ne sont pas convertis. Chaque fiche porte `"_origine": "export_csv"`
+  pour qu'on les distingue le jour où on les dépliera ;
+- une fiche déjà en réserve sous le même identifiant est **remplacée** : la
+  base en service fait foi. Celles que l'export ne contient pas — reprises de
+  l'éditeur en août — **restent** ;
+- rien ne lit ces types dans l'application : ils restent dans la réserve,
+  fermée par la RLS, à modéliser si l'on en a besoin ;
+- rejouable, et sans réseau : il lit les fichiers, rien d'autre.
 
 ## Reprise du 26 novembre 2026
 
@@ -135,6 +291,11 @@ https://heracles-42268.bubbleapps.io/api/1.1/obj/<type>?limit=1
 Le champ `remaining` du JSON, plus un, donne le total. Un écart n'est pas
 forcément une erreur — une fiche peut avoir été supprimée entre les deux
 lectures — mais il doit s'expliquer.
+
+Ce compte ne vaut que pour un type lisible sans jeton : un type dont la règle
+de confidentialité « everyone » est fermée répond 0, qu'il soit vide ou non.
+Ceux-là se comptent dans l'éditeur (Data › App data, base Live) — voir
+[« Constat du 10 décembre 2026 »](#constat-du-10-décembre-2026).
 
 **Vérifier que les fichiers sont bien passés.** Tant qu'une colonne
 `..._chemin` est vide alors que son `..._url` ne l'est pas, le fichier reste à
@@ -273,6 +434,10 @@ dans HERACLES.
 **Les sept types vides.** `appels`, `tag`, `tenue`, `ft_auth`,
 `offre_cliquee`, `emailrelance`, `candidat_offre_cliquee` : zéro enregistrement
 au 4 août. À revérifier le jour venu, ils ont pu se remplir depuis.
+*Le 10 décembre 2026 : `emailrelance` en compte 4, repris en réserve brute ;
+`appels`, `tag`, `tenue` et `ft_auth` sont fermés à l'API sans jeton, et leur
+zéro ne prouve rien — voir [« Constat du 10 décembre
+2026 »](#constat-du-10-décembre-2026).*
 
 **Tout ce que la base en service n'expose pas.** Vérifié le 7 août 2026, et
 toujours vrai le 8 : `/api/1.1/meta` ne rend que sept types — `candidats`,
