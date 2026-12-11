@@ -111,9 +111,9 @@ const CANDIDATURE: readonly Parcours[] = [
   surLaPage(
     'candidature-vous',
     'Remplir mes coordonnées',
-    ['coordonnées', 'nom', 'prénom', 'téléphone', 'adresse', 'e-mail', 'email', 'âge', 'situation familiale', 'ville', 'obligatoire', 'astérisque'],
+    ['coordonnées', 'nom', 'prénom', 'civilité', 'madame', 'monsieur', 'téléphone', 'adresse', 'e-mail', 'email', 'âge', 'situation familiale', 'ville', 'obligatoire', 'astérisque'],
     'candidature-vous',
-    'Vos coordonnées. Seuls les champs marqués d’un astérisque sont obligatoires : prénom, nom, e-mail et téléphone.',
+    'Vos coordonnées, et votre civilité si vous le souhaitez. Seuls les champs marqués d’un astérisque sont obligatoires : prénom, nom, e-mail et téléphone.',
   ),
   surLaPage(
     'candidature-recherche',
@@ -269,9 +269,9 @@ const CANDIDAT: readonly Parcours[] = [
   surLaPage(
     'candidat-fiche',
     'Corriger ma fiche',
-    ['ma fiche', 'modifier', 'corriger', 'changer', 'mettre à jour', 'téléphone', 'adresse', 'adresse e-mail', 'mes informations', 'enregistrer', 'sauvegarder', 'valider'],
+    ['ma fiche', 'modifier', 'corriger', 'changer', 'mettre à jour', 'téléphone', 'adresse', 'adresse e-mail', 'mes informations', 'enregistrer', 'sauvegarder', 'valider', 'civilité', 'madame', 'monsieur', 'métier', 'métier visé', 'changer de métier'],
     'candidat-fiche',
-    'Dans « Ma fiche », dépliez une partie et corrigez un champ : il est enregistré dès que vous le quittez, sans bouton. Votre référent et votre parrain voient votre fiche à jour. Votre adresse e-mail sert à vous connecter : pour en changer, demandez à votre référent.',
+    'Dans « Ma fiche », dépliez une partie et corrigez un champ — votre civilité, votre métier visé, vos coordonnées : il est enregistré dès que vous le quittez, sans bouton. Votre référent et votre parrain voient votre fiche à jour, métier compris. Votre adresse e-mail sert à vous connecter : pour en changer, demandez à votre référent.',
   ),
   surLaPage(
     'candidat-photo',

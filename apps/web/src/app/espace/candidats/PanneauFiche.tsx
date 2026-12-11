@@ -185,7 +185,7 @@ export default function PanneauFiche({
             {nom}
             {fiche.age ? ` · ${fiche.age} ans` : ''}
           </h1>
-          <p className="sous">
+          <p className="sous" data-aide="entete-fiche">
             {[
               metier,
               fiche.numero ? `N° ${fiche.numero}` : null,

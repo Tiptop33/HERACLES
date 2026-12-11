@@ -213,6 +213,17 @@ describe('la recherche de l’aide', () => {
     ['retirer une note du suivi', 'retirer-une-note'],
     ['j’ai écrit une note par erreur', 'retirer-une-note'],
     ['j’ai retiré une note par erreur', 'rendre-une-note'],
+    // Livrés depuis le 27 novembre 2026.
+    ['trier les candidats par ville', 'trier-les-candidats'],
+    ['annuler le tri', 'trier-les-candidats'],
+    ['trier les offres', 'trier-les-offres'],
+    ['les offres les plus récentes', 'trier-les-offres'],
+    ['trier les parrains', 'trier-les-parrains'],
+    ['filtrer les parrains par état', 'filtrer-les-parrains'],
+    ['quels parrains relancer', 'parrains-a-relancer'],
+    ['corriger le métier d’un candidat', 'corriger-le-metier'],
+    ['depuis quand ce candidat est inscrit', 'date-d-inscription'],
+    ['qui est le parrain de ce candidat', 'parrain-du-candidat'],
   ])('« %s » mène à %s', (question, attendu) => {
     expect(premier(question)).toBe(attendu);
   });
@@ -271,6 +282,9 @@ describe('la recherche de l’aide', () => {
     ['où retrouver un ancien compte rendu', 'documents-de-la-commission'],
     ['supprimer une affiche', 'effacer-un-pdf'],
     ['effacer un compte rendu', 'effacer-un-pdf'],
+    ['effacer un parrain', 'effacer-un-parrain'],
+    ['trier les comptes par loge', 'trier-les-comptes'],
+    ['les archives de l’exercice précédent', 'archives-d-un-exercice'],
   ])('pour l’administration, « %s » mène à %s', (question, attendu) => {
     expect(chercherDesParcours(question, parcoursDuRole('admin'))[0]?.id).toBe(attendu);
   });
@@ -1083,6 +1097,85 @@ describe('les gestes d’administration livrés depuis le 11 novembre', () => {
       expect(texte).not.toMatch(/loges? du réseau/i);
     }
     expect(p.destination).toBe('/espace/parametres/loges-du-reseau');
+  });
+});
+
+describe('ce qui est livré depuis le 27 novembre', () => {
+  const parcours = (id: string) => PARCOURS.find((p) => p.id === id)!;
+  const derniere = (id: string) => parcours(id).etapes[parcours(id).etapes.length - 1];
+
+  it('désigne la ligne de tri, commune aux listes, sur le bon écran', () => {
+    const TRI = readFileSync(join(SRC, 'components', 'LigneDeTri.tsx'), 'utf8');
+    expect(TRI).toContain('data-aide="ligne-de-tri"');
+    expect(derniere('trier-les-candidats').ancre).toBe('ligne-de-tri');
+    expect(derniere('trier-les-candidats').ecran).toBe('/espace/candidats');
+    expect(derniere('trier-les-offres').ancre).toBe('ligne-de-tri');
+    expect(derniere('trier-les-offres').ecran).toBe('/espace/france-travail');
+  });
+
+  it('dit, pour chaque tri, comment le renverser et comment l’annuler', () => {
+    for (const id of ['trier-les-candidats', 'trier-les-offres', 'trier-les-parrains', 'trier-les-comptes']) {
+      expect(derniere(id).texte, id).toMatch(/renverse/);
+      expect(derniere(id).texte, id).toMatch(/« Ordre par défaut »/);
+      expect(derniere(id).court, id).toMatch(/« Ordre par défaut »/);
+    }
+  });
+
+  it('réserve à l’administration ce qui est à elle seule', () => {
+    const duReferent = parcoursDuRole('referent').map((p) => p.id);
+    for (const id of ['effacer-un-parrain', 'trier-les-comptes', 'archives-d-un-exercice']) {
+      expect(parcours(id).roles, id).toEqual(['admin']);
+      expect(duReferent, id).not.toContain(id);
+    }
+    // Les parrains, eux, sont dans la famille Suivi : tout le monde les voit.
+    for (const id of ['trier-les-parrains', 'filtrer-les-parrains', 'parrains-a-relancer']) {
+      expect(duReferent, id).toContain(id);
+    }
+  });
+
+  it('annonce la confirmation avant d’effacer un parrain, et ce qui reste', () => {
+    const etape = derniere('effacer-un-parrain');
+    expect(etape.texte).toMatch(/fenêtre de confirmation/);
+    expect(etape.texte).toMatch(/ne se défait pas/);
+    expect(etape.texte).toMatch(/candidats qu’il a présentés restent/);
+    expect(etape.texte).toMatch(/compte HERACLES, celui-ci s’efface à part/);
+    expect(etape.court).toMatch(/Ne se défait pas/);
+    expect(parcours('effacer-un-parrain').destination).not.toMatch(/effacer=/);
+  });
+
+  it('dit que le tableau des parrains ne montre que l’exercice en cours', () => {
+    expect(parcours('parrains').etapes[1].texte).toMatch(/exercice en cours/);
+    expect(parcours('parrains').etapes[1].court).toMatch(/exercice en cours/);
+  });
+
+  it('dit ce que « À relancer » retient, sans promettre de bouton de relance', () => {
+    const etape = derniere('parrains-a-relancer');
+    expect(etape.texte).toMatch(/plus de sept jours/);
+    expect(etape.texte).toMatch(/liens expirés/);
+    expect(etape.texte).not.toMatch(/cliquez « Relancer »/);
+  });
+
+  it('dit qui corrige le métier et la fiche : référent, parrain, administration', () => {
+    for (const absent of [derniere('corriger-le-metier').siAbsent, derniere('corriger-une-fiche').siAbsent]) {
+      expect(absent).toMatch(/référent/);
+      expect(absent).toMatch(/parrain/);
+      expect(absent).toMatch(/administration/);
+    }
+    expect(derniere('corriger-une-fiche').texte).toMatch(/civilité/);
+  });
+
+  it('montre le menu « Période » des archives', () => {
+    expect(derniere('archives-d-un-exercice').ancre).toBe('periode-des-archives');
+    expect(derniere('archives-d-un-exercice').ecran).toBe('/espace/parametres/archives');
+    expect(derniere('parametres-archives').texte).toMatch(/« Période »/);
+  });
+
+  it('parle de civilité et de métier au candidat, sur sa page et sur son formulaire', () => {
+    const page = parcoursDuCatalogue('candidat').find((p) => p.id === 'candidat-fiche')!;
+    expect(page.etapes[0].texte).toMatch(/civilité/);
+    expect(page.etapes[0].texte).toMatch(/métier/);
+    const formulaire = parcoursDuCatalogue('candidature').find((p) => p.id === 'candidature-vous')!;
+    expect(formulaire.etapes[0].texte).toMatch(/civilité si vous le souhaitez/);
   });
 });
 

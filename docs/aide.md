@@ -377,6 +377,55 @@ la corbeille manque, que le geste appartient aussi au Vénérable Maître et au
 Secrétaire : pour l'administration, une corbeille absente veut dire qu'aucun
 PDF n'est rangé.
 
+## Mise à jour du 11 décembre 2026
+
+L'aide a rattrapé ce qui a été livré du 8 au 10 décembre. **88 parcours** dans
+l'espace de travail : **49 pour un référent**, 87 pour l'administration (77,
+41 et 76 avant).
+
+| Parcours | Ce qu'il montre | Pour |
+| --- | --- | --- |
+| **Trier la liste des candidats…** (`trier-les-candidats`) | la ligne « Trier : » du volet — N°, Nom, Ville, Référent —, le second clic qui renverse, « Ordre par défaut » | tous |
+| **Trier les offres…** (`trier-les-offres`) | la même ligne sur « France Travail », et la mention d'« Offres internes » | tous |
+| **Trier le tableau des parrains** (`trier-les-parrains`) | les intitulés qui trient, « Ordre par défaut » | tous |
+| **Filtrer les parrains par état, par référent ou par loge** (`filtrer-les-parrains`) | les pastilles d'état, puis le menu des référents ; le menu des loges de l'administration | tous |
+| **Voir les parrains et les candidats à relancer** (`parrains-a-relancer`) | la pastille « À relancer » : plus de sept jours d'attente, ou lien expiré sans suite | tous |
+| **Effacer un parrain** (`effacer-un-parrain`) | la corbeille devant le nom, la fenêtre de confirmation déplaçable, ce qui part et ce qui reste | administration |
+| **Corriger le métier d'un candidat** (`corriger-le-metier`) | le champ « Métier » de « Sa recherche », enregistré en quittant le champ | tous |
+| **Savoir depuis quand un candidat est inscrit** (`date-d-inscription`) | « Inscrit le … » sous le nom, sur la fiche | tous |
+| **Savoir quel parrain a présenté un candidat** (`parrain-du-candidat`) | la ligne « Parrain » d'« Accompagnement », et « Présentation » | tous |
+| **Trier les comptes par nom, rôle ou loge** (`trier-les-comptes`) | les intitulés du tableau des comptes | administration |
+| **Ne voir les archives que d'un exercice** (`archives-d-un-exercice`) | le menu « Période » de Paramètres › Archives, que la corbeille garde | administration |
+
+Textes remis à jour :
+
+- **Parrains** : le tableau ne montre que l'exercice de Paramètres › Exercice,
+  et un référent n'y voit que sa loge.
+- **« En cours »** : depuis la migration 0126, la vue montre les dossiers de sa
+  loge, plus ceux qu'on suit dans une autre.
+- **Corriger la fiche** : le stylo ouvre aussi la civilité ; il paraît pour le
+  référent, le parrain et l'administration — le parrain était oublié.
+- **Archives** et **effacer un PDF** : le menu « Période », et la corbeille
+  des exercices passés, dans Paramètres › Archives.
+- **Page du candidat** (« Corriger ma fiche ») et **fiche de candidature**
+  (« Remplir mes coordonnées ») : la civilité, et sur la page le métier visé.
+
+Ancres posées pour l'occasion — des attributs `data-aide`, invisibles :
+`ligne-de-tri` (dans `components/LigneDeTri.tsx`, donc sur les trois listes
+qui trient), `filtres-des-parrains`, `referent-des-parrains`,
+`parrains-a-relancer`, `effacer-parrain`, `metier-de-la-fiche`,
+`entete-fiche`, `periode-des-archives`. Rien d'autre ne change à l'écran.
+
+La recherche de l'aide comprend « trier les candidats par ville », « quels
+parrains relancer », « effacer un parrain », « depuis quand ce candidat est
+inscrit »… : les tests le vérifient, avec le reste.
+
+Comme les fois précédentes, **rien n'a été joué avec une vraie session** : les
+tests vérifient les ancres, les textes, les rôles et la recherche, pas l'écran.
+Premier essai utile : en référent, « Aide › trier les candidats par ville »,
+« Montre-moi » ; en administrateur, « Aide › effacer un parrain », jusqu'à la
+corbeille — sans confirmer.
+
 ## Récapitulatif — état au 11 novembre 2026
 
 Ce qui a été livré sur l'aide, en quinze pull requests de code (115, 116, 118 à

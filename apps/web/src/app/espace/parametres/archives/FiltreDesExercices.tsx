@@ -31,7 +31,7 @@ export default function FiltreDesExercices({ exercices, choisi }: Props) {
   }
 
   return (
-    <label className="champ" style={{ maxWidth: '22rem' }}>
+    <label className="champ" style={{ maxWidth: '22rem' }} data-aide="periode-des-archives">
       <span>Période</span>
       <select
         value={choisi}

@@ -176,6 +176,7 @@ export default function TableauDesParrains({
           value={referent ?? ""}
           onChange={(e) => setReferent(e.target.value || null)}
           aria-label="Ne garder que les lignes d’un référent"
+          data-aide="referent-des-parrains"
         >
           <option value="">Tous les référents</option>
           {moi && <option value={moi}>Moi</option>}
@@ -217,7 +218,12 @@ export default function TableauDesParrains({
         )}
       </div>
 
-      <div className="filtres-des-parrains" role="group" aria-label="Filtrer par état">
+      <div
+        className="filtres-des-parrains"
+        role="group"
+        aria-label="Filtrer par état"
+        data-aide="filtres-des-parrains"
+      >
         <button
           type="button"
           className="filtre"
@@ -246,6 +252,7 @@ export default function TableauDesParrains({
           aria-pressed={etat === A_RELANCER}
           onClick={() => setEtat(A_RELANCER)}
           title="En attente depuis plus de sept jours, ou lien expiré sans nouvelle invitation"
+          data-aide="parrains-a-relancer"
         >
           À relancer {aRelancer}
         </button>
@@ -306,6 +313,7 @@ export default function TableauDesParrains({
                                   }`}
                                   title="Effacer ce parrain"
                                   scroll={false}
+                                  data-aide="effacer-parrain"
                                 >
                                   <Corbeille />
                                 </Link>
