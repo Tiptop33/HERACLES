@@ -30,7 +30,11 @@ export default function LigneDeTri<T extends string>({
   className?: string;
 }) {
   return (
-    <nav className={`ligne-de-tri${className ? ` ${className}` : ''}`} aria-label="Trier la liste">
+    <nav
+      className={`ligne-de-tri${className ? ` ${className}` : ''}`}
+      aria-label="Trier la liste"
+      data-aide="ligne-de-tri"
+    >
       <span className="maigre">Trier :</span>
       {options.map((option, i) => {
         const actif = choisi?.tri === option.valeur;

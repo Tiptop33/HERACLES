@@ -55,7 +55,7 @@ export default function MetierDeLaFiche({ candidat, initial }: { candidat: strin
   }
 
   return (
-    <dd className="metier-sur-place">
+    <dd className="metier-sur-place" data-aide="metier-de-la-fiche">
       <input
         type="text"
         value={valeur}

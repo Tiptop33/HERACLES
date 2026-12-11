@@ -76,6 +76,7 @@ const CONNEXIONS = '/espace/admin/connexions';
 const REFERENTS = '/espace/referents';
 const FRANCE_TRAVAIL = '/espace/france-travail';
 const OFFRES_INTERNES = '/espace/offres-internes';
+const PARRAINS = '/espace/parrains';
 
 /** La première étape de presque tous les parcours du suivi. */
 const MENU_CANDIDATS: Etape = {
@@ -152,6 +153,14 @@ const MENU_INVITATIONS: Etape = {
   ancre: `menu:${ADMIN}`,
   texte: 'Dans la colonne de gauche, famille « Admin », cliquez sur « Invitations ».',
   court: 'Sous « Plus », famille « Admin », touchez « Invitations ».',
+};
+
+// « Parrains » est dans la famille Suivi, juste sous « Candidats », depuis le
+// 9 décembre 2026 : tout le monde la voit, un référent n'y lit que sa loge.
+const MENU_PARRAINS: Etape = {
+  ancre: `menu:${PARRAINS}`,
+  texte: 'Dans la colonne de gauche, famille « Suivi », cliquez sur « Parrains ».',
+  court: 'Sous « Plus », famille « Suivi », touchez « Parrains ».',
 };
 
 const MENU_COMPTES: Etape = {
@@ -285,7 +294,8 @@ export const PARCOURS: readonly Parcours[] = [
       {
         ancre: 'vue:loge',
         ecran: CANDIDATS,
-        texte: '« En cours » montre tous les dossiers ouverts de la loge, les vôtres et ceux de vos collègues.',
+        texte:
+          '« En cours » montre tous les dossiers ouverts de votre loge, les vôtres et ceux de vos collègues, et ceux que vous suivez dans une autre loge.',
       },
     ],
   },
@@ -300,6 +310,23 @@ export const PARCOURS: readonly Parcours[] = [
         ancre: 'recherche-candidats',
         ecran: CANDIDATS,
         texte: 'Tapez un nom ici, puis Entrée. La recherche porte sur la vue choisie juste en dessous.',
+      },
+    ],
+  },
+  // Livré le 9 décembre 2026 : la ligne « Trier : » du volet (#232, #233).
+  {
+    id: 'trier-les-candidats',
+    titre: 'Trier la liste des candidats par numéro, nom, ville ou référent',
+    motsCles: ['trier', 'tri', 'trier les candidats', 'trier la liste', 'classer', 'ordre alphabétique', 'trier par nom', 'trier par ville', 'trier par numéro', 'trier par référent', 'ordre par défaut', 'annuler le tri'],
+    destination: CANDIDATS,
+    etapes: [
+      MENU_CANDIDATS,
+      {
+        ancre: 'ligne-de-tri',
+        ecran: CANDIDATS,
+        texte:
+          'Sous les pastilles, « Trier : » N°, Nom, Ville ou Référent. Un clic trie toute la liste, un second renverse le sens : la flèche le dit. Le tri reste quand vous changez de vue, cherchez un nom ou ouvrez une fiche. « Ordre par défaut » rend le rangement d’origine, par famille de recherche puis par numéro.',
+        court: 'Touchez N°, Nom, Ville ou Référent ; un second toucher renverse. « Ordre par défaut » annule.',
       },
     ],
   },
@@ -715,8 +742,52 @@ export const PARCOURS: readonly Parcours[] = [
       {
         ancre: 'corriger-fiche',
         ecran: CANDIDATS,
-        texte: 'Le stylo ouvre la fiche en modification : coordonnées, recherche, parcours.',
-        siAbsent: 'Le stylo n’apparaît que pour le référent qui accompagne ce candidat, et pour l’administration.',
+        texte:
+          'Le stylo ouvre la fiche en modification : civilité et coordonnées, recherche, parcours. Le métier se corrige aussi sur place, dans l’onglet « Profil ».',
+        siAbsent:
+          'Le stylo n’apparaît que pour le référent qui accompagne ce candidat, pour son parrain, et pour l’administration.',
+      },
+    ],
+  },
+  // Livré le 9 décembre 2026 (migration 0122) : le métier modifiable sur
+  // place, dans le bloc « Sa recherche ».
+  {
+    id: 'corriger-le-metier',
+    titre: 'Corriger le métier d’un candidat',
+    motsCles: ['métier', 'corriger le métier', 'changer le métier', 'modifier le métier', 'métier visé', 'métier recherché', 'emploi recherché', 'poste recherché'],
+    destination: CANDIDATS,
+    arrivee: 1,
+    etapes: [
+      MENU_CANDIDATS,
+      CHOISIR_UN_CANDIDAT,
+      {
+        ancre: 'metier-de-la-fiche',
+        ecran: CANDIDATS,
+        texte:
+          'Dans « Sa recherche », la ligne « Métier » est un champ : tapez le métier, puis quittez le champ ou appuyez sur Entrée — c’est enregistré, sans bouton. Échap rend l’ancienne valeur. Le nouveau métier se lit aussitôt en tête de la fiche, dans la liste et sur les documents. Le candidat peut aussi le changer sur sa page.',
+        court: 'Sous « Sa recherche », tapez le métier puis quittez le champ : c’est enregistré. Échap annule.',
+        siAbsent:
+          'Le métier ne se corrige que par le référent du candidat, son parrain ou l’administration : pour les autres, il se lit seulement. Il est dans l’onglet « Profil » de la fiche.',
+      },
+    ],
+  },
+  // Livré le 8 décembre 2026 (migration 0120) : « Inscrit le … » sous le nom.
+  {
+    id: 'date-d-inscription',
+    titre: 'Savoir depuis quand un candidat est inscrit',
+    motsCles: ['depuis quand', 'date d’inscription', 'inscrit', 'inscrite', 'inscription', 'ancienneté', 'date d’entrée', 'ouvert depuis'],
+    destination: CANDIDATS,
+    arrivee: 1,
+    etapes: [
+      MENU_CANDIDATS,
+      CHOISIR_UN_CANDIDAT,
+      {
+        ancre: 'entete-fiche',
+        ecran: CANDIDATS,
+        texte:
+          'Sous le nom, après le métier et le numéro : « Inscrit le … » ou « Inscrite le … », le jour où le dossier a été ouvert — celui de Bubble pour les fiches reprises. Tant que la civilité n’est pas renseignée, la fiche écrit « Inscrit·e » ; elle se corrige avec le stylo.',
+        court: 'Sous le nom : « Inscrit le … », le jour où le dossier a été ouvert.',
+        siAbsent: FICHE_DABORD,
       },
     ],
   },
@@ -734,6 +805,27 @@ export const PARCOURS: readonly Parcours[] = [
         ecran: CANDIDATS,
         texte:
           'Sous « Accompagnement », la ligne « Référent » dit qui suit le candidat. Quand vous y avez droit, c’est un menu : choisir un nom l’enregistre aussitôt.',
+        siAbsent: `${FICHE_DABORD} Cette partie est dans l’onglet « Profil ».`,
+      },
+    ],
+  },
+  // Les fiches reprises de Bubble montrent leur parrain depuis le
+  // 9 décembre 2026 (migration 0123).
+  {
+    id: 'parrain-du-candidat',
+    titre: 'Savoir quel parrain a présenté un candidat',
+    motsCles: ['parrain du candidat', 'son parrain', 'qui l’a présenté', 'présenté par', 'présentation', 'joindre le parrain', 'téléphone du parrain', 'appeler le parrain'],
+    destination: CANDIDATS,
+    arrivee: 1,
+    etapes: [
+      MENU_CANDIDATS,
+      CHOISIR_UN_CANDIDAT,
+      {
+        ancre: 'referent-du-candidat',
+        ecran: CANDIDATS,
+        texte:
+          'Sous « Accompagnement », la ligne « Parrain » nomme celui qui a présenté le candidat, fiches reprises de Bubble comprises. Plus bas, « Présentation » donne son téléphone et son adresse quand ils sont connus. Tous les candidats d’un parrain sont sur l’écran « Parrains », famille « Suivi ».',
+        court: 'Sous « Accompagnement », la ligne « Parrain » ; plus bas, « Présentation » donne son contact.',
         siAbsent: `${FICHE_DABORD} Cette partie est dans l’onglet « Profil ».`,
       },
     ],
@@ -940,6 +1032,28 @@ export const PARCOURS: readonly Parcours[] = [
         texte:
           'Toutes les offres en cours : cherchez un métier, une entreprise ou un lieu, et filtrez par département et par secteur d’activité. Un clic sur une offre en ouvre le détail.',
         court: 'Cherchez un mot, filtrez par département et secteur. Touchez une offre pour son détail.',
+      },
+    ],
+  },
+  // Livré le 9 décembre 2026 (migration 0131) : la même ligne « Trier : »
+  // sur France Travail et sur Offres internes.
+  {
+    id: 'trier-les-offres',
+    titre: 'Trier les offres par date de parution, intitulé, entreprise ou lieu',
+    motsCles: ['trier les offres', 'tri des offres', 'classer les offres', 'ordre des offres', 'offres les plus récentes', 'dernières offres', 'date de parution', 'ordre par défaut'],
+    destination: FRANCE_TRAVAIL,
+    etapes: [
+      {
+        ancre: `menu:${FRANCE_TRAVAIL}`,
+        texte: 'Dans la colonne de gauche, famille « Emploi », cliquez sur « France Travail ».',
+        court: 'Sous « Plus », famille « Emploi », touchez « France Travail ».',
+      },
+      {
+        ancre: 'ligne-de-tri',
+        ecran: FRANCE_TRAVAIL,
+        texte:
+          'Au-dessus de la liste, « Trier : » Date de parution, Intitulé, Entreprise ou Lieu. Un clic trie, un second renverse le sens : la flèche le dit. « Ordre par défaut » rend la plus récemment actualisée d’abord. La même ligne trie l’écran « Offres internes ».',
+        court: 'Touchez Date de parution, Intitulé, Entreprise ou Lieu ; « Ordre par défaut » annule.',
       },
     ],
   },
@@ -1297,7 +1411,7 @@ export const PARCOURS: readonly Parcours[] = [
         ancre: 'effacer-pdf',
         ecran: DOCUMENTS,
         texte:
-          'La corbeille, sur la ligne du PDF, ouvre une fenêtre de confirmation. Le PDF disparaît alors pour toute la loge, et cela ne se défait pas. Un document se reproduit toutefois depuis sa réunion ou sa fiche. Pour corriger un compte rendu ou une affiche, inutile d’effacer : redemandé depuis sa feuille d’appel, il remplace l’ancien.',
+          'La corbeille, sur la ligne du PDF, ouvre une fenêtre de confirmation. Le PDF disparaît alors pour toute la loge, et cela ne se défait pas. Un document se reproduit toutefois depuis sa réunion ou sa fiche. Pour corriger un compte rendu ou une affiche, inutile d’effacer : redemandé depuis sa feuille d’appel, il remplace l’ancien. Ceux des exercices passés s’effacent de même dans Paramètres › Archives.',
         // Réservé à l'administration depuis le 27 novembre 2026 (migration
         // 0119), comme le parcours : pour elle, une corbeille absente ne veut
         // dire qu'une chose.
@@ -1546,32 +1660,128 @@ export const PARCOURS: readonly Parcours[] = [
       },
     ],
   },
+  // Livré le 10 décembre 2026 (#237) : les intitulés du tableau trient.
+  {
+    id: 'trier-les-comptes',
+    titre: 'Trier les comptes par nom, rôle ou loge',
+    motsCles: ['trier les comptes', 'tri des comptes', 'classer les comptes', 'comptes par loge', 'comptes par rôle', 'ordre par défaut'],
+    roles: ['admin'],
+    destination: COMPTES,
+    etapes: [
+      MENU_COMPTES,
+      {
+        ancre: 'liste-des-comptes',
+        ecran: COMPTES,
+        texte:
+          'Les intitulés « Nom », « Rôle » et « Loge » trient le tableau : un clic range, un second renverse le sens, la flèche le dit. Chercher un nom ne défait pas le tri. « Ordre par défaut », à côté de la recherche, rend le rangement par nom, de A à Z.',
+        court: 'Touchez « Nom », « Rôle » ou « Loge » pour trier ; « Ordre par défaut » annule.',
+        siAbsent: 'Aucun compte ne correspond à la recherche : effacez-la.',
+      },
+    ],
+  },
   {
     id: 'parrains',
     titre: 'Voir les parrains et les candidats qu’ils ont présentés',
     motsCles: ['parrains', 'parrain', 'marraine', 'chercher un parrain', 'retrouver un parrain', 'parrainage', 'qui a présenté', 'candidats présentés', 'ouvertures', 'page du parrain', 'a-t-il ouvert le lien'],
-    destination: '/espace/parrains',
+    destination: PARRAINS,
     etapes: [
-      {
-        ancre: 'menu:/espace/parrains',
-        texte: 'Dans la colonne de gauche, famille « Suivi », cliquez sur « Parrains ».',
-        court: 'Sous « Plus », famille « Suivi », touchez « Parrains ».',
-      },
+      MENU_PARRAINS,
       {
         ancre: 'tableau-des-parrains',
-        ecran: '/espace/parrains',
+        ecran: PARRAINS,
         texte:
-          'Une ligne par parrain, le plus récemment modifié en tête : son adresse, sa loge, la date de sa première invitation, combien de fois il a ouvert sa page. À droite, chacun des candidats qu’il a présentés, avec les dates du dossier, son référent et où il en est. Le nom du candidat ouvre sa fiche.',
-        court: 'Un parrain par ligne ; à droite, ses candidats. Le nom ouvre la fiche.',
-        siAbsent: 'Aucun parrain pour l’instant : le premier apparaîtra à la première invitation envoyée depuis « Nouveau candidat ».',
+          'Une ligne par parrain, le plus récemment modifié en tête : son adresse, sa loge, la date de sa première invitation, combien de fois il a ouvert sa page. À droite, chacun des candidats qu’il a présentés, avec les dates du dossier, son référent et où il en est. Le nom du candidat ouvre sa fiche. Seul l’exercice en cours y figure, celui de Paramètres › Exercice ; un référent n’y voit que sa loge.',
+        court: 'Un parrain par ligne, l’exercice en cours ; à droite, ses candidats. Le nom ouvre la fiche.',
+        siAbsent:
+          'Aucun parrain pour cet exercice : le premier apparaîtra à la première invitation envoyée depuis « Nouveau candidat ».',
       },
       {
         ancre: 'recherche-des-parrains',
-        ecran: '/espace/parrains',
+        ecran: PARRAINS,
         texte:
           'Pour retrouver quelqu’un, tapez dans le champ au-dessus du tableau : nom, adresse ou téléphone du parrain, sa loge, ou le nom ou le numéro d’un candidat qu’il a présenté. Le tableau se resserre à chaque lettre.',
         court: 'Tapez un nom, une adresse ou un numéro : le tableau se resserre.',
         siAbsent: 'Aucun parrain pour l’instant : il n’y a rien à chercher.',
+      },
+    ],
+  },
+  // Livrés le 9 et le 10 décembre 2026 (#230, #231, #234, #238) : le tri par
+  // les intitulés, les pastilles d'état, « À relancer », les menus
+  // « Référent » et « Loge », la corbeille de l'administration.
+  {
+    id: 'trier-les-parrains',
+    titre: 'Trier le tableau des parrains',
+    motsCles: ['trier les parrains', 'tri des parrains', 'classer les parrains', 'ordre des parrains', 'trier par ouvertures', 'trier par loge', 'ordre par défaut'],
+    destination: PARRAINS,
+    etapes: [
+      MENU_PARRAINS,
+      {
+        ancre: 'tableau-des-parrains',
+        ecran: PARRAINS,
+        texte:
+          'Les intitulés de la partie du parrain trient le tableau : Parrain, Loge du parrain, Invité le, Modifié le, Ouvertures de sa page, Compte HERACLES, Candidat — et Connexions pour l’administration. Un clic range, un second renverse le sens : la flèche le dit. « Ordre par défaut », à côté de la recherche, rend le plus récemment modifié en tête.',
+        court: 'Touchez un intitulé pour trier, une seconde fois pour renverser. « Ordre par défaut » annule.',
+        siAbsent: 'Le tableau est vide : effacez la recherche, ou revenez à la pastille « Tous ».',
+      },
+    ],
+  },
+  {
+    id: 'filtrer-les-parrains',
+    titre: 'Filtrer les parrains par état, par référent ou par loge',
+    motsCles: ['filtrer les parrains', 'état du parrain', 'attend le parrain', 'attend le candidat', 'fiche complète', 'lien expiré', 'remplacé', 'repris de bubble', 'mes parrains', 'parrains d’un référent', 'parrains d’une loge'],
+    destination: PARRAINS,
+    etapes: [
+      MENU_PARRAINS,
+      {
+        ancre: 'filtres-des-parrains',
+        ecran: PARRAINS,
+        texte:
+          'Sous la recherche, une pastille par état : Attend le parrain, Attend le candidat, Fiche complète, Repris de Bubble, Lien expiré, Remplacé. Une seule à la fois, « Tous » par défaut ; chaque chiffre compte les lignes de cet état. Sous chaque parrain ne restent que ses lignes de l’état choisi.',
+        court: 'Touchez un état pour ne garder que ses lignes ; « Tous » les remontre.',
+        siAbsent: 'Aucun parrain pour cet exercice : il n’y a rien à filtrer.',
+      },
+      {
+        ancre: 'referent-des-parrains',
+        ecran: PARRAINS,
+        texte:
+          'À côté de la recherche, le menu des référents : « Moi », ou l’un des référents du tableau. Il garde les lignes que ce référent a envoyées et celles dont il suit le candidat ; les chiffres des pastilles le suivent. Quand le tableau couvre plusieurs loges, l’administration a aussi un menu des loges, pour les dossiers d’une seule.',
+        court: 'Le menu des référents : « Moi » ou un collègue. L’administration a aussi un menu des loges.',
+        siAbsent: 'Aucun parrain pour cet exercice : il n’y a rien à filtrer.',
+      },
+    ],
+  },
+  {
+    id: 'parrains-a-relancer',
+    titre: 'Voir les parrains et les candidats à relancer',
+    motsCles: ['relancer', 'à relancer', 'relance', 'qui relancer', 'sans réponse', 'pas de réponse', 'attend depuis', 'depuis combien de jours', 'lien expiré'],
+    destination: PARRAINS,
+    etapes: [
+      MENU_PARRAINS,
+      {
+        ancre: 'parrains-a-relancer',
+        ecran: PARRAINS,
+        texte:
+          'La dernière pastille, « À relancer », garde les lignes qui attendent depuis plus de sept jours — le parrain depuis son invitation ou sa dernière relance, le candidat depuis sa présentation — et les liens expirés sans nouvelle invitation. Sous l’état d’une ligne en attente, « depuis N jours ». L’adresse et le téléphone du parrain sont sous son nom.',
+        court: '« À relancer » : en attente depuis plus de sept jours, ou lien expiré sans suite.',
+        siAbsent: 'Aucun parrain pour cet exercice : personne à relancer.',
+      },
+    ],
+  },
+  {
+    id: 'effacer-un-parrain',
+    titre: 'Effacer un parrain',
+    motsCles: ['effacer un parrain', 'supprimer un parrain', 'retirer un parrain', 'parrain en trop', 'oublier un parrain', 'droit à l’effacement', 'corbeille'],
+    roles: ['admin'],
+    destination: PARRAINS,
+    etapes: [
+      MENU_PARRAINS,
+      {
+        ancre: 'effacer-parrain',
+        ecran: PARRAINS,
+        texte:
+          'La corbeille, juste devant le nom du parrain, ouvre une fenêtre de confirmation, qui se déplace par sa barre de titre. Son nom, son adresse, son téléphone et sa loge quittent HERACLES, dans toutes les loges, et ses invitations restées sans candidat cessent de valoir. Les candidats qu’il a présentés restent. Cela ne se défait pas, et une reprise de Bubble ne le ramène pas. S’il a un compte HERACLES, celui-ci s’efface à part, dans « Comptes ».',
+        court: 'La corbeille, devant le nom, ouvre une confirmation. Ne se défait pas ; ses candidats restent.',
+        siAbsent: 'Aucune corbeille : le tableau est vide. Effacez la recherche, ou revenez à la pastille « Tous ».',
       },
     ],
   },
@@ -1637,8 +1847,33 @@ export const PARCOURS: readonly Parcours[] = [
     'Consulter les archives de la loge',
     ['archives', 'archive', 'anciens documents', 'exercices passés', 'historique'],
     'archives',
-    '« Archives » garde les comptes rendus, affiches et affichettes des exercices précédents — ceux de l’exercice en cours sont dans « Documents ». Ses boutons « Candidat Clôturé » et « Candidat Archivé » listent les candidats refermés.',
+    '« Archives » garde les comptes rendus, affiches et affichettes des exercices précédents — ceux de l’exercice en cours sont dans « Documents ». Son menu « Période » n’en montre qu’un exercice. Ses boutons « Candidat Clôturé » et « Candidat Archivé » listent les candidats refermés.',
   ),
+  // Livré le 9 décembre 2026 (#225, #227) : le menu « Période », que la
+  // corbeille garde.
+  {
+    id: 'archives-d-un-exercice',
+    titre: 'Ne voir les archives que d’un exercice',
+    motsCles: ['période', 'archives d’un exercice', 'exercice passé', 'exercice précédent', 'année précédente', 'an dernier', 'filtrer les archives'],
+    roles: ['admin'],
+    destination: `${PARAMETRES}/archives`,
+    etapes: [
+      ROUE_DES_PARAMETRES,
+      {
+        ancre: `rubrique:${PARAMETRES}/archives`,
+        ecran: PARAMETRES,
+        texte: '« Archives » garde les comptes rendus, affiches et affichettes des exercices précédents.',
+      },
+      {
+        ancre: 'periode-des-archives',
+        ecran: `${PARAMETRES}/archives`,
+        texte:
+          'Le menu « Période » ne propose que les exercices qui ont des PDF : en choisir un ne laisse que ses comptes rendus, affiches et affichettes, aussitôt, sans bouton. « Tous les exercices » les remontre tous. Après un effacement à la corbeille, vous restez sur l’exercice choisi.',
+        court: '« Période » : choisissez un exercice, la liste se resserre aussitôt.',
+        siAbsent: 'Aucun PDF archivé pour l’instant : le menu « Période » paraît avec le premier.',
+      },
+    ],
+  },
   versUneRubrique(
     'loges-de-guyenne-et-gascogne',
     'Gérer les loges de Guyenne et Gascogne',
