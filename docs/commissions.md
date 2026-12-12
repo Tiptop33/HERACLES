@@ -50,7 +50,8 @@ Une page demandée avant la connexion (`?suite=`) l'emporte toujours, comme avan
 
 Le portail porte en tête le **mascaron de l'OAF**, dès que son fichier est déposé dans
 `apps/web/public/` sous le nom `mascaron-oaf.png` (ou `.svg`, `.webp`, `.jpg`). Sans fichier, le
-portail s'affiche sans lui.
+portail s'affiche sans lui. Le fichier `mascaron-oaf.jpg` (180 × 180, fourni par Ludo) est déposé
+depuis le 12 décembre 2026.
 
 Avec plusieurs commissions, la marque « HERACLES » de la barre du haut ramène au portail : c'est
 par là qu'on en change. Avec une seule, rien n'a bougé.
