@@ -8,6 +8,8 @@ import FenetreDeRetrait from './FenetreDeRetrait';
 import InviterUnFrere from './InviterUnFrere';
 
 const ACCUEIL = '/commission/accompagnants';
+/** L'onglet « Inviter un Frère » : le titre, le bouton et le cadre des membres. */
+const ONGLET_INVITER = `${ACCUEIL}?onglet=inviter`;
 
 /** Ce que l'accueil dit après un retrait, une réactivation ou un effacement (`?retrait=`). */
 const RESULTATS: Record<string, { ok: boolean; texte: string }> = {
@@ -60,12 +62,15 @@ const nomDe = (f: { prenom: string | null; nom: string | null; email: string }) 
  */
 export default async function AccueilAccompagnants({
   barre,
+  onglet,
   retirer,
   effacer,
   retrait,
 }: {
   /** La barre du haut, posée par la page. */
   barre: React.ReactNode;
+  /** L'onglet ouvert dans le menu (`?onglet=`) ; aucun à l'arrivée. */
+  onglet?: string;
   /** L'identifiant de la ligne dont on demande la confirmation (`?retirer=`). */
   retirer?: string;
   /** Le frère retiré dont on confirme l'effacement (`?effacer=`). */
@@ -89,7 +94,9 @@ export default async function AccueilAccompagnants({
     );
   }
 
-  const [membres, retires] = await Promise.all([membresVisibles(), freresRetires()]);
+  const inviter = onglet === 'inviter';
+  // Rien n'est lu de la commission tant que l'onglet n'est pas ouvert.
+  const [membres, retires] = inviter ? await Promise.all([membresVisibles(), freresRetires()]) : [[], []];
   const aRetirer = retirer ? membres.find((m) => m.id === retirer && m.retirable) : undefined;
   const aEffacer = effacer ? retires.find((r) => r.id === effacer && r.gerable) : undefined;
   const resultat = retrait ? RESULTATS[retrait] : undefined;
@@ -107,9 +114,9 @@ export default async function AccueilAccompagnants({
           </div>
         )}
         <Link
-          href={ACCUEIL}
-          className="accompagnants-menu-entree accompagnants-menu-entree--courante"
-          aria-current="page"
+          href={ONGLET_INVITER}
+          className={`accompagnants-menu-entree${inviter ? ' accompagnants-menu-entree--courante' : ''}`}
+          aria-current={inviter ? 'page' : undefined}
         >
           Inviter un Frère
         </Link>
@@ -117,85 +124,90 @@ export default async function AccueilAccompagnants({
 
       <div className="accompagnants-corps">
         {barre}
-        <main className="corps">
-          <div className="accompagnants-entete">
-            <h1>ACCOMPAGNANTS</h1>
-            <InviterUnFrere roles={roles} departements={departements} />
-          </div>
+        {/* À l'arrivée, aucun onglet n'est ouvert : le titre et le cadre
+            n'apparaissent qu'après un clic sur « Inviter un Frère » (demande
+            de Ludo, 12 décembre 2026). */}
+        {inviter && (
+          <main className="corps">
+            <div className="accompagnants-entete">
+              <h1>ACCOMPAGNANTS</h1>
+              <InviterUnFrere roles={roles} departements={departements} />
+            </div>
 
-          <section className="carte">
-            <h2>Membres de la commission</h2>
-            {resultat && (
-              <p className={resultat.ok ? 'maigre' : 'erreur'} role={resultat.ok ? 'status' : 'alert'}>
-                {resultat.texte}
-              </p>
-            )}
+            <section className="carte">
+              <h2>Membres de la commission</h2>
+              {resultat && (
+                <p className={resultat.ok ? 'maigre' : 'erreur'} role={resultat.ok ? 'status' : 'alert'}>
+                  {resultat.texte}
+                </p>
+              )}
 
-            {membres.length === 0 ? (
-              <p className="maigre">Personne pour l’instant.</p>
-            ) : (
-              <div className="tableau-enveloppe">
-                <table className="tableau-sur-une-ligne accompagnants-tableau">
-                  <thead>
-                    <tr>
-                      <th>Nom</th>
-                      <th>Adresse</th>
-                      <th>Rôle</th>
-                      <th>Département</th>
-                      <th>État</th>
-                      <th>
-                        <span className="visuellement-cache">Retirer</span>
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {membres.map((m) => (
-                      <tr key={m.id}>
-                        <td>{[m.prenom, m.nom].filter(Boolean).join(' ') || '—'}</td>
-                        <td data-etiquette="Adresse">{m.email}</td>
-                        <td data-etiquette="Rôle">{LIBELLE_ROLE_ACCOMPAGNANTS[m.role]}</td>
-                        <td data-etiquette="Département">{libelleDepartement(m.departement)}</td>
-                        <td>
-                          {m.nature === 'membre'
-                            ? `Membre depuis le ${dateFr(m.depuis)}`
-                            : `Invité le ${dateFr(m.depuis)}`}
-                        </td>
-                        <td>
-                          {m.retirable && (
-                            <span className="gestes">
-                              <Link
-                                href={`${ACCUEIL}?retirer=${m.id}`}
-                                className="geste geste--retirer"
-                                aria-label={
-                                  m.nature === 'membre'
-                                    ? `Retirer ${m.prenom ?? m.email} de la commission`
-                                    : `Annuler l’invitation de ${m.prenom ?? m.email}`
-                                }
-                                title={m.nature === 'membre' ? 'Retirer de la commission' : 'Annuler l’invitation'}
-                                scroll={false}
-                              >
-                                <Corbeille />
-                              </Link>
-                            </span>
-                          )}
-                        </td>
+              {membres.length === 0 ? (
+                <p className="maigre">Personne pour l’instant.</p>
+              ) : (
+                <div className="tableau-enveloppe">
+                  <table className="tableau-sur-une-ligne accompagnants-tableau">
+                    <thead>
+                      <tr>
+                        <th>Nom</th>
+                        <th>Adresse</th>
+                        <th>Rôle</th>
+                        <th>Département</th>
+                        <th>État</th>
+                        <th>
+                          <span className="visuellement-cache">Retirer</span>
+                        </th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
+                    </thead>
+                    <tbody>
+                      {membres.map((m) => (
+                        <tr key={m.id}>
+                          <td>{[m.prenom, m.nom].filter(Boolean).join(' ') || '—'}</td>
+                          <td data-etiquette="Adresse">{m.email}</td>
+                          <td data-etiquette="Rôle">{LIBELLE_ROLE_ACCOMPAGNANTS[m.role]}</td>
+                          <td data-etiquette="Département">{libelleDepartement(m.departement)}</td>
+                          <td>
+                            {m.nature === 'membre'
+                              ? `Membre depuis le ${dateFr(m.depuis)}`
+                              : `Invité le ${dateFr(m.depuis)}`}
+                          </td>
+                          <td>
+                            {m.retirable && (
+                              <span className="gestes">
+                                <Link
+                                  href={`${ONGLET_INVITER}&retirer=${m.id}`}
+                                  className="geste geste--retirer"
+                                  aria-label={
+                                    m.nature === 'membre'
+                                      ? `Retirer ${m.prenom ?? m.email} de la commission`
+                                      : `Annuler l’invitation de ${m.prenom ?? m.email}`
+                                  }
+                                  title={m.nature === 'membre' ? 'Retirer de la commission' : 'Annuler l’invitation'}
+                                  scroll={false}
+                                >
+                                  <Corbeille />
+                                </Link>
+                              </span>
+                            )}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
 
-            <h3 className="accompagnants-sous-titre">Frères retirés</h3>
-            <ListeDesRetires retires={retires.filter((r) => r.role !== 'candidat')} vide="Aucun frère retiré." />
+              <h3 className="accompagnants-sous-titre">Frères retirés</h3>
+              <ListeDesRetires retires={retires.filter((r) => r.role !== 'candidat')} vide="Aucun frère retiré." />
 
-            <h3 className="accompagnants-sous-titre">Candidats retirés</h3>
-            <ListeDesRetires retires={retires.filter((r) => r.role === 'candidat')} vide="Aucun candidat retiré." />
-          </section>
+              <h3 className="accompagnants-sous-titre">Candidats retirés</h3>
+              <ListeDesRetires retires={retires.filter((r) => r.role === 'candidat')} vide="Aucun candidat retiré." />
+            </section>
 
-          {aRetirer && <FenetreDeRetrait membre={aRetirer} fermer={ACCUEIL} />}
-          {aEffacer && <FenetreDEffacement frere={aEffacer} fermer={ACCUEIL} />}
-        </main>
+            {aRetirer && <FenetreDeRetrait membre={aRetirer} fermer={ONGLET_INVITER} />}
+            {aEffacer && <FenetreDEffacement frere={aEffacer} fermer={ONGLET_INVITER} />}
+          </main>
+        )}
       </div>
     </div>
   );
@@ -248,7 +260,7 @@ function ListeDesRetires({ retires, vide }: { retires: FrereRetire[]; vide: stri
                       </button>
                     </form>
                     <Link
-                      href={`${ACCUEIL}?effacer=${r.id}`}
+                      href={`${ONGLET_INVITER}&effacer=${r.id}`}
                       className="bouton bouton--petit bouton--danger"
                       aria-label={`Effacer définitivement ${nomDe(r)}`}
                       scroll={false}
