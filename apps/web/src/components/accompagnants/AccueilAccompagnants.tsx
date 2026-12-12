@@ -12,6 +12,7 @@ import { cheminMascaron } from '@/lib/logo';
 import FenetreDEffacement from './FenetreDEffacement';
 import FenetreDeRetrait from './FenetreDeRetrait';
 import InviterUnFrere from './InviterUnFrere';
+import ParametresAccompagnants from './ParametresAccompagnants';
 import OngletDossiers from './dossier/OngletDossiers';
 import OngletMonDossier from './dossier/OngletMonDossier';
 
@@ -150,6 +151,9 @@ export default async function AccueilAccompagnants({
             {o.libelle}
           </Link>
         ))}
+        {/* « Paramètres », tout en bas du menu (demande de Ludo, 12 décembre
+            2026) : il ouvre la fenêtre du fond d'écran, clair ou sombre. */}
+        <ParametresAccompagnants />
       </nav>
 
       <div className="accompagnants-corps">

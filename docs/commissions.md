@@ -157,3 +157,14 @@ celles d'Emploi. Migration 0133 :
 - Tout vit dans le schéma `accompagnants` (`accompagnement`, `dossier_engagement`, `charte_version`,
   `signature_charte`), fermé : seules les fonctions `public.accompagnants_*` y entrent.
 
+
+## Les paramètres de la commission Accompagnants
+
+Tout en bas du menu de gauche (au bout du bandeau sur un téléphone),
+« Paramètres » ouvre une fenêtre flottante et déplaçable, coupée en deux :
+les rubriques à gauche (« Fond d'écran »), le réglage à droite (« Clair » ou
+« Sombre »). Le choix s'applique au clic. C'est le même réglage que
+Paramètres › Fond d'écran d'HERACLES : un cookie de ce navigateur
+(`lib/fond-d-ecran.ts`), aucune donnée en base. En thème sombre, le logo du
+menu est rogné en cercle et le filigrane inversé, pour que le fond blanc du
+JPEG ne dessine pas de carré.
