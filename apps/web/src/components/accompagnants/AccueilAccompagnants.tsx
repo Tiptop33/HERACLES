@@ -19,6 +19,8 @@ import OngletDossiers from './dossier/OngletDossiers';
 import OngletMonDossier from './dossier/OngletMonDossier';
 import OngletAccompagnements from './suivi/OngletAccompagnements';
 import OngletMaTeam from './suivi/OngletMaTeam';
+import OngletJournal from './pilotage/OngletJournal';
+import OngletTableauDeBord from './pilotage/OngletTableauDeBord';
 
 const ACCUEIL = '/commission/accompagnants';
 /** L'onglet « Inviter un Frère » : le titre, le bouton et le cadre des membres. */
@@ -82,6 +84,9 @@ export default async function AccueilAccompagnants({
   dossier,
   decision,
   acc,
+  resultat: resultatPilotage,
+  exclure,
+  decider,
 }: {
   /** La barre du haut, posée par la page. */
   barre: React.ReactNode;
@@ -99,6 +104,12 @@ export default async function AccueilAccompagnants({
   decision?: string;
   /** L'accompagnement ouvert dans l'onglet « Accompagnements » (`?acc=`). */
   acc?: string;
+  /** Le résultat d'un geste du tableau de bord (`?resultat=`). */
+  resultat?: string;
+  /** Le candidat dont le pilote propose l'exclusion (`?exclure=`). */
+  exclure?: string;
+  /** Le candidat dont qui dirige enregistre la décision (`?decider=`). */
+  decider?: string;
 }) {
   const mesRoles = await mesRolesAccompagnants();
   const { roles, departements } = ceQueJePeuxInviter(mesRoles);
@@ -108,6 +119,10 @@ export default async function AccueilAccompagnants({
   // Un frère : tout rôle autre que candidat, ou qui dirige la commission. Lui
   // seul voit les frères connectés et pose sa photo (0139).
   const estFrere = mesRoles.some((r) => (r.role !== null && r.role !== 'candidat') || r.dirige);
+  // Le pilotage (0142) : le pilote pour son département, qui dirige pour tout.
+  const dirige = mesRoles.some((r) => r.dirige || r.role === 'responsable');
+  const departementsPilotes = mesRoles.flatMap((r) => (r.role === 'pilote' && r.departement ? [r.departement] : []));
+  const pilote = dirige || departementsPilotes.length > 0;
 
   if (!peutInviter && !estCandidat && !estFrere) {
     return (
@@ -140,6 +155,8 @@ export default async function AccueilAccompagnants({
       : []),
     // Les candidats que le frère suit : sa Team, son département, ses sollicitations d'expert (0140).
     ...(estFrere ? [{ code: 'accompagnements', libelle: 'Accompagnements' }] : []),
+    ...(pilote ? [{ code: 'tableau', libelle: 'Tableau de bord' }] : []),
+    ...(dirige ? [{ code: 'journal', libelle: 'Journal' }] : []),
   ];
   const inviter = peutInviter && onglet === 'inviter';
   // Rien n'est lu de la commission tant que l'onglet n'est pas ouvert.
@@ -191,6 +208,16 @@ export default async function AccueilAccompagnants({
         {peutInviter && onglet === 'dossiers' && <OngletDossiers dossier={dossier} decision={decision} />}
         {estCandidat && onglet === 'team' && moi && <OngletMaTeam moi={moi} />}
         {estFrere && onglet === 'accompagnements' && moi && <OngletAccompagnements acc={acc} moi={moi} />}
+        {pilote && onglet === 'tableau' && (
+          <OngletTableauDeBord
+            resultat={resultatPilotage}
+            exclure={exclure}
+            decider={decider}
+            pilote={departementsPilotes}
+            dirige={dirige}
+          />
+        )}
+        {dirige && onglet === 'journal' && <OngletJournal />}
         {/* À l'arrivée, aucun onglet n'est ouvert : le titre et le cadre
             n'apparaissent qu'après un clic sur « Inviter un Frère » (demande
             de Ludo, 12 décembre 2026). */}

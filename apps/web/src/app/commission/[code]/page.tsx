@@ -21,6 +21,9 @@ type Recherche = Promise<{
   dossier?: string;
   decision?: string;
   acc?: string;
+  resultat?: string;
+  exclure?: string;
+  decider?: string;
 }>;
 
 export async function generateMetadata({ params }: { params: Parametres }) {
@@ -47,7 +50,7 @@ export default async function AccueilDeCommission({
   searchParams: Recherche;
 }) {
   const { code } = await params;
-  const { onglet, retirer, effacer, retrait, dossier, decision, acc } = await searchParams;
+  const { onglet, retirer, effacer, retrait, dossier, decision, acc, resultat, exclure, decider } = await searchParams;
   if (!estCommission(code)) notFound();
   // EMPLOI a son propre espace, là où il a toujours été.
   if (code === 'emploi') redirect(cheminDeCommission('emploi'));
@@ -70,7 +73,8 @@ export default async function AccueilDeCommission({
 
   // ACCOMPAGNANTS pose elle-même sa barre : à droite de son menu.
   if (code === 'accompagnants') {
-    return <AccueilAccompagnants
+    return (
+      <AccueilAccompagnants
         barre={barre}
         onglet={onglet}
         retirer={retirer}
@@ -79,7 +83,11 @@ export default async function AccueilDeCommission({
         dossier={dossier}
         decision={decision}
         acc={acc}
-      />;
+        resultat={resultat}
+        exclure={exclure}
+        decider={decider}
+      />
+    );
   }
 
   return (

@@ -230,3 +230,26 @@ du candidat. La base ne donne l'adresse qu'à qui vient de faire le geste.
 **Financements (0141)** : la Team suit les subventions de formation et aides
 (organisme, objet, montant demandé, obtenu, état, dates) ; le candidat et le
 pilote les lisent.
+
+## Le pilotage de la commission Accompagnants (lot 4, migration 0142)
+
+Deux onglets de plus dans le menu :
+
+- **« Tableau de bord »**, pour le pilote (son département) et pour qui dirige
+  la commission (tous) : compteurs, puis une ligne par candidat avec son état,
+  sa Team, ses engagements (dernier échange avec le parrain, dernier point de
+  la Team, actions ouvertes et en retard, prochain rendez-vous) et ses
+  alertes : dossier à valider depuis plus de 7 jours, Team incomplète, pas
+  d'échange avec le parrain depuis 30 jours, pas de point de la Team depuis
+  90 jours, actions en retard, expert sans réponse depuis 14 jours, exclusion
+  proposée. Gestes : **Ouvrir** (le dossier ou le suivi), **Relancer** le
+  parrain, le coach ou le candidat (un courriel de rappel des engagements, qui
+  ne dit rien de la situation du candidat), **Proposer l'exclusion** (avec un
+  motif) et, pour qui dirige, **Enregistrer la décision** de la commission
+  (exclu ou maintenu, date de la réunion).
+- **« Journal »**, pour qui dirige seulement : les dossiers envoyés, validés,
+  renvoyés ; les parrains et coachs désignés ou retirés ; les relances ; les
+  propositions et décisions d'exclusion — qui, quand, pour quel candidat.
+
+Un candidat exclu sort du suivi : sa Team et ses experts n'y ont plus accès ;
+le pilote et qui dirige le voient toujours au tableau de bord.
