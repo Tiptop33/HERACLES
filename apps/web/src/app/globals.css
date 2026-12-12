@@ -8027,6 +8027,26 @@ button.fenetre-offre-fermer {
   font-size: 1.15rem;
 }
 
+/* Le symbole de la commission, au-dessus de son nom, à la couleur du liseré. */
+.symbole-de-commission {
+  width: 2.4rem;
+  height: 2.4rem;
+  margin-bottom: 0.3rem;
+  color: var(--encre-douce);
+}
+
+.portail-tuile--service .symbole-de-commission {
+  color: var(--referent);
+}
+
+.portail-tuile--bientot .symbole-de-commission {
+  color: var(--marque);
+}
+
+.portail-tuile--travaux .symbole-de-commission {
+  color: var(--attention);
+}
+
 .portail-tuile span {
   color: var(--encre-douce);
   font-size: 0.9rem;

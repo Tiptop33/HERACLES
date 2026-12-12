@@ -1,6 +1,7 @@
 -- 0132_commissions.sql
--- HERACLES s'ouvre à cinq commissions : EMPLOI — la seule en service —, SANTÉ,
--- JURIDIQUE, LOGEMENT, AIDANTS et ACCOMPAGNANTS. Un même compte, donc une même
+-- HERACLES s'ouvre à six commissions : EMPLOI — la seule en service —, SANTÉ,
+-- JURIDIQUE, LOGEMENT, AIDANTS, ACCOMPAGNANTS. AIDANTS et ACCOMPAGNANTS sont
+-- deux commissions indépendantes. Un même compte, donc une même
 -- adresse, peut en ouvrir plusieurs.
 --
 -- Décisions prises le 12 décembre 2026 :
@@ -24,7 +25,7 @@
 --     fiche de candidat, même en interrogeant la base sans passer par l'écran.
 --
 -- Attention au mot : dans EMPLOI, « commission » désigne aussi la réunion
--- mensuelle (compte rendu, affiche). Ici, c'est l'un des cinq domaines.
+-- mensuelle (compte rendu, affiche). Ici, c'est l'un des six domaines.
 
 -- ---------------------------------------------------------------------------
 -- 1. Le type
@@ -33,10 +34,14 @@ do $$
 begin
   if not exists (select 1 from pg_type where typname = 'commission') then
     create type public.commission as enum
-      ('emploi', 'sante', 'juridique', 'logement', 'accompagnants');
+      ('emploi', 'sante', 'juridique', 'logement', 'aidants', 'accompagnants');
   end if;
 end
 $$;
+
+-- Une base qui aurait reçu le type à cinq valeurs — AIDANTS et ACCOMPAGNANTS
+-- n'en faisaient qu'une dans la première écriture — reçoit la sixième.
+alter type public.commission add value if not exists 'aidants' before 'accompagnants';
 
 -- ---------------------------------------------------------------------------
 -- 2. La table, et EMPLOI pour tous les comptes déjà là

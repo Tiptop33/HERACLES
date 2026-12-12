@@ -9,9 +9,16 @@ import {
   lireCommissions,
 } from '../src/lib/commissions';
 
-describe('les cinq commissions', () => {
+describe('les six commissions', () => {
   it('sont celles du type SQL, dans le même ordre', () => {
-    expect([...COMMISSIONS]).toEqual(['emploi', 'sante', 'juridique', 'logement', 'accompagnants']);
+    expect([...COMMISSIONS]).toEqual([
+      'emploi',
+      'sante',
+      'juridique',
+      'logement',
+      'aidants',
+      'accompagnants',
+    ]);
   });
 
   it('EMPLOI est en service, ACCOMPAGNANTS annoncée, les autres en travaux', () => {
@@ -20,11 +27,13 @@ describe('les cinq commissions', () => {
     expect(etatDeCommission('sante')).toBe('travaux');
     expect(etatDeCommission('juridique')).toBe('travaux');
     expect(etatDeCommission('logement')).toBe('travaux');
+    expect(etatDeCommission('aidants')).toBe('travaux');
   });
 
   it('ont chacune un nom à afficher', () => {
     expect(libelleDeCommission('sante')).toBe('Santé');
-    expect(libelleDeCommission('accompagnants')).toBe('Aidants et accompagnants');
+    expect(libelleDeCommission('accompagnants')).toBe('Accompagnants');
+    expect(libelleDeCommission('aidants')).toBe('Aidants');
   });
 
   it('EMPLOI garde son accueil ; les autres ont le leur', () => {

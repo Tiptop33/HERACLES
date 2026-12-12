@@ -1,6 +1,6 @@
 # Les commissions
 
-Depuis le 12 décembre 2026, HERACLES porte cinq **commissions**. Un même compte — donc une même
+Depuis le 12 décembre 2026, HERACLES porte six **commissions**. Un même compte — donc une même
 adresse — peut en ouvrir plusieurs.
 
 | Commission | Code | État | Accueil |
@@ -9,11 +9,14 @@ adresse — peut en ouvrir plusieurs.
 | Santé | `sante` | en travaux | `/commission/sante` |
 | Juridique | `juridique` | en travaux | `/commission/juridique` |
 | Logement | `logement` | en travaux | `/commission/logement` |
-| Aidants et accompagnants | `accompagnants` | ouverture prochaine | `/commission/accompagnants` |
+| Aidants | `aidants` | en travaux | `/commission/aidants` |
+| Accompagnants | `accompagnants` | ouverture prochaine | `/commission/accompagnants` |
+
+Aidants et Accompagnants sont **deux commissions indépendantes**, chacune avec sa case et sa tuile.
 
 > **Le mot.** Dans Emploi, « la commission » désigne aussi la réunion mensuelle (compte rendu,
 > affiche, affichette). Ces libellés n'ont pas changé. Dans le code, `commission` — le type SQL,
-> `lib/commissions.ts` — est toujours l'un des cinq domaines.
+> `lib/commissions.ts` — est toujours l'un des six domaines.
 
 ## Les décisions
 
@@ -23,10 +26,12 @@ Prises le 12 décembre 2026 :
    toutes ses commissions, un administrateur aussi. Pas de rôle par commission : il aurait fallu
    reprendre toute la sécurité d'Emploi. La table est nommée de façon à recevoir un rôle plus
    tard, si le besoin vient.
-2. **Un portail à tuiles** pour qui a plusieurs commissions.
+2. **Un portail à tuiles** pour qui a plusieurs commissions, chacune avec son symbole
+   (`SymboleDeCommission`) : mallette, cœur, balance, maison, main qui porte un cœur, deux
+   personnes.
 3. **Les commissions qu'on n'a pas sont masquées**, pas grisées.
-4. **Aidants et accompagnants a un accueil « Ouverture prochaine »** ; Santé, Juridique et
-   Logement, le panneau de chantier et « En travaux » au milieu de l'écran.
+4. **Accompagnants a un accueil « Ouverture prochaine »** ; Santé, Juridique, Logement et
+   Aidants, le panneau de chantier et « En travaux » au milieu de l'écran.
 
 ## Qui arrive où
 
@@ -79,7 +84,7 @@ par là qu'on en change. Avec une seule, rien n'a bougé.
   l'on coche le reste dans Admin › Comptes une fois le compte ouvert.
 - **L'écran des comptes vit dans Emploi.** Un administrateur sans Emploi ne règle donc aucun
   compte. À revoir si l'administration doit un jour être commune aux commissions.
-- **Aidants et accompagnants** : ses écrans, ses tables, ses policies — rien n'existe encore
+- **Accompagnants** : ses écrans, ses tables, ses policies — rien n'existe encore
   au-delà de l'accueil.
 - **Registre des traitements** : Santé et Juridique porteront des données sensibles ; leur
   traitement est à décrire avant leur ouverture.

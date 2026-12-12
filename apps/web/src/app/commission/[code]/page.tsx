@@ -21,9 +21,9 @@ export async function generateMetadata({ params }: { params: Parametres }) {
 /**
  * L'accueil d'une commission autre qu'EMPLOI.
  *
- *   * SANTÉ, JURIDIQUE, LOGEMENT : « En travaux », au milieu de l'écran, sous
+ *   * SANTÉ, JURIDIQUE, LOGEMENT, AIDANTS : « En travaux », au milieu de l'écran, sous
  *     le panneau de chantier ;
- *   * AIDANTS et ACCOMPAGNANTS : un accueil qui annonce l'ouverture prochaine.
+ *   * ACCOMPAGNANTS : un accueil qui annonce l'ouverture prochaine.
  *
  * On n'y entre qu'avec la commission cochée sur son compte. Sans elle, on
  * repart vers les siennes — sans apprendre si celle-ci existe ou non pour

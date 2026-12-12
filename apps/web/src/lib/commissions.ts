@@ -1,5 +1,5 @@
 /**
- * Les cinq commissions d'HERACLES (12 décembre 2026).
+ * Les six commissions d'HERACLES (12 décembre 2026).
  *
  * Un compte en ouvre une ou plusieurs — les cases se cochent dans
  * Admin › Comptes — et garde le même rôle dans toutes. Ces valeurs doivent
@@ -7,9 +7,16 @@
  * ordre : c'est celui des tuiles du portail.
  *
  * Attention au mot : dans EMPLOI, « commission » désigne aussi la réunion
- * mensuelle. Ici, c'est l'un des cinq domaines.
+ * mensuelle. Ici, c'est l'un des six domaines.
  */
-export const COMMISSIONS = ['emploi', 'sante', 'juridique', 'logement', 'accompagnants'] as const;
+export const COMMISSIONS = [
+  'emploi',
+  'sante',
+  'juridique',
+  'logement',
+  'aidants',
+  'accompagnants',
+] as const;
 
 export type Commission = (typeof COMMISSIONS)[number];
 
@@ -32,8 +39,10 @@ const FICHES: Record<Commission, Fiche> = {
   sante: { libelle: 'Santé', etat: 'travaux', phrase: 'En travaux.' },
   juridique: { libelle: 'Juridique', etat: 'travaux', phrase: 'En travaux.' },
   logement: { libelle: 'Logement', etat: 'travaux', phrase: 'En travaux.' },
+  // AIDANTS et ACCOMPAGNANTS sont deux commissions indépendantes.
+  aidants: { libelle: 'Aidants', etat: 'travaux', phrase: 'En travaux.' },
   accompagnants: {
-    libelle: 'Aidants et accompagnants',
+    libelle: 'Accompagnants',
     etat: 'bientot',
     phrase: 'Ouverture prochaine.',
   },

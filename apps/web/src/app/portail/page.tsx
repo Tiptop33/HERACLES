@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import Barre from '@/components/Barre';
+import SymboleDeCommission from '@/components/SymboleDeCommission';
 import {
   cheminDeCommission,
   destinationApresConnexion,
@@ -48,6 +49,7 @@ export default async function Portail() {
                   href={cheminDeCommission(commission)}
                   className={`portail-tuile portail-tuile--${etatDeCommission(commission)}`}
                 >
+                  <SymboleDeCommission commission={commission} />
                   <strong>{libelleDeCommission(commission)}</strong>
                   <span>{phraseDeCommission(commission)}</span>
                 </Link>
