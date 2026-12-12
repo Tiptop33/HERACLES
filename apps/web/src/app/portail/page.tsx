@@ -47,7 +47,7 @@ export default async function Portail() {
           />
         )}
 
-        <h1>Mes commissions</h1>
+        <h1 className="portail-titre">Mes commissions</h1>
 
         {commissions.length === 0 ? (
           <p className="aide" role="status">
