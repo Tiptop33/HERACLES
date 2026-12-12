@@ -5,6 +5,9 @@ import {
   erreursDossier,
   QUESTION_PARCOURS,
   TOUS_LES_CHAMPS,
+  estGenreDePiece,
+  nomDeLaPiece,
+  tailleLisible,
 } from '../src/lib/accompagnants-dossier';
 
 describe('le dossier d’engagement ACCOMPAGNANTS', () => {
@@ -58,5 +61,27 @@ describe('le dossier d’engagement ACCOMPAGNANTS', () => {
     expect(DecisionSurDossier.safeParse({ id, decision: 'valider' }).success).toBe(true);
     expect(DecisionSurDossier.safeParse({ id, decision: 'renvoyer', motif: '   ' }).success).toBe(false);
     expect(DecisionSurDossier.safeParse({ id, decision: 'renvoyer', motif: 'Précisez le projet' }).success).toBe(true);
+  });
+});
+
+describe('le CV et la lettre (0138)', () => {
+  it('ne connaît que le CV et la lettre', () => {
+    expect(estGenreDePiece('cv')).toBe(true);
+    expect(estGenreDePiece('lettre')).toBe(true);
+    expect(estGenreDePiece('photo')).toBe(false);
+    expect(estGenreDePiece(undefined)).toBe(false);
+  });
+
+  it('tire un nom propre du nom de fichier', () => {
+    expect(nomDeLaPiece('CV_Jean_Dupont.pdf', 'cv')).toBe('CV Jean Dupont');
+    expect(nomDeLaPiece('../../etc/passwd', 'cv')).toBe('.. .. etc passwd');
+    expect(nomDeLaPiece('.pdf', 'lettre')).toBe('Lettre de motivation');
+    expect(nomDeLaPiece('a'.repeat(300) + '.docx', 'cv')).toHaveLength(120);
+  });
+
+  it('dit la taille en ko ou en Mo', () => {
+    expect(tailleLisible(200)).toBe('1 ko');
+    expect(tailleLisible(240 * 1024)).toBe('240 ko');
+    expect(tailleLisible(1.25 * 1024 * 1024)).toMatch(/^1,[23] Mo$/);
   });
 });
