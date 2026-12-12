@@ -5,6 +5,10 @@ import { libelleDepartement } from '@/lib/accompagnants';
 import { LIBELLE_PARCOURS } from '@/lib/accompagnants-dossier';
 import {
   ETATS_ACTION,
+  ETATS_FINANCEMENT,
+  LIBELLE_ETAT_FINANCEMENT,
+  type EtatFinancement,
+  type Financement,
   GENRES_RDV,
   LIBELLE_ETAT_ACTION,
   LIBELLE_ETAT_INTERVENTION,
@@ -126,6 +130,7 @@ export default function Livret({
           <div className="suivi-colonne">
             <PlanDActions suivi={suivi} geste={geste} occupe={enCours} />
             <RendezVous suivi={suivi} geste={geste} occupe={enCours} />
+            <Financements suivi={suivi} geste={geste} occupe={enCours} />
           </div>
         </div>
       )}
@@ -598,5 +603,166 @@ function InterventionLigne({ x, suivi, geste, occupe, moi }: PropsSection & { x:
         </button>
       )}
     </li>
+  );
+}
+
+/* ------------------------------------------------------------------------ */
+
+const euros = (n: number | null) =>
+  n === null ? '—' : n.toLocaleString('fr-FR', { style: 'currency', currency: 'EUR', maximumFractionDigits: 2 });
+
+/** Un montant saisi (« 2 500,50 ») en nombre, ou null. */
+const lireMontant = (saisi: string): number | null => {
+  const propre = saisi.replace(/\s/g, '').replace(',', '.');
+  if (!propre) return null;
+  const n = Number(propre);
+  return Number.isFinite(n) && n >= 0 ? n : null;
+};
+
+/**
+ * Les subventions de formation et autres aides que la Team recherche pour le
+ * candidat (décision du 10 décembre 2026, migration 0141). L'état change au
+ * choix dans la liste ; un financement s'ajoute par le petit formulaire.
+ */
+function Financements({ suivi, geste, occupe }: PropsSection) {
+  const liste = suivi.financements ?? [];
+  const ecrire = suivi.droits.ecrire;
+  const [organisme, setOrganisme] = useState('');
+  const [objet, setObjet] = useState('');
+  const [demande, setDemande] = useState('');
+
+  async function ajouter(e: React.FormEvent) {
+    e.preventDefault();
+    const ok = await geste({
+      geste: 'financement',
+      acc: suivi.id,
+      id: null,
+      organisme,
+      objet: objet || null,
+      montant_demande: lireMontant(demande),
+      montant_obtenu: null,
+      etat: 'a_etudier',
+      demande_le: null,
+      reponse_le: null,
+    });
+    if (ok) {
+      setOrganisme('');
+      setObjet('');
+      setDemande('');
+    }
+  }
+
+  const modifier = (f: Financement, changements: Partial<Financement>) => {
+    const n = { ...f, ...changements };
+    return geste({
+      geste: 'financement',
+      acc: suivi.id,
+      id: f.id,
+      organisme: n.organisme,
+      objet: n.objet,
+      montant_demande: n.montant_demande,
+      montant_obtenu: n.montant_obtenu,
+      etat: n.etat,
+      demande_le: n.demande_le,
+      reponse_le: n.reponse_le,
+    });
+  };
+
+  return (
+    <section className="carte dossier-bloc">
+      <h2>Les financements</h2>
+      <p className="aide">Subventions de formation et aides recherchées pour le candidat.</p>
+      {liste.length === 0 ? (
+        <p className="maigre">Aucun financement pour l’instant.</p>
+      ) : (
+        <ul className="suivi-liste">
+          {liste.map((f) => (
+            <li key={f.id} className="suivi-element">
+              <p className="suivi-titre">{f.organisme}</p>
+              {f.objet && <p className="suivi-texte">{f.objet}</p>}
+              <p className="maigre">
+                Demandé : {euros(f.montant_demande)} · Obtenu : {euros(f.montant_obtenu)}
+              </p>
+              {ecrire ? (
+                <>
+                  <span className="accompagnants-gestes">
+                    <select
+                      aria-label={`État du financement ${f.organisme}`}
+                      value={f.etat}
+                      disabled={occupe}
+                      onChange={(e) => {
+                        const etat = e.target.value as EtatFinancement;
+                        const aujourdhui = new Date().toISOString().slice(0, 10);
+                        modifier(f, {
+                          etat,
+                          demande_le: etat === 'demande' && !f.demande_le ? aujourdhui : f.demande_le,
+                          reponse_le:
+                            (etat === 'accorde' || etat === 'refuse') && !f.reponse_le ? aujourdhui : f.reponse_le,
+                        });
+                      }}
+                    >
+                      {ETATS_FINANCEMENT.map((x) => (
+                        <option key={x} value={x}>
+                          {LIBELLE_ETAT_FINANCEMENT[x]}
+                        </option>
+                      ))}
+                    </select>
+                    <button
+                      type="button"
+                      className="bouton bouton--petit bouton--danger"
+                      disabled={occupe}
+                      onClick={() => geste({ geste: 'supprimer_financement', acc: suivi.id, id: f.id })}
+                      aria-label={`Supprimer le financement ${f.organisme}`}
+                    >
+                      Supprimer
+                    </button>
+                  </span>
+                  {f.etat === 'accorde' && (
+                    <label className="champ">
+                      <span>Montant obtenu (€)</span>
+                      <input
+                        inputMode="decimal"
+                        defaultValue={f.montant_obtenu ?? ''}
+                        onBlur={(e) => {
+                          const m = lireMontant(e.target.value);
+                          if (m !== f.montant_obtenu) modifier(f, { montant_obtenu: m });
+                        }}
+                      />
+                      <small className="aide">Enregistré en quittant le champ.</small>
+                    </label>
+                  )}
+                </>
+              ) : (
+                <span className="etiquette">
+                  {LIBELLE_ETAT_FINANCEMENT[f.etat]}
+                  {f.reponse_le ? ` le ${dateFr(f.reponse_le)}` : f.demande_le ? ` le ${dateFr(f.demande_le)}` : ''}
+                </span>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+      {ecrire && (
+        <form className="suivi-ajout" onSubmit={ajouter}>
+          <label className="champ">
+            <span>Organisme</span>
+            <input value={organisme} maxLength={200} required onChange={(e) => setOrganisme(e.target.value)} />
+          </label>
+          <div className="ligne-edition">
+            <label className="champ">
+              <span>Pour quoi (facultatif)</span>
+              <input value={objet} maxLength={1000} onChange={(e) => setObjet(e.target.value)} />
+            </label>
+            <label className="champ">
+              <span>Montant demandé (€)</span>
+              <input inputMode="decimal" value={demande} onChange={(e) => setDemande(e.target.value)} />
+            </label>
+          </div>
+          <button type="submit" className="bouton" disabled={occupe || !organisme.trim()}>
+            Ajouter le financement
+          </button>
+        </form>
+      )}
+    </section>
   );
 }

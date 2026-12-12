@@ -201,9 +201,9 @@ traitements.
 | **Finalité** | Accompagner le candidat une fois son dossier validé : désigner sa Team (parrain, coach), tenir son livret, son plan d'actions et ses rendez-vous, solliciter des experts (migration 0140, repris du « Livret de l'Accompagnant » papier). |
 | **Base légale** | ⚖️ *Celle du dossier d'engagement (§ 5 quinquies) : à confirmer.* |
 | **Personnes concernées** | Les candidats en suivi ; les frères de leur Team ; les experts sollicités. |
-| **Données** | Qui est parrain et coach, désigné par qui et quand. Livret : problématique, résumé des attentes, objectif, orientation stratégique (texte libre). Actions : libellé, qui la mène, échéance, état. Rendez-vous : nature, date, lieu, compte rendu. Interventions d'experts : expert, objectif, réponse, conseils, date de rendez-vous. ⚠️ *Les textes libres (problématique, comptes rendus, conseils) peuvent contenir des éléments très personnels.* |
+| **Données** | Qui est parrain et coach, désigné par qui et quand. Livret : problématique, résumé des attentes, objectif, orientation stratégique (texte libre). Actions : libellé, qui la mène, échéance, état. Rendez-vous : nature, date, lieu, compte rendu. Interventions d'experts : expert, objectif, réponse, conseils, date de rendez-vous. Financements (0141) : organisme, objet, montants demandé et obtenu, état, dates de demande et de réponse. ⚠️ *Les textes libres (problématique, comptes rendus, conseils) peuvent contenir des éléments très personnels.* |
 | **Destinataires** | Le candidat ; sa Team ; le pilote de son département ; le responsable et les administrateurs qui ont la case Accompagnants. L'expert sollicité : seulement ses interventions (objet, nom du candidat), pas le livret. Ni EMPLOI. |
-| **Sous-traitants** | Hostinger. |
+| **Sous-traitants** | Hostinger. Brevo, pour le courriel qui prévient le frère désigné ou sollicité (son adresse et son prénom seulement, rien du candidat). |
 | **Transferts hors UE** | Aucun. |
 | **Durée de conservation** | ⚠️ *À fixer avec celle du dossier : rien ne s'efface de soi-même à la fin de l'accompagnement ; tout part avec le compte du candidat.* |
 | **Sécurité** | Tables du schéma `accompagnants`, fermées ; fonctions qui vérifient la place de l'appelant (candidat, Team, pilote, expert sollicité) avant toute lecture ou écriture. |
