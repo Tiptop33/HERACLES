@@ -8457,6 +8457,130 @@ button.fenetre-offre-fermer {
   font-weight: 700;
 }
 
+/* La rubrique « Connexions » (0143) : une fenêtre plus large, un historique
+   qui défile à l'intérieur, des blocs repliables par intervenant et par mois. */
+.flottante.fenetre-parametres--large {
+  width: min(760px, calc(100vw - 32px));
+}
+
+.fenetre-parametres-connexions {
+  max-height: min(70vh, 34rem);
+  overflow-y: auto;
+  min-width: 0;
+}
+
+.connexions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.connexions .aide {
+  margin: 0 0 0.3rem;
+}
+
+.connexions-bloc {
+  border: 1px solid var(--bordure);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.connexions-bloc > summary {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.2rem 0.8rem;
+  padding: 0.55rem 0.75rem;
+  cursor: pointer;
+  list-style-position: inside;
+}
+
+.connexions-bloc[open] > summary {
+  border-bottom: 1px solid var(--bordure);
+}
+
+.connexions-bloc .connexions-bloc {
+  margin: 0.4rem 0.6rem;
+}
+
+.connexions-nom {
+  font-weight: 700;
+}
+
+.connexions-bloc--mois .connexions-nom,
+.connexions-bloc--annee .connexions-nom {
+  font-weight: 600;
+}
+
+.connexions-cumul {
+  color: var(--encre-douce);
+  font-size: 0.85rem;
+}
+
+.connexions-tableau {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+
+.connexions-tableau th,
+.connexions-tableau td {
+  text-align: left;
+  padding: 0.35rem 0.75rem;
+  border-bottom: 1px solid var(--bordure);
+}
+
+.connexions-tableau th {
+  color: var(--encre-douce);
+  font-weight: 600;
+  font-size: 0.78rem;
+}
+
+.connexions-tableau tr:last-child td {
+  border-bottom: none;
+}
+
+/* Sur un téléphone, l'historique prend toute la largeur : les rubriques
+   passent au-dessus, en une rangée. */
+@media (max-width: 46rem) {
+  .fenetre-parametres--large .fenetre-parametres-corps {
+    grid-template-columns: 1fr;
+  }
+
+  .fenetre-parametres--large .fenetre-parametres-rubriques {
+    display: flex;
+    flex-wrap: wrap;
+    padding: 0;
+    border-right: none;
+    border-bottom: 1px solid var(--bordure);
+  }
+
+  .fenetre-parametres--large .fenetre-parametres-rubriques button.fenetre-parametres-rubrique {
+    width: auto;
+    padding: 0.55rem 0.8rem;
+    border-left: none;
+    border-bottom: 3px solid transparent;
+  }
+
+  .fenetre-parametres--large .fenetre-parametres-rubriques button.fenetre-parametres-rubrique--courante {
+    border-bottom-color: var(--marque);
+  }
+
+  .fenetre-parametres-connexions {
+    padding: 0.8rem;
+  }
+
+  .connexions-bloc .connexions-bloc {
+    margin: 0.4rem;
+  }
+
+  .connexions-tableau th,
+  .connexions-tableau td {
+    padding: 0.35rem 0.5rem;
+    white-space: nowrap;
+  }
+}
+
 /* En thème sombre, le logo de l'OAF (un JPEG sur fond blanc) : le médaillon
    est rogné en cercle dans le menu, pour ne pas laisser un carré blanc, et
    le filigrane est inversé, pour que son fond blanc se fonde dans le sombre

@@ -192,7 +192,7 @@ export default async function AccueilAccompagnants({
         ))}
         {/* « Paramètres », tout en bas du menu (demande de Ludo, 12 décembre
             2026) : il ouvre la fenêtre du fond d'écran, clair ou sombre. */}
-        <ParametresAccompagnants moi={estFrere ? moi : undefined} />
+        <ParametresAccompagnants moi={estFrere ? moi : undefined} dirige={dirige} />
       </nav>
 
       <div className="accompagnants-corps">
