@@ -1,20 +1,32 @@
 import { ceQueJePeuxInviter, LIBELLE_ROLE_ACCOMPAGNANTS, libelleDepartement } from '@/lib/accompagnants';
-import { membresVisibles, mesRolesAccompagnants } from '@/lib/accompagnants-serveur';
+import { freresRetires, membresVisibles, mesRolesAccompagnants } from '@/lib/accompagnants-serveur';
 import Link from 'next/link';
 import { Corbeille } from '@/components/Icones';
+import FenetreDEffacement from './FenetreDEffacement';
 import FenetreDeRetrait from './FenetreDeRetrait';
 import InviterUnFrere from './InviterUnFrere';
 
 const ACCUEIL = '/commission/accompagnants';
 
-/** Ce que l'accueil dit après un retrait (`?retrait=`, posé par la route). */
-const RESULTATS_DU_RETRAIT: Record<string, { ok: boolean; texte: string }> = {
+/** Ce que l'accueil dit après un retrait, une réactivation ou un effacement (`?retrait=`). */
+const RESULTATS: Record<string, { ok: boolean; texte: string }> = {
   membre: { ok: true, texte: 'Le frère a été retiré de la commission. Son compte et ses autres commissions restent.' },
   invitation: { ok: true, texte: 'L’invitation a été annulée : son lien ne fonctionne plus.' },
-  droit: { ok: false, texte: 'Vous ne pouvez pas retirer ce membre.' },
+  reactive: { ok: true, texte: 'Le frère a retrouvé son accès à la commission, avec le rôle qu’il avait.' },
+  efface: {
+    ok: true,
+    texte: 'Le frère a été effacé de la commission. Son compte reste : il sert à une autre commission.',
+  },
+  'efface-compte': { ok: true, texte: 'Le frère a été effacé, et son compte, qui ne servait plus à rien, avec lui.' },
+  'efface-compte-reste': {
+    ok: false,
+    texte:
+      'Le frère a été effacé de la commission, mais son compte n’a pas pu être supprimé. Prévenez l’administrateur.',
+  },
+  droit: { ok: false, texte: 'Vous ne pouvez pas faire cela pour ce frère.' },
   soi: { ok: false, texte: 'Vous ne pouvez pas vous retirer vous-même de la commission.' },
-  absent: { ok: false, texte: 'Ce membre n’est plus dans la commission.' },
-  echec: { ok: false, texte: 'Le retrait a échoué. Réessayez dans un instant.' },
+  absent: { ok: false, texte: 'Ce frère n’est plus dans la liste.' },
+  echec: { ok: false, texte: 'L’opération a échoué. Réessayez dans un instant.' },
 };
 
 const dateFr = (iso: string) =>
@@ -25,25 +37,37 @@ const dateFr = (iso: string) =>
     timeZone: 'Europe/Paris',
   });
 
+const nomDe = (f: { prenom: string | null; nom: string | null; email: string }) =>
+  [f.prenom, f.nom].filter(Boolean).join(' ') || f.email;
+
 /**
- * L'accueil de la commission ACCOMPAGNANTS. Tout passe par les fonctions de
- * la migration 0133 : rien n'est lu dans les tables d'EMPLOI, et rien de la
- * commission n'est lu sans y avoir été invité.
+ * L'espace de la commission ACCOMPAGNANTS. Tout passe par les fonctions des
+ * migrations 0133 à 0135 : rien n'est lu dans les tables d'EMPLOI, et rien de
+ * la commission n'est lu sans y avoir été invité.
  *
  *   * qui peut inviter (responsable, pilote, administrateur qui a la
- *     commission) : le formulaire, puis les membres qu'il a le droit de voir ;
+ *     commission) : le menu de gauche, et l'onglet « Inviter un Frère » —
+ *     le titre, le bouton « Inviter » qui ouvre la fenêtre, puis le cadre des
+ *     membres en deux parties : les membres, et sous eux les frères retirés ;
  *   * les autres : l'annonce de l'ouverture prochaine, comme avant.
  *
- * La corbeille d'une ligne ouvre la fenêtre de confirmation (migration 0134) ;
- * elle n'apparaît que là où la base accepterait le retrait.
+ * Le menu a ses propres classes, sans rien emprunter à la colonne d'EMPLOI :
+ * sur un téléphone, il passe au-dessus en bandeau, et chaque ligne des
+ * tableaux devient une fiche, boutons compris.
  */
 export default async function AccueilAccompagnants({
+  barre,
   retirer,
+  effacer,
   retrait,
 }: {
+  /** La barre du haut, posée par la page. */
+  barre: React.ReactNode;
   /** L'identifiant de la ligne dont on demande la confirmation (`?retirer=`). */
   retirer?: string;
-  /** Le résultat d'un retrait qui vient d'avoir lieu (`?retrait=`). */
+  /** Le frère retiré dont on confirme l'effacement (`?effacer=`). */
+  effacer?: string;
+  /** Le résultat d'une opération qui vient d'avoir lieu (`?retrait=`). */
   retrait?: string;
 }) {
   const mesRoles = await mesRolesAccompagnants();
@@ -51,85 +75,167 @@ export default async function AccueilAccompagnants({
 
   if (roles.length === 0) {
     return (
-      <main className="chantier">
-        <h1>Accompagnants</h1>
-        <p className="chantier-annonce">Ouverture prochaine</p>
-        <p>Cette commission est en cours de préparation. Elle ouvrira très bientôt.</p>
-      </main>
+      <>
+        {barre}
+        <main className="chantier">
+          <h1>Accompagnants</h1>
+          <p className="chantier-annonce">Ouverture prochaine</p>
+          <p>Cette commission est en cours de préparation. Elle ouvrira très bientôt.</p>
+        </main>
+      </>
     );
   }
 
-  const membres = await membresVisibles();
+  const [membres, retires] = await Promise.all([membresVisibles(), freresRetires()]);
   const aRetirer = retirer ? membres.find((m) => m.id === retirer && m.retirable) : undefined;
-  const resultat = retrait ? RESULTATS_DU_RETRAIT[retrait] : undefined;
+  const aEffacer = effacer ? retires.find((r) => r.id === effacer && r.gerable) : undefined;
+  const resultat = retrait ? RESULTATS[retrait] : undefined;
 
   return (
-    <main className="corps">
-      <h1>Accompagnants</h1>
-      <InviterUnFrere roles={roles} departements={departements} />
+    <div className="accompagnants-atelier">
+      <nav className="accompagnants-menu" aria-label="Menu de la commission Accompagnants">
+        <Link
+          href={ACCUEIL}
+          className="accompagnants-menu-entree accompagnants-menu-entree--courante"
+          aria-current="page"
+        >
+          Inviter un Frère
+        </Link>
+      </nav>
 
-      <section className="carte">
-        <h2>Membres de la commission</h2>
-        {resultat && (
-          <p className={resultat.ok ? 'maigre' : 'erreur'} role={resultat.ok ? 'status' : 'alert'}>
-            {resultat.texte}
-          </p>
-        )}
-        {membres.length === 0 ? (
-          <p className="maigre">Personne pour l’instant.</p>
-        ) : (
-          <div className="tableau-enveloppe">
-            <table className="tableau-sur-une-ligne">
-              <thead>
-                <tr>
-                  <th>Nom</th>
-                  <th>Adresse</th>
-                  <th>Rôle</th>
-                  <th>Département</th>
-                  <th>État</th>
-                  <th>
-                    <span className="visuellement-cache">Retirer</span>
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {membres.map((m) => (
-                  <tr key={m.id}>
-                    <td>{[m.prenom, m.nom].filter(Boolean).join(' ') || '—'}</td>
-                    <td>{m.email}</td>
-                    <td>{LIBELLE_ROLE_ACCOMPAGNANTS[m.role]}</td>
-                    <td>{libelleDepartement(m.departement)}</td>
-                    <td>
-                      {m.nature === 'membre' ? `Membre depuis le ${dateFr(m.depuis)}` : `Invité le ${dateFr(m.depuis)}`}
-                    </td>
-                    <td>
-                      {m.retirable && (
-                        <span className="gestes">
-                          <Link
-                            href={`${ACCUEIL}?retirer=${m.id}`}
-                            className="geste geste--retirer"
-                            aria-label={
-                              m.nature === 'membre'
-                                ? `Retirer ${m.prenom ?? m.email} de la commission`
-                                : `Annuler l’invitation de ${m.prenom ?? m.email}`
-                            }
-                            title={m.nature === 'membre' ? 'Retirer de la commission' : 'Annuler l’invitation'}
-                            scroll={false}
-                          >
-                            <Corbeille />
-                          </Link>
-                        </span>
-                      )}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+      <div className="accompagnants-corps">
+        {barre}
+        <main className="corps">
+          <div className="accompagnants-entete">
+            <h1>ACCOMPAGNANTS</h1>
+            <InviterUnFrere roles={roles} departements={departements} />
           </div>
-        )}
-      </section>
 
-      {aRetirer && <FenetreDeRetrait membre={aRetirer} fermer={ACCUEIL} />}
-    </main>
+          <section className="carte">
+            <h2>Membres de la commission</h2>
+            {resultat && (
+              <p className={resultat.ok ? 'maigre' : 'erreur'} role={resultat.ok ? 'status' : 'alert'}>
+                {resultat.texte}
+              </p>
+            )}
+
+            {membres.length === 0 ? (
+              <p className="maigre">Personne pour l’instant.</p>
+            ) : (
+              <div className="tableau-enveloppe">
+                <table className="tableau-sur-une-ligne accompagnants-tableau">
+                  <thead>
+                    <tr>
+                      <th>Nom</th>
+                      <th>Adresse</th>
+                      <th>Rôle</th>
+                      <th>Département</th>
+                      <th>État</th>
+                      <th>
+                        <span className="visuellement-cache">Retirer</span>
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {membres.map((m) => (
+                      <tr key={m.id}>
+                        <td>{[m.prenom, m.nom].filter(Boolean).join(' ') || '—'}</td>
+                        <td data-etiquette="Adresse">{m.email}</td>
+                        <td data-etiquette="Rôle">{LIBELLE_ROLE_ACCOMPAGNANTS[m.role]}</td>
+                        <td data-etiquette="Département">{libelleDepartement(m.departement)}</td>
+                        <td>
+                          {m.nature === 'membre'
+                            ? `Membre depuis le ${dateFr(m.depuis)}`
+                            : `Invité le ${dateFr(m.depuis)}`}
+                        </td>
+                        <td>
+                          {m.retirable && (
+                            <span className="gestes">
+                              <Link
+                                href={`${ACCUEIL}?retirer=${m.id}`}
+                                className="geste geste--retirer"
+                                aria-label={
+                                  m.nature === 'membre'
+                                    ? `Retirer ${m.prenom ?? m.email} de la commission`
+                                    : `Annuler l’invitation de ${m.prenom ?? m.email}`
+                                }
+                                title={m.nature === 'membre' ? 'Retirer de la commission' : 'Annuler l’invitation'}
+                                scroll={false}
+                              >
+                                <Corbeille />
+                              </Link>
+                            </span>
+                          )}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+
+            <h3 className="accompagnants-sous-titre">Frères retirés</h3>
+            {retires.length === 0 ? (
+              <p className="maigre">Aucun frère retiré.</p>
+            ) : (
+              <div className="tableau-enveloppe">
+                <table className="tableau-sur-une-ligne accompagnants-tableau">
+                  <thead>
+                    <tr>
+                      <th>Nom</th>
+                      <th>Adresse</th>
+                      <th>Rôle</th>
+                      <th>Département</th>
+                      <th>Retiré le</th>
+                      <th>
+                        <span className="visuellement-cache">Réactiver ou effacer</span>
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {retires.map((r) => (
+                      <tr key={r.id}>
+                        <td>{[r.prenom, r.nom].filter(Boolean).join(' ') || '—'}</td>
+                        <td data-etiquette="Adresse">{r.email}</td>
+                        <td data-etiquette="Rôle">{LIBELLE_ROLE_ACCOMPAGNANTS[r.role]}</td>
+                        <td data-etiquette="Département">{libelleDepartement(r.departement)}</td>
+                        <td data-etiquette="Retiré le">{dateFr(r.retire_le)}</td>
+                        <td>
+                          {r.gerable && (
+                            <span className="accompagnants-gestes">
+                              <form method="post" action="/api/accompagnants/reactiver">
+                                <input type="hidden" name="id" value={r.id} />
+                                <button
+                                  type="submit"
+                                  className="bouton bouton--petit"
+                                  aria-label={`Réactiver l’accès de ${nomDe(r)}`}
+                                >
+                                  Réactiver
+                                </button>
+                              </form>
+                              <Link
+                                href={`${ACCUEIL}?effacer=${r.id}`}
+                                className="bouton bouton--petit bouton--danger"
+                                aria-label={`Effacer définitivement ${nomDe(r)}`}
+                                scroll={false}
+                              >
+                                Effacer
+                              </Link>
+                            </span>
+                          )}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </section>
+
+          {aRetirer && <FenetreDeRetrait membre={aRetirer} fermer={ACCUEIL} />}
+          {aEffacer && <FenetreDEffacement frere={aEffacer} fermer={ACCUEIL} />}
+        </main>
+      </div>
+    </div>
   );
 }

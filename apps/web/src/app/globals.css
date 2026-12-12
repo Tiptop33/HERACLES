@@ -8130,3 +8130,215 @@ button.fenetre-offre-fermer {
   gap: 0.3rem;
   white-space: nowrap;
 }
+
+/* ————— Commission ACCOMPAGNANTS —————
+   Ses propres classes, sans rien emprunter à la colonne d'EMPLOI. Le menu
+   est à gauche, sur toute la hauteur de l'écran ; sur un téléphone, il passe
+   au-dessus en bandeau. L'en-tête met le titre à gauche et le bouton
+   « Inviter » à droite, sur la même ligne, à toutes les largeurs. Règle de
+   Ludo : tout ce qui touche ACCOMPAGNANTS tient sur téléphone, tablette et
+   ordinateur. */
+
+.accompagnants-atelier {
+  display: flex;
+  min-height: 100vh;
+  min-height: 100dvh;
+  align-items: stretch;
+}
+
+.accompagnants-menu {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  align-self: flex-start;
+  height: 100vh;
+  height: 100dvh;
+  overflow-y: auto;
+  width: 13.5rem;
+  flex: none;
+  border-right: 1px solid var(--bordure);
+  background: var(--surface);
+  padding: 1.5rem 0 2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.accompagnants-menu-entree {
+  display: block;
+  padding: 0.55rem 1.1rem;
+  font-size: 0.88rem;
+  color: var(--encre);
+  text-decoration: none;
+  border-left: 3px solid transparent;
+}
+
+.accompagnants-menu-entree:hover {
+  background: var(--surface-creuse);
+}
+
+.accompagnants-menu-entree--courante {
+  border-left-color: var(--marque);
+  background: var(--candidat-clair);
+  font-weight: 700;
+}
+
+.accompagnants-corps {
+  flex: 1;
+  min-width: 0;
+}
+
+.accompagnants-entete {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+}
+
+.accompagnants-entete h1 {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+/* Le message de la dernière invitation partie, sous la ligne du titre. */
+.accompagnants-annonce {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+.accompagnants-sous-titre {
+  margin: 1.4rem 0 0.6rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--bordure);
+  font-size: 0.95rem;
+}
+
+.accompagnants-gestes {
+  display: inline-flex;
+  gap: 0.4rem;
+  align-items: center;
+}
+
+.accompagnants-gestes form {
+  margin: 0;
+}
+
+.flottante.fenetre-inviter-un-frere {
+  width: min(460px, calc(100vw - 32px));
+}
+
+/* « Envoyer l'invitation » reste en vue en bas de la fenêtre, même quand
+   elle défile sur un petit écran. */
+.fenetre-inviter-un-frere .flottante-actions {
+  position: sticky;
+  bottom: -1rem;
+  margin: 0 -1rem -1rem;
+  padding: 0.7rem 1rem;
+  background: var(--surface);
+  border-top: 1px solid var(--bordure);
+}
+
+@media (max-width: 46rem) {
+  /* Le menu passe au-dessus, en bandeau : treize rem à gauche ne
+     laisseraient rien au contenu. */
+  .accompagnants-atelier {
+    flex-direction: column;
+  }
+
+  .accompagnants-menu {
+    position: static;
+    height: auto;
+    width: auto;
+    align-self: auto;
+    overflow: visible;
+    flex-direction: row;
+    flex-wrap: wrap;
+    padding: 0.3rem 0.5rem;
+    border-right: none;
+    border-bottom: 1px solid var(--bordure);
+  }
+
+  .accompagnants-menu-entree {
+    border-left: none;
+    border-bottom: 3px solid transparent;
+    padding: 0.6rem 0.8rem;
+  }
+
+  .accompagnants-menu-entree--courante {
+    border-bottom-color: var(--marque);
+  }
+
+  .accompagnants-entete h1 {
+    font-size: 1.25rem;
+  }
+
+  .fenetre-inviter-un-frere .ligne-edition {
+    grid-template-columns: 1fr;
+  }
+
+  .accompagnants-gestes {
+    margin-top: 0.4rem;
+  }
+
+  .accompagnants-gestes .bouton--petit {
+    min-height: 2.5rem;
+    padding: 0.55rem 0.9rem;
+    font-size: 0.85rem;
+  }
+}
+
+/* Jusqu'à la tablette (iPad en hauteur compris), les tableaux, trop larges
+   à côté du menu, passent en fiches. */
+@media (max-width: 64rem) {
+  /* Chaque ligne des tableaux devient une fiche : l'intitulé de la colonne
+     passe devant la valeur, et les boutons restent sous le doigt au lieu de
+     fuir hors de l'écran à droite. */
+  .accompagnants-tableau thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+
+  .accompagnants-tableau,
+  .accompagnants-tableau tbody,
+  .accompagnants-tableau tr,
+  .accompagnants-tableau td {
+    display: block;
+    width: 100%;
+  }
+
+  .accompagnants-tableau tr {
+    padding: 0.6rem 0.8rem;
+    border-bottom: 1px solid var(--bordure);
+  }
+
+  .accompagnants-tableau tr:last-child {
+    border-bottom: none;
+  }
+
+  .accompagnants-tableau td {
+    padding: 0.15rem 0;
+    border: none;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .accompagnants-tableau td[data-etiquette]::before {
+    content: attr(data-etiquette) ' : ';
+    color: var(--encre-douce);
+    font-size: 0.78rem;
+  }
+
+  .accompagnants-tableau td:first-child {
+    font-weight: 700;
+  }
+
+  .accompagnants-gestes {
+    margin-top: 0.4rem;
+  }
+}

@@ -13,7 +13,7 @@ import { mesCommissions } from '@/lib/commissions-serveur';
 import { exigerProfil } from '@/lib/profil';
 
 type Parametres = Promise<{ code: string }>;
-type Recherche = Promise<{ retirer?: string; retrait?: string }>;
+type Recherche = Promise<{ retirer?: string; effacer?: string; retrait?: string }>;
 
 export async function generateMetadata({ params }: { params: Parametres }) {
   const { code } = await params;
@@ -25,7 +25,7 @@ export async function generateMetadata({ params }: { params: Parametres }) {
  *
  *   * SANTÉ, JURIDIQUE, LOGEMENT, AIDANTS : « En travaux », au milieu de l'écran, sous
  *     le panneau de chantier ;
- *   * ACCOMPAGNANTS : un accueil qui annonce l'ouverture prochaine.
+ *   * ACCOMPAGNANTS : son propre espace, menu à gauche (AccueilAccompagnants).
  *
  * On n'y entre qu'avec la commission cochée sur son compte. Sans elle, on
  * repart vers les siennes — sans apprendre si celle-ci existe ou non pour
@@ -39,7 +39,7 @@ export default async function AccueilDeCommission({
   searchParams: Recherche;
 }) {
   const { code } = await params;
-  const { retirer, retrait } = await searchParams;
+  const { retirer, effacer, retrait } = await searchParams;
   if (!estCommission(code)) notFound();
   // EMPLOI a son propre espace, là où il a toujours été.
   if (code === 'emploi') redirect(cheminDeCommission('emploi'));
@@ -56,31 +56,33 @@ export default async function AccueilDeCommission({
 
   const libelle = libelleDeCommission(code);
 
+  // La marque mène à la racine, qui aiguille : le portail pour qui a
+  // plusieurs commissions, cette page pour qui n'a que celle-ci.
+  const barre = <Barre profil={profil} espace={libelle.toLowerCase()} accueil="/" />;
+
+  // ACCOMPAGNANTS pose elle-même sa barre : à droite de son menu.
+  if (code === 'accompagnants') {
+    return <AccueilAccompagnants barre={barre} retirer={retirer} effacer={effacer} retrait={retrait} />;
+  }
+
   return (
     <>
-      {/* La marque mène à la racine, qui aiguille : le portail pour qui a
-          plusieurs commissions, cette page pour qui n'a que celle-ci. */}
-      <Barre profil={profil} espace={libelle.toLowerCase()} accueil="/" />
-
-      {code === 'accompagnants' ? (
-        <AccueilAccompagnants retirer={retirer} retrait={retrait} />
-      ) : (
-        <main className="chantier">
-          {etatDeCommission(code) === 'travaux' ? (
-            <>
-              <PanneauDeChantier />
-              <h1>En travaux</h1>
-              <p>La commission {libelle} n’est pas encore ouverte.</p>
-            </>
-          ) : (
-            <>
-              <h1>{libelle}</h1>
-              <p className="chantier-annonce">Ouverture prochaine</p>
-              <p>Cette commission est en cours de préparation. Elle ouvrira très bientôt.</p>
-            </>
-          )}
-        </main>
-      )}
+      {barre}
+      <main className="chantier">
+        {etatDeCommission(code) === 'travaux' ? (
+          <>
+            <PanneauDeChantier />
+            <h1>En travaux</h1>
+            <p>La commission {libelle} n’est pas encore ouverte.</p>
+          </>
+        ) : (
+          <>
+            <h1>{libelle}</h1>
+            <p className="chantier-annonce">Ouverture prochaine</p>
+            <p>Cette commission est en cours de préparation. Elle ouvrira très bientôt.</p>
+          </>
+        )}
+      </main>
     </>
   );
 }

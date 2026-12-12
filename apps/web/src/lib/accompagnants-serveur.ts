@@ -65,3 +65,29 @@ export async function membresVisibles(): Promise<MembreVisible[]> {
   }
   return (data ?? []) as MembreVisible[];
 }
+
+export type FrereRetire = {
+  id: string;
+  prenom: string | null;
+  nom: string | null;
+  email: string;
+  role: RoleAccompagnants;
+  departement: string | null;
+  retire_le: string;
+  /** Vrai quand la personne connectée peut le réactiver ou l'effacer. */
+  gerable: boolean;
+};
+
+/**
+ * Les frères retirés de la commission que la base accepte de montrer : mêmes
+ * yeux que pour les membres (migration 0135).
+ */
+export async function freresRetires(): Promise<FrereRetire[]> {
+  const supabase = await supabaseServer();
+  const { data, error } = await supabase.rpc('accompagnants_retires');
+  if (error) {
+    console.error('[accompagnants] retirés illisibles', error);
+    return [];
+  }
+  return (data ?? []) as FrereRetire[];
+}
