@@ -67,6 +67,7 @@ l'interface, dans le code, dans les noms de tables et de colonnes.
 | **loge** | le groupe local auquel se rattachent référents, candidats et documents |
 | **loge du réseau** | l'une des 73 loges extérieures à l'application, dont le Secrétaire coche les secteurs d'activité par un lien personnel — ce n'est **pas** une « loge ». **À l'écran : « Loges de Guyenne et Gascogne »** (« une loge de Guyenne et Gascogne ») ; le code, les tables et les adresses gardent `loge_du_reseau`, pour que les liens déjà envoyés restent valables |
 | **offre** | une offre d'emploi, alimentée depuis France Travail |
+| **commission** | l'un des cinq domaines d'HERACLES : Emploi, Santé, Juridique, Logement, Aidants et accompagnants. Un compte en ouvre une ou plusieurs. **Attention :** dans Emploi, « la commission » désigne aussi la réunion mensuelle (compte rendu, affiche) — les libellés existants ne changent pas ; dans le code, `commission` (type SQL, `lib/commissions.ts`) est toujours le domaine |
 
 Ne jamais écrire « chercheur », « demandeur d'emploi » ou « utilisateur » à la place de
 « candidat ». Un vocabulaire flottant finit toujours par produire deux tables pour la même
@@ -229,6 +230,9 @@ sert**, pas la liste des fichiers touchés.
 - **Page candidat** — `docs/page-candidat.md` : la page où le candidat tient
   sa fiche, ses CV et lettres, voit ses offres et écrit à son référent ;
   l'invitation, la connexion par lien, et ce que le candidat ne voit jamais.
+- **Commissions** — `docs/commissions.md` : les cinq commissions, les cases
+  d'Admin › Comptes, l'aiguillage après la connexion, le portail, et ce qui
+  reste à faire avant d'en ouvrir une deuxième.
 - **Aide intégrée** — `docs/aide.md` : le bouton « Aide », le catalogue des
   parcours, les ancres `data-aide` et le personnage qui désigne. Tout écran qui
   porte une ancre la garde, ou le test de l'aide casse.

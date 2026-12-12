@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { jeMeConnecte } from '@/lib/presence';
 import { supabaseServer } from '@/lib/supabase-server';
-import { accueilDuRole } from '@/lib/roles';
+import { monAccueil } from '@/lib/commissions-serveur';
 import { destinationInterne, origine } from '@/lib/formulaire';
 
 /**
@@ -47,5 +47,5 @@ export async function GET(requete: Request) {
 
   const { data: profil } = await supabase.from('profil').select('role').single();
 
-  return NextResponse.redirect(new URL(accueilDuRole(profil?.role), racine));
+  return NextResponse.redirect(new URL(await monAccueil(profil?.role), racine));
 }

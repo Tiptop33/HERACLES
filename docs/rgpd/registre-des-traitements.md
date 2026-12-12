@@ -26,7 +26,7 @@ traitements.
 | Représentant légal | ⚠️ *nom, qualité (président…)* |
 | Délégué à la protection des données | ⚠️ *aucun désigné, ou nom et contact* |
 | Contact pour exercer ses droits | ⚠️ *adresse électronique à afficher aux candidats* |
-| Dernière mise à jour du registre | 27 novembre 2026 |
+| Dernière mise à jour du registre | 12 décembre 2026 |
 
 ---
 
@@ -71,6 +71,7 @@ traitements.
 | **Base légale** | ⚖️ *Intérêt légitime de l'association, ou exécution de l'adhésion : à trancher.* |
 | **Personnes concernées** | Les référents, les parrains qui ont un compte, les administrateurs. |
 | **Données** | Identité, adresse électronique, téléphone, photo, loge, fonction (Vénérable Maître, Secrétaire…), présences aux réunions, empreintes des derniers mots de passe (pour en interdire la réutilisation). **Journal des connexions** (table `connexion_referent`, migration 0110) : pour chaque connexion d'un référent, la date et l'heure de début, le dernier signe de vie, l'heure de déconnexion — d'où la durée. Jusqu'à cette migration, « qui est là » ne gardait aucun historique ; ce n'est plus vrai. Rien n'est noté pour les candidats. |
+| **Commissions** | Depuis la migration 0132 (12 décembre 2026) : les **commissions qu'un compte peut ouvrir** — Emploi, Santé, Juridique, Logement, Aidants et accompagnants —, une ligne par compte et par commission (table `profil_commission`). C'est un droit d'accès de l'accompagnant, pas une donnée sur un candidat : aucune donnée de santé, de logement ou de justice n'est enregistrée à ce jour, ces commissions n'ayant pas encore d'écran. Chacun lit ses propres commissions ; les administrateurs, celles de tous, dans Administration › Comptes, où ils les cochent. ⚖️ *À l'ouverture des commissions Santé et Juridique, un traitement distinct sera à décrire ici : elles porteront des données sensibles (article 9), ce que le présent ajout ne couvre pas.* |
 | **Données sensibles** | ⚖️ *Même remarque qu'au § 2 : l'appartenance à une loge.* |
 | **Destinataires** | Les membres de la loge, selon leur fonction ; les administrateurs. Depuis la migration 0109, l'écran Admin › Comptes montre aux seuls administrateurs le nom, l'adresse de connexion, le rôle et la loge de chaque compte ouvert, hors comptes des candidats. Depuis la migration 0113, l'administrateur y efface un compte : la personne ne peut plus se connecter, son profil et ses invitations acceptées partent ; sa fiche référent reste dans l'annuaire, détachée du compte. Ne s'effacent pas ainsi : son propre compte, le compte d'un candidat, celui d'un référent qui accompagne encore des candidats. Le journal des connexions n'est lu que par les administrateurs (Admin › Connexions) : un référent ne lit ni ses connexions ni celles des autres. Depuis la migration 0118 (27 novembre 2026), le même écran en tire la **durée cumulée par référent** — toutes ses connexions additionnées, sur les douze mois que garde le journal — et classe les référents de la plus longue durée à la plus courte ; aucune donnée nouvelle n'est collectée, mais ce total mesure le temps que chacun passe sur l'application. |
 | **Sous-traitants** | Hostinger, Brevo (courriels de connexion et de réinitialisation). |

@@ -1,0 +1,85 @@
+# Les commissions
+
+Depuis le 12 décembre 2026, HERACLES porte cinq **commissions**. Un même compte — donc une même
+adresse — peut en ouvrir plusieurs.
+
+| Commission | Code | État | Accueil |
+| --- | --- | --- | --- |
+| Emploi | `emploi` | en service | `/espace/accueil` |
+| Santé | `sante` | en travaux | `/commission/sante` |
+| Juridique | `juridique` | en travaux | `/commission/juridique` |
+| Logement | `logement` | en travaux | `/commission/logement` |
+| Aidants et accompagnants | `accompagnants` | ouverture prochaine | `/commission/accompagnants` |
+
+> **Le mot.** Dans Emploi, « la commission » désigne aussi la réunion mensuelle (compte rendu,
+> affiche, affichette). Ces libellés n'ont pas changé. Dans le code, `commission` — le type SQL,
+> `lib/commissions.ts` — est toujours l'un des cinq domaines.
+
+## Les décisions
+
+Prises le 12 décembre 2026 :
+
+1. **Des cases à cocher par compte, et le même rôle partout.** Un référent est référent dans
+   toutes ses commissions, un administrateur aussi. Pas de rôle par commission : il aurait fallu
+   reprendre toute la sécurité d'Emploi. La table est nommée de façon à recevoir un rôle plus
+   tard, si le besoin vient.
+2. **Un portail à tuiles** pour qui a plusieurs commissions.
+3. **Les commissions qu'on n'a pas sont masquées**, pas grisées.
+4. **Aidants et accompagnants a un accueil « Ouverture prochaine »** ; Santé, Juridique et
+   Logement, le panneau de chantier et « En travaux » au milieu de l'écran.
+
+## Qui arrive où
+
+`destinationApresConnexion` (`apps/web/src/lib/commissions.ts`), appelée par toutes les portes
+d'entrée — connexion, lien reçu par courriel, nouveau mot de passe, invitation acceptée, racine du
+site :
+
+| Compte | Destination |
+| --- | --- |
+| candidat, compte de base | sa page, comme avant (`/espace/chercheur`) |
+| référent ou administrateur, **une** commission | l'accueil de cette commission |
+| référent ou administrateur, **plusieurs** | le portail (`/portail`) |
+| référent ou administrateur, aucune | le portail, qui le lui dit |
+
+Une page demandée avant la connexion (`?suite=`) l'emporte toujours, comme avant.
+
+Avec plusieurs commissions, la marque « HERACLES » de la barre du haut ramène au portail : c'est
+par là qu'on en change. Avec une seule, rien n'a bougé.
+
+## Donner une commission à un compte
+
+**Admin › Comptes**, colonne « Commissions » : une case par commission, appliquée aussitôt.
+
+- Tout compte existant a reçu **Emploi** à la mise en place ; tout nouveau compte la reçoit à sa
+  création. Personne n'a perdu d'accès.
+- On ne se retire pas Emploi à soi-même : l'écran des comptes y vit.
+- Un compte garde au moins une commission.
+- Les comptes de base et ceux des candidats n'ont pas de cases.
+
+## La sécurité
+
+- Table `public.profil_commission` (migration 0132), RLS activée : chacun lit ses lignes, un
+  administrateur celles de tous, **personne n'écrit depuis l'application**. Cocher passe par
+  `definir_commission`, sous `service_role`, après contrôle de la session et du droit.
+- `est_admin()` et `est_referent_ou_admin()` — les deux fonctions qui ouvrent les données
+  d'Emploi dans les policies — exigent désormais la commission Emploi. Un compte ouvert pour Santé
+  seulement ne lit donc aucune fiche de candidat, même en interrogeant la base directement.
+- L'application lit « mes commissions » par `mes_commissions()`, jamais par la table : celle-ci
+  rendrait à un administrateur les lignes de tous.
+- L'espace `/espace` renvoie qui n'a pas Emploi ; `/commission/<code>` renvoie qui n'a pas la
+  commission. Ce n'est que du rangement : la base protège.
+
+## Ce qui reste à faire
+
+- **Les fonctions qui contrôlent le rôle elles-mêmes.** Plusieurs fonctions `security definer`
+  d'Emploi lisent `profil.role` sans passer par `est_admin()` ni `est_referent_ou_admin()`. Tant
+  que tous les référents ont Emploi, cela ne change rien. **Avant de retirer Emploi à un compte en
+  service**, elles sont à passer en revue une à une.
+- **L'invitation ne choisit pas encore les commissions** : un compte invité naît avec Emploi, et
+  l'on coche le reste dans Admin › Comptes une fois le compte ouvert.
+- **L'écran des comptes vit dans Emploi.** Un administrateur sans Emploi ne règle donc aucun
+  compte. À revoir si l'administration doit un jour être commune aux commissions.
+- **Aidants et accompagnants** : ses écrans, ses tables, ses policies — rien n'existe encore
+  au-delà de l'accueil.
+- **Registre des traitements** : Santé et Juridique porteront des données sensibles ; leur
+  traitement est à décrire avant leur ouverture.

@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { supabaseServer } from '@/lib/supabase-server';
 import { supabaseAdmin } from '@/lib/supabase-admin';
-import { accueilDuRole } from '@/lib/roles';
+import { monAccueil } from '@/lib/commissions-serveur';
 import { premiereFaute } from '@/lib/motdepasse';
 import { lireCorps, origine, retourAvecCode, vientDUnFormulaire } from '@/lib/formulaire';
 
@@ -106,7 +106,7 @@ async function traiter(requete: Request) {
   await admin.rpc('retenir_mot_de_passe', { compte: user.id, clair: motDePasse });
 
   const { data: profil } = await supabase.from('profil').select('role').single();
-  const accueil = accueilDuRole(profil?.role);
+  const accueil = await monAccueil(profil?.role);
 
   if (natif) return NextResponse.redirect(new URL(accueil, origine(requete)), 303);
   return NextResponse.json({ ok: true, redirection: accueil });

@@ -1,9 +1,12 @@
 import { cookies } from 'next/headers';
+import { redirect } from 'next/navigation';
 import Aide from '@/components/aide/Aide';
 import { renfortDisponible } from '@/lib/aide/renfort-serveur';
 import Barre from '@/components/Barre';
 import Colonne from '@/components/Colonne';
 import FenetreNouveauCandidat from '@/components/FenetreNouveauCandidat';
+import { CHEMIN_DU_PORTAIL, destinationApresConnexion } from '@/lib/commissions';
+import { mesCommissions } from '@/lib/commissions-serveur';
 import { cheminLogo } from '@/lib/logo';
 import { COOKIE_FAMILLES_REPLIEES, lireFamillesRepliees } from '@/lib/navigation';
 import { lireLesConnectes } from '@/lib/presence';
@@ -21,6 +24,13 @@ export default async function EspaceLayout({ children }: { children: React.React
   const profil = await exigerProfil();
 
   if (profil.role === 'chercheur') return <>{children}</>;
+
+  // Cet espace est celui de la commission EMPLOI. Qui ne l'a pas repart vers
+  // les siennes : la base ne lui montrerait de toute façon rien (0132).
+  const commissions = await mesCommissions();
+  if (!commissions.includes('emploi')) {
+    redirect(destinationApresConnexion(profil.role, commissions));
+  }
 
   // `lireMaPhoto()` sans condition de rôle : un administrateur peut avoir sa
   // fiche de référent, et la fonction rend simplement `null` quand il n'y en
@@ -50,7 +60,9 @@ export default async function EspaceLayout({ children }: { children: React.React
         <Barre
           profil={profil}
           espace={profil.role === 'admin' ? 'administration' : 'espace référent'}
-          accueil="/espace/accueil"
+          // Avec plusieurs commissions, la marque ramène au portail : c'est par
+          // là qu'on en change. Avec une seule, rien ne bouge.
+          accueil={commissions.length > 1 ? CHEMIN_DU_PORTAIL : '/espace/accueil'}
           cote={referent?.loge ? `Loge de ${referent.loge}` : null}
         />
         {children}
