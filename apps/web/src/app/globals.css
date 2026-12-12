@@ -7995,6 +7995,12 @@ button.fenetre-offre-fermer {
  * Les commissions (12 décembre 2026) : le portail aux tuiles, et l'accueil des
  * commissions qui ne sont pas encore en service.
  * ------------------------------------------------------------------------ */
+.portail-mascaron {
+  width: clamp(5.5rem, 4rem + 6vw, 8rem);
+  height: auto;
+  align-self: center;
+}
+
 .portail-tuiles {
   list-style: none;
   margin: 0;
