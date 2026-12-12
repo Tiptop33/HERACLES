@@ -12,6 +12,8 @@ import { cheminMascaron } from '@/lib/logo';
 import FenetreDEffacement from './FenetreDEffacement';
 import FenetreDeRetrait from './FenetreDeRetrait';
 import InviterUnFrere from './InviterUnFrere';
+import OngletDossiers from './dossier/OngletDossiers';
+import OngletMonDossier from './dossier/OngletMonDossier';
 
 const ACCUEIL = '/commission/accompagnants';
 /** L'onglet « Inviter un Frère » : le titre, le bouton et le cadre des membres. */
@@ -72,6 +74,8 @@ export default async function AccueilAccompagnants({
   retirer,
   effacer,
   retrait,
+  dossier,
+  decision,
 }: {
   /** La barre du haut, posée par la page. */
   barre: React.ReactNode;
@@ -83,11 +87,18 @@ export default async function AccueilAccompagnants({
   effacer?: string;
   /** Le résultat d'une opération qui vient d'avoir lieu (`?retrait=`). */
   retrait?: string;
+  /** Le dossier de candidat ouvert dans l'onglet des dossiers (`?dossier=`). */
+  dossier?: string;
+  /** Le résultat d'une décision sur un dossier (`?decision=`). */
+  decision?: string;
 }) {
   const mesRoles = await mesRolesAccompagnants();
   const { roles, departements } = ceQueJePeuxInviter(mesRoles);
 
-  if (roles.length === 0) {
+  const peutInviter = roles.length > 0;
+  const estCandidat = mesRoles.some((r) => r.role === 'candidat');
+
+  if (!peutInviter && !estCandidat) {
     return (
       <>
         {barre}
@@ -100,7 +111,17 @@ export default async function AccueilAccompagnants({
     );
   }
 
-  const inviter = onglet === 'inviter';
+  // Les onglets du menu, selon ce que la personne est dans la commission.
+  const ONGLETS = [
+    ...(estCandidat ? [{ code: 'dossier', libelle: 'Mon dossier' }] : []),
+    ...(peutInviter
+      ? [
+          { code: 'inviter', libelle: 'Inviter un Frère' },
+          { code: 'dossiers', libelle: 'Dossiers des candidats' },
+        ]
+      : []),
+  ];
+  const inviter = peutInviter && onglet === 'inviter';
   // Rien n'est lu de la commission tant que l'onglet n'est pas ouvert.
   const [membres, retires] = inviter ? await Promise.all([membresVisibles(), freresRetires()]) : [[], []];
   const aRetirer = retirer ? membres.find((m) => m.id === retirer && m.retirable) : undefined;
@@ -119,13 +140,16 @@ export default async function AccueilAccompagnants({
             <img src={cheminMascaron} alt="OAF — Œuvre d’Assistance Fraternelle" width={180} height={180} />
           </div>
         )}
-        <Link
-          href={ONGLET_INVITER}
-          className={`accompagnants-menu-entree${inviter ? ' accompagnants-menu-entree--courante' : ''}`}
-          aria-current={inviter ? 'page' : undefined}
-        >
-          Inviter un Frère
-        </Link>
+        {ONGLETS.map((o) => (
+          <Link
+            key={o.code}
+            href={`${ACCUEIL}?onglet=${o.code}`}
+            className={`accompagnants-menu-entree${onglet === o.code ? ' accompagnants-menu-entree--courante' : ''}`}
+            aria-current={onglet === o.code ? 'page' : undefined}
+          >
+            {o.libelle}
+          </Link>
+        ))}
       </nav>
 
       <div className="accompagnants-corps">
@@ -137,6 +161,8 @@ export default async function AccueilAccompagnants({
           <img className="accompagnants-filigrane" src={cheminMascaron} alt="" aria-hidden="true" />
         )}
         {barre}
+        {estCandidat && onglet === 'dossier' && <OngletMonDossier />}
+        {peutInviter && onglet === 'dossiers' && <OngletDossiers dossier={dossier} decision={decision} />}
         {/* À l'arrivée, aucun onglet n'est ouvert : le titre et le cadre
             n'apparaissent qu'après un clic sur « Inviter un Frère » (demande
             de Ludo, 12 décembre 2026). */}

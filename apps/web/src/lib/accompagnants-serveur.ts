@@ -2,6 +2,7 @@ import { supabaseAdmin } from './supabase-admin';
 import { supabaseServer } from './supabase-server';
 import { empreinte } from './invitation';
 import type { MonRole, RoleAccompagnants } from './accompagnants';
+import type { DossierComplet, EtatDossier, Parcours } from './accompagnants-dossier';
 
 export type InvitationAccompagnants = {
   id: string;
@@ -93,4 +94,50 @@ export async function freresRetires(): Promise<FrereRetire[]> {
     return [];
   }
   return (data ?? []) as FrereRetire[];
+}
+
+/** Le dossier d'engagement du candidat connecté (0137), créé à sa première visite ; `null` s'il n'est pas candidat. */
+export async function monDossier(): Promise<DossierComplet | null> {
+  const supabase = await supabaseServer();
+  const { data, error } = await supabase.rpc('accompagnants_mon_dossier');
+  if (error) {
+    console.error('[accompagnants] dossier illisible', error);
+    return null;
+  }
+  return (data ?? null) as DossierComplet | null;
+}
+
+export type DossierALaListe = {
+  id: string;
+  prenom: string | null;
+  nom: string | null;
+  email: string;
+  departement: string;
+  etat: EtatDossier;
+  parcours: Parcours[];
+  soumis_le: string | null;
+  maj_le: string;
+};
+
+/** Les dossiers que le pilote (ou qui dirige) suit : son département, ou tous. */
+export async function dossiersDesCandidats(): Promise<DossierALaListe[]> {
+  const supabase = await supabaseServer();
+  const { data, error } = await supabase.rpc('accompagnants_dossiers_des_candidats');
+  if (error) {
+    console.error('[accompagnants] dossiers illisibles', error);
+    return [];
+  }
+  return (data ?? []) as DossierALaListe[];
+}
+
+/** Un dossier, pour qui le suit ; `null` sinon. */
+export async function dossierDuCandidat(id: string): Promise<DossierComplet | null> {
+  if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
+  const supabase = await supabaseServer();
+  const { data, error } = await supabase.rpc('accompagnants_dossier_du_candidat', { acc: id });
+  if (error) {
+    console.error('[accompagnants] dossier illisible', error);
+    return null;
+  }
+  return (data ?? null) as DossierComplet | null;
 }

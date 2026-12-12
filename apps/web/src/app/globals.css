@@ -8402,3 +8402,160 @@ button.fenetre-offre-fermer {
     margin-top: 0.4rem;
   }
 }
+
+/* ————— ACCOMPAGNANTS : le dossier d'engagement du candidat —————
+   Sur un ordinateur, le formulaire à gauche et la colonne (charte, envoi) à
+   droite, qui reste en vue pendant qu'on défile ; sur tablette et téléphone,
+   tout s'empile et la colonne passe dessous. */
+
+.dossier-grille {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(16rem, 22rem);
+  gap: 1rem;
+  align-items: start;
+}
+
+.dossier-formulaire,
+.dossier-cote,
+.dossier-lecture {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-width: 0;
+}
+
+.dossier-cote {
+  position: sticky;
+  top: 4.5rem;
+}
+
+.dossier-bloc {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  margin: 0;
+  min-width: 0;
+}
+
+.dossier-bloc legend,
+.dossier-bloc h2 {
+  font-size: 1.05rem;
+  font-weight: 700;
+  margin: 0;
+  padding: 0;
+}
+
+.dossier-bloc textarea {
+  width: 100%;
+  resize: vertical;
+}
+
+.dossier-cases {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 0.4rem 1rem;
+}
+
+.dossier-case {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-height: 2.5rem;
+  cursor: pointer;
+}
+
+.dossier-case input {
+  width: 1.15rem;
+  height: 1.15rem;
+  flex: none;
+}
+
+.dossier-charte {
+  white-space: pre-line;
+  max-height: 18rem;
+  overflow-y: auto;
+  padding: 0.75rem;
+  border: 1px solid var(--bordure);
+  border-radius: 6px;
+  background: var(--surface-creuse);
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+.dossier-manques {
+  margin: 0;
+  padding-left: 1.2rem;
+  font-size: 0.88rem;
+}
+
+.dossier-envoyer {
+  width: 100%;
+}
+
+.dossier-liste {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.dossier-ligne {
+  display: grid;
+  grid-template-columns: minmax(10rem, 16rem) minmax(0, 1fr);
+  gap: 0.2rem 1rem;
+}
+
+.dossier-ligne dt {
+  color: var(--encre-douce);
+  font-size: 0.85rem;
+}
+
+.dossier-ligne dd {
+  margin: 0;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.dossier-decision {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: flex-end;
+}
+
+.dossier-renvoi {
+  flex: 1 1 18rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  align-items: flex-start;
+}
+
+.dossier-renvoi .champ {
+  width: 100%;
+}
+
+@media (max-width: 64rem) {
+  .dossier-grille {
+    grid-template-columns: 1fr;
+  }
+
+  .dossier-cote {
+    position: static;
+  }
+}
+
+@media (max-width: 46rem) {
+  .dossier-ligne {
+    grid-template-columns: 1fr;
+  }
+
+  .dossier-decision > form,
+  .dossier-decision .bouton {
+    width: 100%;
+  }
+}
+
+.dossier-bloc .champ {
+  margin-bottom: 0;
+}

@@ -141,3 +141,19 @@ celles d'Emploi. Migration 0133 :
   que Supabase avait créé en envoyant le lien s'il ne sert à rien d'autre. Un compte jamais ouvert
   (lien non utilisé) n'est plus pris pour un compte existant : réinviter lui renvoie un lien au
   lieu de le faire entrer sans mot de passe.
+
+### Le dossier d'engagement du candidat (migration 0137)
+
+- **Le menu de gauche** montre à chacun ses onglets : « Mon dossier » au candidat ; « Inviter un
+  Frère » et « Dossiers des candidats » à qui peut inviter (responsable, pilote, administrateur qui a
+  la commission). Qui n'a aucun onglet voit l'annonce « Ouverture prochaine ».
+- **Le candidat** remplit son dossier en ligne, enregistré au fil de la saisie (pas de bouton
+  « Enregistrer ») : un ou plusieurs parcours, une question par parcours, puis sa situation et son
+  projet. Il signe la charte (version 1, texte du document V7), et l'envoie au pilote quand plus
+  rien ne manque — c'est la base qui dit ce qui manque.
+- **Le pilote** de son département (ou qui dirige) ouvre le dossier dans « Dossiers des candidats »,
+  le valide (état « Validé », la Team peut se former) ou le renvoie avec un motif obligatoire, que le
+  candidat lit en tête de son dossier redevenu modifiable.
+- Tout vit dans le schéma `accompagnants` (`accompagnement`, `dossier_engagement`, `charte_version`,
+  `signature_charte`), fermé : seules les fonctions `public.accompagnants_*` y entrent.
+
