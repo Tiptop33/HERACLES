@@ -8164,6 +8164,19 @@ button.fenetre-offre-fermer {
   gap: 0.15rem;
 }
 
+.accompagnants-menu-logo {
+  display: flex;
+  justify-content: center;
+  padding: 0 0.9rem 1.1rem;
+  margin-bottom: 0.5rem;
+  border-bottom: 1px solid var(--bordure);
+}
+
+.accompagnants-menu-logo img {
+  width: 7rem;
+  height: auto;
+}
+
 .accompagnants-menu-entree {
   display: block;
   padding: 0.55rem 1.1rem;
@@ -8248,8 +8261,12 @@ button.fenetre-offre-fermer {
     flex-direction: column;
   }
 
+  /* Le bandeau reste collé en haut, logo compris : il ne bouge jamais. La
+     barre d'HERACLES, dessous, défile avec la page au lieu de se coller au
+     même endroit et de le recouvrir. */
   .accompagnants-menu {
-    position: static;
+    position: sticky;
+    top: 0;
     height: auto;
     width: auto;
     align-self: auto;
@@ -8259,6 +8276,24 @@ button.fenetre-offre-fermer {
     padding: 0.3rem 0.5rem;
     border-right: none;
     border-bottom: 1px solid var(--bordure);
+  }
+
+  .accompagnants-corps .barre {
+    position: static;
+  }
+
+  .accompagnants-menu {
+    align-items: center;
+  }
+
+  .accompagnants-menu-logo {
+    padding: 0 0.6rem 0 0.2rem;
+    margin: 0;
+    border-bottom: none;
+  }
+
+  .accompagnants-menu-logo img {
+    width: 2.6rem;
   }
 
   .accompagnants-menu-entree {
