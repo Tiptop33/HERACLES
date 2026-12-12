@@ -74,6 +74,13 @@ export default async function OngletDossiers({ dossier, decision }: { dossier?: 
             </div>
           </section>
         )}
+        {ouvert.etat === 'team' && (
+          <p className="encart" role="status">
+            Dossier validé : formez la Team et suivez le livret dans{' '}
+            <Link href={`/commission/accompagnants?onglet=accompagnements&acc=${ouvert.id}`}>le suivi du candidat</Link>
+            .
+          </p>
+        )}
         <LectureDossier dossier={ouvert} />
       </main>
     );

@@ -194,6 +194,20 @@ traitements.
 | **Durée de conservation** | ⚠️ *À fixer : le dossier suit le candidat tant qu'il a un compte (il part avec le compte supprimé) ; rien ne l'efface de lui-même à la fin de l'accompagnement.* |
 | **Sécurité** | Tables du schéma `accompagnants`, fermées (RLS sans policy, aucun droit pour `authenticated`) : on n'y accède que par des fonctions qui vérifient qui appelle. Le candidat ne change pas lui-même l'état de son dossier. CV et lettre : seau privé `accompagnants`, distinct du seau `documents` d'EMPLOI, sans aucune policy ; le serveur y dépose sous un chemin qu'il fixe, après que la base a vérifié que le dossier est celui du candidat et encore modifiable ; il ne les sert qu'après `accompagnants_piece_a_ouvrir()` (le candidat, le pilote du département, qui dirige la commission), jamais par une adresse signée. Le format est lu dans les octets du fichier ; une pièce remplacée ou retirée quitte le seau. |
 
+## 5 septies. La commission Accompagnants : la Team et le livret de suivi
+
+| | |
+| --- | --- |
+| **Finalité** | Accompagner le candidat une fois son dossier validé : désigner sa Team (parrain, coach), tenir son livret, son plan d'actions et ses rendez-vous, solliciter des experts (migration 0140, repris du « Livret de l'Accompagnant » papier). |
+| **Base légale** | ⚖️ *Celle du dossier d'engagement (§ 5 quinquies) : à confirmer.* |
+| **Personnes concernées** | Les candidats en suivi ; les frères de leur Team ; les experts sollicités. |
+| **Données** | Qui est parrain et coach, désigné par qui et quand. Livret : problématique, résumé des attentes, objectif, orientation stratégique (texte libre). Actions : libellé, qui la mène, échéance, état. Rendez-vous : nature, date, lieu, compte rendu. Interventions d'experts : expert, objectif, réponse, conseils, date de rendez-vous. ⚠️ *Les textes libres (problématique, comptes rendus, conseils) peuvent contenir des éléments très personnels.* |
+| **Destinataires** | Le candidat ; sa Team ; le pilote de son département ; le responsable et les administrateurs qui ont la case Accompagnants. L'expert sollicité : seulement ses interventions (objet, nom du candidat), pas le livret. Ni EMPLOI. |
+| **Sous-traitants** | Hostinger. |
+| **Transferts hors UE** | Aucun. |
+| **Durée de conservation** | ⚠️ *À fixer avec celle du dossier : rien ne s'efface de soi-même à la fin de l'accompagnement ; tout part avec le compte du candidat.* |
+| **Sécurité** | Tables du schéma `accompagnants`, fermées ; fonctions qui vérifient la place de l'appelant (candidat, Team, pilote, expert sollicité) avant toute lecture ou écriture. |
+
 ## 5 sexies. La commission Accompagnants : frères connectés et photo
 
 | | |

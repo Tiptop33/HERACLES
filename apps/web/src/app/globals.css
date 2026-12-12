@@ -8510,6 +8510,108 @@ button.fenetre-offre-fermer {
   margin: 0;
 }
 
+/* Le suivi d'un candidat (0140) : deux colonnes sur ordinateur, une seule
+   sur tablette et téléphone. */
+.suivi-grille {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 1rem;
+  align-items: start;
+}
+
+.suivi-colonne {
+  min-width: 0;
+}
+
+.suivi-ligne {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem 0.8rem;
+  padding: 0.5rem 0;
+  border-top: 1px solid var(--bordure);
+}
+
+/* Les listes de choix hors d'un champ (Team, état d'une action) ont l'allure
+   des champs, et la taille d'un doigt. */
+.suivi-ligne select,
+.suivi-element select {
+  font: inherit;
+  font-size: 0.9rem;
+  min-height: 2.5rem;
+  padding: 0.4rem 0.6rem;
+  border: 1px solid var(--bordure);
+  border-radius: 9px;
+  background: var(--surface-creuse);
+  color: inherit;
+}
+
+.suivi-ligne select {
+  flex: 1 1 12rem;
+  min-width: 0;
+}
+
+.suivi-etiquette {
+  font-weight: 700;
+  font-size: 0.9rem;
+  min-width: 5rem;
+  margin: 0;
+}
+
+.suivi-lecture {
+  padding: 0.5rem 0;
+  border-top: 1px solid var(--bordure);
+}
+
+.suivi-texte {
+  margin: 0.2rem 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.suivi-liste {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.suivi-element {
+  padding: 0.7rem 0;
+  border-top: 1px solid var(--bordure);
+}
+
+.suivi-element p {
+  margin: 0.15rem 0;
+}
+
+.suivi-element--fait .suivi-titre {
+  text-decoration: line-through;
+  color: var(--encre-douce);
+}
+
+.suivi-titre {
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.suivi-ajout {
+  margin-top: 0.8rem;
+  padding-top: 0.8rem;
+  border-top: 1px dashed var(--bordure-nette);
+}
+
+@media (max-width: 64rem) {
+  .suivi-grille {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 46rem) {
+  .suivi-ajout .ligne-edition {
+    grid-template-columns: 1fr;
+  }
+}
+
 @media (max-width: 46rem) {
   /* Le menu passe au-dessus, en bandeau : treize rem à gauche ne
      laisseraient rien au contenu. */
