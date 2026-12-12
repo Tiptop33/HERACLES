@@ -88,7 +88,28 @@ par là qu'on en change. Avec une seule, rien n'a bougé.
   l'on coche le reste dans Admin › Comptes une fois le compte ouvert.
 - **L'écran des comptes vit dans Emploi.** Un administrateur sans Emploi ne règle donc aucun
   compte. À revoir si l'administration doit un jour être commune aux commissions.
-- **Accompagnants** : ses écrans, ses tables, ses policies — rien n'existe encore
-  au-delà de l'accueil.
+- **Accompagnants** : seule l'invitation existe (ci-dessous). Le dossier d'engagement, la charte,
+  la Team et le livret restent à reporter.
 - **Registre des traitements** : Santé et Juridique porteront des données sensibles ; leur
   traitement est à décrire avant leur ouverture.
+
+## Accompagnants : une commission à part, et l'invitation d'un frère
+
+Décision de Ludo, 12 décembre 2026 : les données des Accompagnants ne se mélangent jamais avec
+celles d'Emploi. Migration 0133 :
+
+- **Un schéma à part**, `accompagnants`, fermé au navigateur. On n'y passe que par les fonctions
+  `public.accompagnants_*`, qui portent chacune leur contrôle. Le seul point commun avec Emploi est
+  le compte (`profil`) et sa case de commission (`profil_commission`).
+- **Des rôles propres à la commission** (`accompagnants.membre`) : responsable, pilote,
+  accompagnant, expert, candidat, avec un département. Ils ne changent rien à `profil.role`.
+- **Qui invite** : le responsable, et un administrateur qui a coché Accompagnants (pour nommer le
+  premier responsable) : tout rôle, tout département. Un pilote : accompagnant, expert, candidat,
+  dans son département. Validé par Ludo le 12 décembre 2026.
+- **Un frère sans compte** reçoit un lien (`/invitation-accompagnants/<jeton>`, 7 jours, une
+  fois). Son compte naît **sans Emploi** : un garde devant `profil_commission` l'écarte, sans
+  toucher aux fonctions de 0132. Il arrive dans `/commission/accompagnants`, jamais sur la page
+  d'un candidat d'Emploi (`destinationApresConnexion`, et `/espace` le renvoie).
+- **Un frère qui a déjà un compte** reçoit la commission tout de suite et un courriel le prévient.
+- **L'accueil** `/commission/accompagnants` montre le formulaire et la liste des membres à qui peut
+  inviter ; aux autres, l'annonce « Ouverture prochaine », comme avant.

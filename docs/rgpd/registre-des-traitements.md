@@ -164,6 +164,21 @@ traitements.
 | **Durée de conservation** | Chez HERACLES : la question n'est ni enregistrée ni notée au journal. Pour tenir la limite, la base garde **qui a demandé et quand** (table `aide_question`, migration 0082) — jamais le texte ; ces lignes sont effacées au-delà d'un jour, au passage suivant. Chez Anthropic : suppression automatique sous 30 jours ; jamais utilisé pour entraîner les modèles. |
 | **Sécurité** | Session exigée ; dix questions par personne et par quart d'heure, comptées en base dans une table fermée à tous (RLS sans policy) ; le journal ne note que la nature d'un échec. Tant que la recherche locale trouve, la question ne quitte pas le navigateur. Voir `docs/aide.md`. |
 
+## 5 quater. La commission Accompagnants : membres et invitations
+
+| | |
+| --- | --- |
+| **Finalité** | Ouvrir la commission Accompagnants (aide aux frères qui rebondissent, se diversifient, créent ou redressent une entreprise) à ses membres : responsable, pilotes, accompagnants, experts, candidats. |
+| **Base légale** | ⚖️ *Intérêt légitime de l'association à organiser la commission, à confirmer.* |
+| **Personnes concernées** | Les frères invités dans la commission, et les experts extérieurs. |
+| **Données** | Nom, prénom, adresse électronique ; rôle dans la commission et département (Gironde, Landes, Lot-et-Garonne, Pays Basque, Béarn) ; qui a invité, dates d'invitation et d'acceptation. Migration 0133. Tables à part, dans le schéma `accompagnants`, qu'aucun écran ni aucune fonction d'EMPLOI ne lit. |
+| **Données sensibles** | ⚖️ *Le rôle « candidat » révèle qu'un frère traverse une difficulté professionnelle, et l'appartenance à la commission révèle l'appartenance à l'obédience (article 9). Le courriel d'invitation ne nomme ni l'une ni l'autre au-delà de « commission Accompagnants ».* |
+| **Destinataires** | Le responsable de la commission et les administrateurs qui ont coché Accompagnants : tous les membres. Un pilote : ceux de son département. Les autres membres ne voient pas la liste. La base l'impose : le schéma est fermé au navigateur, on n'y lit que par des fonctions qui portent ce contrôle. |
+| **Sous-traitants** | Hostinger, Brevo (le courriel d'invitation). |
+| **Transferts hors UE** | Aucun. |
+| **Durée de conservation** | Lien d'invitation : valable 7 jours, une seule fois. Membres : ⚠️ *à fixer avec la commission.* |
+| **Sécurité** | Seule l'empreinte du jeton est conservée. Un compte né d'une invitation Accompagnants n'ouvre pas EMPLOI. |
+
 ## 5 bis. Les documents de la commission : compte rendu, affiche, affichette, CV anonyme
 
 | | |

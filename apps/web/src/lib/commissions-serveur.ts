@@ -20,7 +20,7 @@ export async function mesCommissions(): Promise<Commission[]> {
 
 /** L'accueil de la personne connectée, selon son rôle et ses commissions. */
 export async function monAccueil(role: string | null | undefined): Promise<string> {
-  // Un candidat n'a pas de commission à choisir : inutile d'interroger la base.
-  if (role !== 'referent' && role !== 'admin') return destinationApresConnexion(role, []);
+  // Interrogée pour tous : un compte « chercheur » peut n'avoir que
+  // ACCOMPAGNANTS (frère invité dans cette commission, migration 0133).
   return destinationApresConnexion(role, await mesCommissions());
 }
