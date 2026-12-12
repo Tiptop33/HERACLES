@@ -123,6 +123,13 @@ export default async function AccueilAccompagnants({
       </nav>
 
       <div className="accompagnants-corps">
+        {/* Le logo de l'OAF en filigrane, en grand au centre de la partie
+            droite, à la taille de l'écran (demande de Ludo, 12 décembre
+            2026). Décoratif : ignoré des lecteurs d'écran, ne capte aucun clic. */}
+        {cheminMascaron && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img className="accompagnants-filigrane" src={cheminMascaron} alt="" aria-hidden="true" />
+        )}
         {barre}
         {/* À l'arrivée, aucun onglet n'est ouvert : le titre et le cadre
             n'apparaissent qu'après un clic sur « Inviter un Frère » (demande

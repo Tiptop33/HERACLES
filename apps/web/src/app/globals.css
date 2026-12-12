@@ -8199,6 +8199,25 @@ button.fenetre-offre-fermer {
 .accompagnants-corps {
   flex: 1;
   min-width: 0;
+  position: relative;
+  isolation: isolate;
+}
+
+/* Le filigrane : fixe, centré sur la partie droite (l'écran moins le menu),
+   à la taille de l'écran — le plus petit de la largeur et de la hauteur
+   disponibles. Très estompé, derrière le contenu, et sans effet sur les
+   clics. */
+.accompagnants-filigrane {
+  position: fixed;
+  z-index: -1;
+  left: calc(13.5rem + (100vw - 13.5rem) / 2);
+  top: 55%;
+  width: min(calc((100vw - 13.5rem) * 0.7), 75vh);
+  height: auto;
+  transform: translate(-50%, -50%);
+  opacity: 0.08;
+  pointer-events: none;
+  user-select: none;
 }
 
 .accompagnants-entete {
@@ -8280,6 +8299,12 @@ button.fenetre-offre-fermer {
 
   .accompagnants-corps .barre {
     position: static;
+  }
+
+  /* Sans menu à gauche, le filigrane se centre sur tout l'écran. */
+  .accompagnants-filigrane {
+    left: 50%;
+    width: min(85vw, 70vh);
   }
 
   .accompagnants-menu {
