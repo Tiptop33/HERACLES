@@ -179,6 +179,21 @@ traitements.
 | **Durée de conservation** | Lien d'invitation : valable 7 jours, une seule fois. Membres : jusqu'à leur retrait de la commission (migration 0134) ; leur compte reste, sans accès. Depuis la migration 0135, le rôle retiré est gardé dans la liste des « frères retirés » (nom, adresse, rôle, département, date et auteur du retrait) jusqu'à ce qu'un responsable ou un pilote le réactive ou l'efface. L'effacement supprime aussi le compte quand il n'a plus aucune commission ni rôle d'EMPLOI (décision du 12 décembre 2026). Depuis la migration 0136, une invitation annulée par la corbeille est gardée de même (adresse, nom, rôle, date et auteur de l'annulation) jusqu'à sa réactivation ou son effacement ; l'effacement supprime aussi le compte jamais ouvert que Supabase avait créé pour elle, s'il ne sert à rien d'autre. ⚠️ *Rien n'efface de lui-même un frère retiré ni un compte resté sans commission : une durée est à fixer.* |
 | **Sécurité** | Seule l'empreinte du jeton est conservée. Un compte né d'une invitation Accompagnants n'ouvre pas EMPLOI. |
 
+## 5 quinquies. La commission Accompagnants : le dossier d'engagement du candidat
+
+| | |
+| --- | --- |
+| **Finalité** | Connaître la situation et le projet du candidat avant de lui former une Team (parrain, coach, experts) ; recueillir son engagement à la charte ; permettre au pilote de valider ou de renvoyer le dossier (migration 0137, repris du dossier papier V7). |
+| **Base légale** | ⚖️ *Consentement du candidat, qui remplit et envoie lui-même son dossier, ou intérêt légitime de l'association : à confirmer.* |
+| **Personnes concernées** | Les candidats de la commission Accompagnants (pas ceux d'EMPLOI). |
+| **Données** | Parcours choisis ; lieu de résidence ; projet professionnel, talents, attentes, besoins ; dernière entreprise, ancienneté, inscription à France Travail et fin de droits. **Facultatives**, et signalées comme telles à l'écran : date de naissance, situation familiale, enfants, revenus actuels. Signature de la charte (version, date). État du dossier, dates d'envoi et de validation, qui l'a validé, motif d'un renvoi. |
+| **Données sensibles** | ⚖️ *La situation financière (revenus, fin de droits) et familiale relève de la vie privée la plus intime, et le dossier révèle une difficulté professionnelle. Minimisation : ces champs sont facultatifs. À examiner avec le responsable de traitement.* |
+| **Destinataires** | Le candidat ; le pilote de son département ; le responsable de la commission et les administrateurs qui ont coché Accompagnants. Ni les autres membres, ni EMPLOI. |
+| **Sous-traitants** | Hostinger. |
+| **Transferts hors UE** | Aucun. |
+| **Durée de conservation** | ⚠️ *À fixer : le dossier suit le candidat tant qu'il a un compte (il part avec le compte supprimé) ; rien ne l'efface de lui-même à la fin de l'accompagnement.* |
+| **Sécurité** | Tables du schéma `accompagnants`, fermées (RLS sans policy, aucun droit pour `authenticated`) : on n'y accède que par des fonctions qui vérifient qui appelle. Le candidat ne change pas lui-même l'état de son dossier. |
+
 ## 5 bis. Les documents de la commission : compte rendu, affiche, affichette, CV anonyme
 
 | | |
