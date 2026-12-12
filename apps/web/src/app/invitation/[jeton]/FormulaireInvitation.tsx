@@ -16,7 +16,10 @@ export default function FormulaireInvitation({
   loge,
   role,
   inviteur,
+  adresseApi = '/api/invitations',
 }: {
+  /** La route qui reçoit la réponse : celle d'EMPLOI par défaut, ou celle d'ACCOMPAGNANTS. */
+  adresseApi?: string;
   jeton: string;
   email: string;
   loge: string | null;
@@ -33,7 +36,7 @@ export default function FormulaireInvitation({
     setErreur(null);
     setEnvoi(true);
     try {
-      const r = await fetch(`/api/invitations/${jeton}`, {
+      const r = await fetch(`${adresseApi}/${jeton}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ reponse, ...corps }),

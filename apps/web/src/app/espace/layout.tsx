@@ -23,11 +23,18 @@ import { referentCourant } from '@/lib/candidat';
 export default async function EspaceLayout({ children }: { children: React.ReactNode }) {
   const profil = await exigerProfil();
 
-  if (profil.role === 'chercheur') return <>{children}</>;
-
   // Cet espace est celui de la commission EMPLOI. Qui ne l'a pas repart vers
-  // les siennes : la base ne lui montrerait de toute façon rien (0132).
+  // les siennes : la base ne lui montrerait de toute façon rien (0132). Cela
+  // vaut aussi pour un compte « chercheur » ouvert pour ACCOMPAGNANTS seulement
+  // (0133) : la page d'un candidat d'EMPLOI ne le concerne pas.
   const commissions = await mesCommissions();
+  if (profil.role === 'chercheur') {
+    if (!commissions.includes('emploi') && commissions.includes('accompagnants')) {
+      redirect(destinationApresConnexion(profil.role, commissions));
+    }
+    return <>{children}</>;
+  }
+
   if (!commissions.includes('emploi')) {
     redirect(destinationApresConnexion(profil.role, commissions));
   }

@@ -1,6 +1,7 @@
 import { notFound, redirect } from 'next/navigation';
 import Barre from '@/components/Barre';
 import PanneauDeChantier from '@/components/PanneauDeChantier';
+import AccueilAccompagnants from '@/components/accompagnants/AccueilAccompagnants';
 import {
   cheminDeCommission,
   destinationApresConnexion,
@@ -37,7 +38,11 @@ export default async function AccueilDeCommission({ params }: { params: Parametr
 
   const profil = await exigerProfil();
   const commissions = await mesCommissions();
-  if ((profil.role !== 'referent' && profil.role !== 'admin') || !commissions.includes(code)) {
+  // ACCOMPAGNANTS reçoit aussi des comptes « chercheur » : les frères qu'elle
+  // invite (candidats, experts…) n'ont pas de rôle d'EMPLOI (0133). Seule la
+  // case de la commission compte.
+  const roleAdmis = code === 'accompagnants' || profil.role === 'referent' || profil.role === 'admin';
+  if (!roleAdmis || !commissions.includes(code)) {
     redirect(destinationApresConnexion(profil.role, commissions));
   }
 
@@ -49,21 +54,25 @@ export default async function AccueilDeCommission({ params }: { params: Parametr
           plusieurs commissions, cette page pour qui n'a que celle-ci. */}
       <Barre profil={profil} espace={libelle.toLowerCase()} accueil="/" />
 
-      <main className="chantier">
-        {etatDeCommission(code) === 'travaux' ? (
-          <>
-            <PanneauDeChantier />
-            <h1>En travaux</h1>
-            <p>La commission {libelle} n’est pas encore ouverte.</p>
-          </>
-        ) : (
-          <>
-            <h1>{libelle}</h1>
-            <p className="chantier-annonce">Ouverture prochaine</p>
-            <p>Cette commission est en cours de préparation. Elle ouvrira très bientôt.</p>
-          </>
-        )}
-      </main>
+      {code === 'accompagnants' ? (
+        <AccueilAccompagnants />
+      ) : (
+        <main className="chantier">
+          {etatDeCommission(code) === 'travaux' ? (
+            <>
+              <PanneauDeChantier />
+              <h1>En travaux</h1>
+              <p>La commission {libelle} n’est pas encore ouverte.</p>
+            </>
+          ) : (
+            <>
+              <h1>{libelle}</h1>
+              <p className="chantier-annonce">Ouverture prochaine</p>
+              <p>Cette commission est en cours de préparation. Elle ouvrira très bientôt.</p>
+            </>
+          )}
+        </main>
+      )}
     </>
   );
 }

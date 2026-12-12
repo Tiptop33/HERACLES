@@ -84,7 +84,8 @@ export const CHEMIN_DU_PORTAIL = '/portail';
  * Où atterrit quelqu'un une fois connecté.
  *
  *   * un compte de base ou un candidat : sa page, comme avant — les
- *     commissions sont celles des accompagnants ;
+ *     commissions sont celles des accompagnants ; sauf le compte ouvert
+ *     pour ACCOMPAGNANTS seulement, qui va à cette commission ;
  *   * une seule commission : on y entre directement ;
  *   * plusieurs : le portail, où l'on choisit ;
  *   * aucune : le portail aussi, qui le dit — plutôt qu'un écran d'EMPLOI
@@ -94,7 +95,14 @@ export function destinationApresConnexion(
   role: string | null | undefined,
   commissions: readonly Commission[],
 ): string {
-  if (role !== 'referent' && role !== 'admin') return '/espace/chercheur';
+  if (role !== 'referent' && role !== 'admin') {
+    // Un frère invité dans ACCOMPAGNANTS seulement (migration 0133) n'a pas
+    // EMPLOI : il ne doit jamais tomber sur la page d'un candidat d'EMPLOI.
+    if (commissions.includes('accompagnants') && !commissions.includes('emploi')) {
+      return cheminDeCommission('accompagnants');
+    }
+    return '/espace/chercheur';
+  }
   if (commissions.length === 1) return cheminDeCommission(commissions[0]);
   return CHEMIN_DU_PORTAIL;
 }

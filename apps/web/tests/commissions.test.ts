@@ -64,6 +64,13 @@ describe('destinationApresConnexion', () => {
     expect(destinationApresConnexion(undefined, [])).toBe('/espace/chercheur');
   });
 
+  it('envoie dans ACCOMPAGNANTS le frère qui n’a que cette commission, jamais sur la page d’un candidat d’EMPLOI', () => {
+    expect(destinationApresConnexion('chercheur', ['accompagnants'])).toBe('/commission/accompagnants');
+    expect(destinationApresConnexion(undefined, ['accompagnants'])).toBe('/commission/accompagnants');
+    // Avec EMPLOI aussi, rien ne change pour le candidat d'EMPLOI.
+    expect(destinationApresConnexion('chercheur', ['emploi', 'accompagnants'])).toBe('/espace/chercheur');
+  });
+
   it('fait entrer directement dans une commission unique', () => {
     expect(destinationApresConnexion('referent', ['emploi'])).toBe('/espace/accueil');
     expect(destinationApresConnexion('admin', ['emploi'])).toBe('/espace/accueil');
