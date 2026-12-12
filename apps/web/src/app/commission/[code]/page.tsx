@@ -13,6 +13,7 @@ import { mesCommissions } from '@/lib/commissions-serveur';
 import { exigerProfil } from '@/lib/profil';
 
 type Parametres = Promise<{ code: string }>;
+type Recherche = Promise<{ retirer?: string; retrait?: string }>;
 
 export async function generateMetadata({ params }: { params: Parametres }) {
   const { code } = await params;
@@ -30,8 +31,15 @@ export async function generateMetadata({ params }: { params: Parametres }) {
  * repart vers les siennes — sans apprendre si celle-ci existe ou non pour
  * d'autres : la page répond la même chose à tout code qu'on n'a pas.
  */
-export default async function AccueilDeCommission({ params }: { params: Parametres }) {
+export default async function AccueilDeCommission({
+  params,
+  searchParams,
+}: {
+  params: Parametres;
+  searchParams: Recherche;
+}) {
   const { code } = await params;
+  const { retirer, retrait } = await searchParams;
   if (!estCommission(code)) notFound();
   // EMPLOI a son propre espace, là où il a toujours été.
   if (code === 'emploi') redirect(cheminDeCommission('emploi'));
@@ -55,7 +63,7 @@ export default async function AccueilDeCommission({ params }: { params: Parametr
       <Barre profil={profil} espace={libelle.toLowerCase()} accueil="/" />
 
       {code === 'accompagnants' ? (
-        <AccueilAccompagnants />
+        <AccueilAccompagnants retirer={retirer} retrait={retrait} />
       ) : (
         <main className="chantier">
           {etatDeCommission(code) === 'travaux' ? (

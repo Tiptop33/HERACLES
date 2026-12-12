@@ -115,3 +115,9 @@ celles d'Emploi. Migration 0133 :
 - **Un frère qui a déjà un compte** reçoit la commission tout de suite et un courriel le prévient.
 - **L'accueil** `/commission/accompagnants` montre le formulaire et la liste des membres à qui peut
   inviter ; aux autres, l'annonce « Ouverture prochaine », comme avant.
+- **Retirer un frère** (migration 0134) : la corbeille d'une ligne du cadre « Membres de la
+  commission » ouvre une fenêtre de confirmation. Mêmes droits que pour inviter ; personne ne se
+  retire soi-même. Le rôle part ; s'il n'en reste aucun, la case Accompagnants part, **et elle
+  seule** : le compte et ses autres commissions restent. Un compte qui n'avait que les
+  Accompagnants est gardé, sans accès (décision de Ludo, 12 décembre 2026) ; une nouvelle
+  invitation le fait revenir. La même corbeille annule une invitation en attente.
