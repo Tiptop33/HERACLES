@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { appliquerLeFond } from '@/lib/fond-d-ecran';
+import { EVENEMENT_PHOTO } from './FreresConnectes';
 
 /**
  * L'onglet « Paramètres », tout en bas du menu de la commission ACCOMPAGNANTS,
@@ -10,8 +11,10 @@ import { appliquerLeFond } from '@/lib/fond-d-ecran';
  * La fenêtre est flottante, non modale et déplaçable par sa barre de titre,
  * comme « Inviter un frère ». Elle est coupée en deux verticalement :
  *
- *   * à gauche, les rubriques — pour l'instant « Fond d'écran » ;
- *   * à droite, le réglage de la rubrique : « Clair » ou « Sombre ».
+ *   * à gauche, les rubriques : « Fond d'écran », et pour un frère « Ma
+ *     photo », celle que les autres frères voient sous le logo du menu ;
+ *   * à droite, le réglage de la rubrique : « Clair » ou « Sombre », ou la
+ *     photo à choisir ou retirer.
  *
  * Le choix s'applique au clic, sans bouton « Appliquer » : c'est le réglage
  * « Fond d'écran » qui existe déjà dans HERACLES (`lib/fond-d-ecran.ts`), un
@@ -27,8 +30,7 @@ const LARGEUR = 480;
 /** L'écart minimal avec les bords de l'écran. */
 const MARGE = 16;
 
-/** Les rubriques de la colonne de gauche. Une seule pour l'instant. */
-const RUBRIQUES = [{ code: 'fond', libelle: 'Fond d’écran' }] as const;
+type Rubrique = 'fond' | 'photo';
 
 /** La position, ramenée dans l'écran : la fenêtre y reste entière. */
 function bornee(p: Position, largeur: number, hauteur: number): Position {
@@ -47,8 +49,18 @@ function themeActuel(): Theme {
   return window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'sombre' : 'clair';
 }
 
-export default function ParametresAccompagnants() {
+export default function ParametresAccompagnants({
+  moi,
+}: {
+  /** Le compte du frère connecté ; absent pour un candidat. */ moi?: string;
+}) {
   const [ouverte, setOuverte] = useState(false);
+  const [rubrique, setRubrique] = useState<Rubrique>('fond');
+  const [aPhoto, setAPhoto] = useState(true);
+  const [version, setVersion] = useState(0);
+  const [photoEnCours, setPhotoEnCours] = useState(false);
+  const [erreurPhoto, setErreurPhoto] = useState<string | null>(null);
+  const selecteur = useRef<HTMLInputElement>(null);
   const [position, setPosition] = useState<Position>({ x: MARGE, y: 80 });
   const [theme, setTheme] = useState<Theme>('clair');
 
@@ -119,6 +131,50 @@ export default function ParametresAccompagnants() {
     appliquerLeFond(nouveau);
   }
 
+  // La photo : déposée dès qu'elle est choisie, sans bouton « Enregistrer ».
+  async function changerPhoto(requete: Promise<Response>) {
+    setPhotoEnCours(true);
+    setErreurPhoto(null);
+    try {
+      const r = await requete;
+      const resultat = await r.json().catch(() => ({}));
+      if (!r.ok) {
+        setErreurPhoto(resultat.erreur ?? 'L’opération a échoué. Réessayez.');
+        return false;
+      }
+      setVersion(Date.now());
+      window.dispatchEvent(new Event(EVENEMENT_PHOTO));
+      return true;
+    } catch {
+      setErreurPhoto('La connexion au serveur a échoué. Réessayez.');
+      return false;
+    } finally {
+      setPhotoEnCours(false);
+    }
+  }
+
+  function deposerPhoto(fichier: File | undefined) {
+    if (!fichier) return;
+    if (fichier.size > 2 * 1024 * 1024) {
+      setErreurPhoto('La photo dépasse 2 Mo.');
+      return;
+    }
+    const corps = new FormData();
+    corps.set('photo', fichier);
+    changerPhoto(fetch('/api/accompagnants/photo', { method: 'POST', body: corps })).then(
+      (ok) => ok && setAPhoto(true),
+    );
+  }
+
+  function retirerPhoto() {
+    changerPhoto(fetch('/api/accompagnants/photo', { method: 'DELETE' })).then((ok) => ok && setAPhoto(false));
+  }
+
+  const rubriques: { code: Rubrique; libelle: string }[] = [
+    { code: 'fond', libelle: 'Fond d’écran' },
+    ...(moi ? [{ code: 'photo' as const, libelle: 'Ma photo' }] : []),
+  ];
+
   return (
     <>
       <button
@@ -156,28 +212,94 @@ export default function ParametresAccompagnants() {
 
           <div className="fenetre-parametres-corps">
             <ul className="fenetre-parametres-rubriques" aria-label="Rubriques">
-              {RUBRIQUES.map((r) => (
-                <li key={r.code} className="fenetre-parametres-rubrique fenetre-parametres-rubrique--courante">
-                  {r.libelle}
+              {rubriques.map((r) => (
+                <li key={r.code}>
+                  <button
+                    type="button"
+                    className={`fenetre-parametres-rubrique${
+                      rubrique === r.code ? ' fenetre-parametres-rubrique--courante' : ''
+                    }`}
+                    aria-pressed={rubrique === r.code}
+                    onClick={() => setRubrique(r.code)}
+                  >
+                    {r.libelle}
+                  </button>
                 </li>
               ))}
             </ul>
 
-            <fieldset className="fenetre-parametres-reglage">
-              <legend className="visuellement-cache">Fond d’écran</legend>
-              {(['clair', 'sombre'] as const).map((valeur) => (
-                <label key={valeur} className="fenetre-parametres-option">
-                  <input
-                    type="radio"
-                    name="accompagnants-fond"
-                    value={valeur}
-                    checked={theme === valeur}
-                    onChange={() => choisir(valeur)}
-                  />
-                  {valeur === 'clair' ? 'Clair' : 'Sombre'}
-                </label>
-              ))}
-            </fieldset>
+            {rubrique === 'fond' || !moi ? (
+              <fieldset className="fenetre-parametres-reglage">
+                <legend className="visuellement-cache">Fond d’écran</legend>
+                {(['clair', 'sombre'] as const).map((valeur) => (
+                  <label key={valeur} className="fenetre-parametres-option">
+                    <input
+                      type="radio"
+                      name="accompagnants-fond"
+                      value={valeur}
+                      checked={theme === valeur}
+                      onChange={() => choisir(valeur)}
+                    />
+                    {valeur === 'clair' ? 'Clair' : 'Sombre'}
+                  </label>
+                ))}
+              </fieldset>
+            ) : (
+              <div className="fenetre-parametres-reglage">
+                <div className="fenetre-parametres-photo">
+                  {aPhoto ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={`/api/accompagnants/photo/${moi}?v=${version}`}
+                      alt="Votre photo"
+                      width={72}
+                      height={72}
+                      onError={() => setAPhoto(false)}
+                    />
+                  ) : (
+                    <span className="maigre">Pas de photo : les frères voient vos initiales.</span>
+                  )}
+                </div>
+                <input
+                  ref={selecteur}
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  className="visuellement-cache"
+                  tabIndex={-1}
+                  aria-hidden="true"
+                  onChange={(e) => {
+                    deposerPhoto(e.target.files?.[0]);
+                    e.target.value = '';
+                  }}
+                />
+                <span className="accompagnants-gestes">
+                  <button
+                    type="button"
+                    className="bouton bouton--petit"
+                    onClick={() => selecteur.current?.click()}
+                    disabled={photoEnCours}
+                  >
+                    {photoEnCours ? 'Envoi…' : aPhoto ? 'Changer' : 'Choisir une photo'}
+                  </button>
+                  {aPhoto && (
+                    <button
+                      type="button"
+                      className="bouton bouton--petit bouton--danger"
+                      onClick={retirerPhoto}
+                      disabled={photoEnCours}
+                    >
+                      Retirer
+                    </button>
+                  )}
+                </span>
+                <p className="aide">JPEG, PNG ou WebP, 2 Mo au plus. Seuls les frères de la commission la voient.</p>
+                {erreurPhoto && (
+                  <p className="erreur" role="alert">
+                    {erreurPhoto}
+                  </p>
+                )}
+              </div>
+            )}
           </div>
         </div>
       )}

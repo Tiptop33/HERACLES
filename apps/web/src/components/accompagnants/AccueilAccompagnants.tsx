@@ -9,9 +9,11 @@ import {
 import Link from 'next/link';
 import { Corbeille } from '@/components/Icones';
 import { cheminMascaron } from '@/lib/logo';
+import { supabaseServer } from '@/lib/supabase-server';
 import FenetreDEffacement from './FenetreDEffacement';
 import FenetreDeRetrait from './FenetreDeRetrait';
 import InviterUnFrere from './InviterUnFrere';
+import FreresConnectes from './FreresConnectes';
 import ParametresAccompagnants from './ParametresAccompagnants';
 import OngletDossiers from './dossier/OngletDossiers';
 import OngletMonDossier from './dossier/OngletMonDossier';
@@ -98,6 +100,9 @@ export default async function AccueilAccompagnants({
 
   const peutInviter = roles.length > 0;
   const estCandidat = mesRoles.some((r) => r.role === 'candidat');
+  // Un frère : tout rôle autre que candidat, ou qui dirige la commission. Lui
+  // seul voit les frères connectés et pose sa photo (0139).
+  const estFrere = mesRoles.some((r) => (r.role !== null && r.role !== 'candidat') || r.dirige);
 
   if (!peutInviter && !estCandidat) {
     return (
@@ -111,6 +116,12 @@ export default async function AccueilAccompagnants({
       </>
     );
   }
+
+  const supabase = await supabaseServer();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  const moi = user?.id;
 
   // Les onglets du menu, selon ce que la personne est dans la commission.
   const ONGLETS = [
@@ -141,6 +152,9 @@ export default async function AccueilAccompagnants({
             <img src={cheminMascaron} alt="OAF — Œuvre d’Assistance Fraternelle" width={180} height={180} />
           </div>
         )}
+        {/* Les frères connectés, en photo, sous le logo et au-dessus du
+            premier onglet (demande de Ludo, 12 décembre 2026). */}
+        {estFrere && <FreresConnectes />}
         {ONGLETS.map((o) => (
           <Link
             key={o.code}
@@ -153,7 +167,7 @@ export default async function AccueilAccompagnants({
         ))}
         {/* « Paramètres », tout en bas du menu (demande de Ludo, 12 décembre
             2026) : il ouvre la fenêtre du fond d'écran, clair ou sombre. */}
-        <ParametresAccompagnants />
+        <ParametresAccompagnants moi={estFrere ? moi : undefined} />
       </nav>
 
       <div className="accompagnants-corps">

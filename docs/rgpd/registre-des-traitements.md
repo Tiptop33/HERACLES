@@ -194,6 +194,20 @@ traitements.
 | **Durée de conservation** | ⚠️ *À fixer : le dossier suit le candidat tant qu'il a un compte (il part avec le compte supprimé) ; rien ne l'efface de lui-même à la fin de l'accompagnement.* |
 | **Sécurité** | Tables du schéma `accompagnants`, fermées (RLS sans policy, aucun droit pour `authenticated`) : on n'y accède que par des fonctions qui vérifient qui appelle. Le candidat ne change pas lui-même l'état de son dossier. CV et lettre : seau privé `accompagnants`, distinct du seau `documents` d'EMPLOI, sans aucune policy ; le serveur y dépose sous un chemin qu'il fixe, après que la base a vérifié que le dossier est celui du candidat et encore modifiable ; il ne les sert qu'après `accompagnants_piece_a_ouvrir()` (le candidat, le pilote du département, qui dirige la commission), jamais par une adresse signée. Le format est lu dans les octets du fichier ; une pièce remplacée ou retirée quitte le seau. |
 
+## 5 sexies. La commission Accompagnants : frères connectés et photo
+
+| | |
+| --- | --- |
+| **Finalité** | Montrer aux frères de la commission lesquels d'entre eux sont en ligne (demande du 12 décembre 2026), avec leur photo ou leurs initiales (migration 0139). |
+| **Base légale** | ⚖️ *Intérêt légitime de l'association (coordination entre bénévoles) ; la photo est déposée volontairement par le frère, qui peut la retirer : à confirmer.* |
+| **Personnes concernées** | Les frères de la commission Accompagnants (responsable, pilote, parrain, coach, expert, administrateur qui a la case). **Pas les candidats.** |
+| **Données** | Instant du dernier signe de vie dans l'espace de la commission (une ligne par frère, écrasée à chaque minute) ; photo facultative. Prénom et nom affichés au survol. |
+| **Destinataires** | Les autres frères de la commission. Ni les candidats, ni EMPLOI. |
+| **Sous-traitants** | Hostinger. |
+| **Transferts hors UE** | Aucun. |
+| **Durée de conservation** | La présence : une seule valeur par frère, remplacée à chaque visite ; ⚠️ *elle reste en base après la dernière visite (elle part avec le compte)*. La photo : jusqu'à ce que le frère la retire ou que son compte soit supprimé. |
+| **Sécurité** | Tables `accompagnants.presence` et `accompagnants.photo` fermées ; fonctions qui vérifient que l'appelant est un frère. Photo dans le seau privé `accompagnants`, servie par une route qui demande d'abord le droit à la base, jamais par une adresse signée ; format lu dans les octets. |
+
 ## 5 bis. Les documents de la commission : compte rendu, affiche, affichette, CV anonyme
 
 | | |
