@@ -102,10 +102,11 @@ celles d'Emploi. Migration 0133 :
   `public.accompagnants_*`, qui portent chacune leur contrôle. Le seul point commun avec Emploi est
   le compte (`profil`) et sa case de commission (`profil_commission`).
 - **Des rôles propres à la commission** (`accompagnants.membre`) : responsable, pilote,
-  accompagnant, expert, candidat, avec un département. Ils ne changent rien à `profil.role`.
+  parrain, coach, expert, candidat, avec un département. Ils ne changent rien à `profil.role`.
 - **Qui invite** : le responsable, et un administrateur qui a coché Accompagnants (pour nommer le
-  premier responsable) : tout rôle, tout département. Un pilote : accompagnant, expert, candidat,
-  dans son département. Validé par Ludo le 12 décembre 2026.
+  premier responsable) : tout rôle, tout département. Un pilote : parrain, coach, expert,
+  candidat, dans son département. Parrain et coach sont deux rôles distincts (Ludo, même jour) ;
+  le parrain de cette commission n'a rien à voir avec celui d'Emploi. Validé par Ludo le 12 décembre 2026.
 - **Un frère sans compte** reçoit un lien (`/invitation-accompagnants/<jeton>`, 7 jours, une
   fois). Son compte naît **sans Emploi** : un garde devant `profil_commission` l'écarte, sans
   toucher aux fonctions de 0132. Il arrive dans `/commission/accompagnants`, jamais sur la page

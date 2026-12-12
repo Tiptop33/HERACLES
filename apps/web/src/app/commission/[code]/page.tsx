@@ -1,24 +1,22 @@
-import { notFound, redirect } from "next/navigation";
-import Barre from "@/components/Barre";
-import PanneauDeChantier from "@/components/PanneauDeChantier";
-import AccueilAccompagnants from "@/components/accompagnants/AccueilAccompagnants";
+import { notFound, redirect } from 'next/navigation';
+import Barre from '@/components/Barre';
+import PanneauDeChantier from '@/components/PanneauDeChantier';
+import AccueilAccompagnants from '@/components/accompagnants/AccueilAccompagnants';
 import {
   cheminDeCommission,
   destinationApresConnexion,
   estCommission,
   etatDeCommission,
   libelleDeCommission,
-} from "@/lib/commissions";
-import { mesCommissions } from "@/lib/commissions-serveur";
-import { exigerProfil } from "@/lib/profil";
+} from '@/lib/commissions';
+import { mesCommissions } from '@/lib/commissions-serveur';
+import { exigerProfil } from '@/lib/profil';
 
 type Parametres = Promise<{ code: string }>;
 
 export async function generateMetadata({ params }: { params: Parametres }) {
   const { code } = await params;
-  return {
-    title: `${estCommission(code) ? libelleDeCommission(code) : "Commission"} — HERACLES`,
-  };
+  return { title: `${estCommission(code) ? libelleDeCommission(code) : 'Commission'} — HERACLES` };
 }
 
 /**
@@ -32,25 +30,18 @@ export async function generateMetadata({ params }: { params: Parametres }) {
  * repart vers les siennes — sans apprendre si celle-ci existe ou non pour
  * d'autres : la page répond la même chose à tout code qu'on n'a pas.
  */
-export default async function AccueilDeCommission({
-  params,
-}: {
-  params: Parametres;
-}) {
+export default async function AccueilDeCommission({ params }: { params: Parametres }) {
   const { code } = await params;
   if (!estCommission(code)) notFound();
   // EMPLOI a son propre espace, là où il a toujours été.
-  if (code === "emploi") redirect(cheminDeCommission("emploi"));
+  if (code === 'emploi') redirect(cheminDeCommission('emploi'));
 
   const profil = await exigerProfil();
   const commissions = await mesCommissions();
   // ACCOMPAGNANTS reçoit aussi des comptes « chercheur » : les frères qu'elle
   // invite (candidats, experts…) n'ont pas de rôle d'EMPLOI (0133). Seule la
   // case de la commission compte.
-  const roleAdmis =
-    code === "accompagnants" ||
-    profil.role === "referent" ||
-    profil.role === "admin";
+  const roleAdmis = code === 'accompagnants' || profil.role === 'referent' || profil.role === 'admin';
   if (!roleAdmis || !commissions.includes(code)) {
     redirect(destinationApresConnexion(profil.role, commissions));
   }
@@ -63,11 +54,11 @@ export default async function AccueilDeCommission({
           plusieurs commissions, cette page pour qui n'a que celle-ci. */}
       <Barre profil={profil} espace={libelle.toLowerCase()} accueil="/" />
 
-      {code === "accompagnants" ? (
+      {code === 'accompagnants' ? (
         <AccueilAccompagnants />
       ) : (
         <main className="chantier">
-          {etatDeCommission(code) === "travaux" ? (
+          {etatDeCommission(code) === 'travaux' ? (
             <>
               <PanneauDeChantier />
               <h1>En travaux</h1>
@@ -77,10 +68,7 @@ export default async function AccueilDeCommission({
             <>
               <h1>{libelle}</h1>
               <p className="chantier-annonce">Ouverture prochaine</p>
-              <p>
-                Cette commission est en cours de préparation. Elle ouvrira très
-                bientôt.
-              </p>
+              <p>Cette commission est en cours de préparation. Elle ouvrira très bientôt.</p>
             </>
           )}
         </main>

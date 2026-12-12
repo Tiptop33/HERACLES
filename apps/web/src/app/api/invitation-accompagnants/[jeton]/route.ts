@@ -1,19 +1,19 @@
-import { NextResponse } from "next/server";
-import { z } from "zod";
-import { supabaseServer } from "@/lib/supabase-server";
-import { supabaseAdmin } from "@/lib/supabase-admin";
-import { empreinte } from "@/lib/invitation";
-import { lireInvitationAccompagnants } from "@/lib/accompagnants-serveur";
-import { premiereFaute } from "@/lib/motdepasse";
-import { jeMeConnecte } from "@/lib/presence";
-import { monAccueil } from "@/lib/commissions-serveur";
+import { NextResponse } from 'next/server';
+import { z } from 'zod';
+import { supabaseServer } from '@/lib/supabase-server';
+import { supabaseAdmin } from '@/lib/supabase-admin';
+import { empreinte } from '@/lib/invitation';
+import { lireInvitationAccompagnants } from '@/lib/accompagnants-serveur';
+import { premiereFaute } from '@/lib/motdepasse';
+import { jeMeConnecte } from '@/lib/presence';
+import { monAccueil } from '@/lib/commissions-serveur';
 
-const Reponse = z.discriminatedUnion("reponse", [
-  z.object({ reponse: z.literal("refuser") }),
+const Reponse = z.discriminatedUnion('reponse', [
+  z.object({ reponse: z.literal('refuser') }),
   z.object({
-    reponse: z.literal("accepter"),
-    prenom: z.string().trim().min(1, "Le prénom est requis.").max(80),
-    nom: z.string().trim().min(1, "Le nom est requis.").max(80),
+    reponse: z.literal('accepter'),
+    prenom: z.string().trim().min(1, 'Le prénom est requis.').max(80),
+    nom: z.string().trim().min(1, 'Le nom est requis.').max(80),
     motDePasse: z.string().min(1),
   }),
 ]);
@@ -24,10 +24,7 @@ const Reponse = z.discriminatedUnion("reponse", [
  * identifie, et le compte visé est celui que porte l'invitation, jamais celui
  * que demanderait le navigateur.
  */
-export async function POST(
-  requete: Request,
-  { params }: { params: Promise<{ jeton: string }> },
-) {
+export async function POST(requete: Request, { params }: { params: Promise<{ jeton: string }> }) {
   const { jeton } = await params;
 
   const lu = Reponse.safeParse(await requete.json().catch(() => null));
@@ -35,8 +32,8 @@ export async function POST(
     const souci = lu.error.issues[0];
     return NextResponse.json(
       {
-        erreur: souci?.message ?? "Formulaire invalide.",
-        champ: typeof souci?.path?.[0] === "string" ? souci.path[0] : null,
+        erreur: souci?.message ?? 'Formulaire invalide.',
+        champ: typeof souci?.path?.[0] === 'string' ? souci.path[0] : null,
       },
       { status: 400 },
     );
@@ -44,72 +41,53 @@ export async function POST(
 
   const invitation = await lireInvitationAccompagnants(jeton);
   if (!invitation || !invitation.valable) {
-    return NextResponse.json(
-      { erreur: "Cette invitation n'est plus valable." },
-      { status: 410 },
-    );
+    return NextResponse.json({ erreur: "Cette invitation n'est plus valable." }, { status: 410 });
   }
 
   const admin = supabaseAdmin();
 
-  if (lu.data.reponse === "refuser") {
-    await admin.rpc("accompagnants_refuser_invitation", {
+  if (lu.data.reponse === 'refuser') {
+    await admin.rpc('accompagnants_refuser_invitation', {
       empreinte: empreinte(jeton),
     });
-    return NextResponse.json({ ok: true, redirection: "/connexion" });
+    return NextResponse.json({ ok: true, redirection: '/connexion' });
   }
 
   const faute = premiereFaute(lu.data.motDePasse);
-  if (faute)
-    return NextResponse.json(
-      { erreur: faute, champ: "motDePasse" },
-      { status: 400 },
-    );
+  if (faute) return NextResponse.json({ erreur: faute, champ: 'motDePasse' }, { status: 400 });
 
-  const { data: compte } = await admin.rpc("compte_par_email", {
+  const { data: compte } = await admin.rpc('compte_par_email', {
     adresse: invitation.email,
   });
   if (!compte) {
-    return NextResponse.json(
-      { erreur: "Le compte lié à cette invitation est introuvable." },
-      { status: 409 },
-    );
+    return NextResponse.json({ erreur: 'Le compte lié à cette invitation est introuvable.' }, { status: 409 });
   }
 
-  const { error: souciMotDePasse } = await admin.auth.admin.updateUserById(
-    compte as string,
-    {
-      password: lu.data.motDePasse,
-      email_confirm: true,
-    },
-  );
+  const { error: souciMotDePasse } = await admin.auth.admin.updateUserById(compte as string, {
+    password: lu.data.motDePasse,
+    email_confirm: true,
+  });
   if (souciMotDePasse) {
     return NextResponse.json(
       {
         erreur: "Le mot de passe n'a pas pu être enregistré.",
-        champ: "motDePasse",
+        champ: 'motDePasse',
       },
       { status: 400 },
     );
   }
 
-  const { error: souci } = await admin.rpc(
-    "accompagnants_accepter_invitation",
-    {
-      empreinte: empreinte(jeton),
-      compte,
-      prenom_donne: lu.data.prenom,
-      nom_donne: lu.data.nom,
-    },
-  );
+  const { error: souci } = await admin.rpc('accompagnants_accepter_invitation', {
+    empreinte: empreinte(jeton),
+    compte,
+    prenom_donne: lu.data.prenom,
+    nom_donne: lu.data.nom,
+  });
   if (souci) {
-    return NextResponse.json(
-      { erreur: "Cette invitation ne correspond pas à ce compte." },
-      { status: 403 },
-    );
+    return NextResponse.json({ erreur: 'Cette invitation ne correspond pas à ce compte.' }, { status: 403 });
   }
 
-  await admin.rpc("retenir_mot_de_passe", {
+  await admin.rpc('retenir_mot_de_passe', {
     compte,
     clair: lu.data.motDePasse,
   });
@@ -123,10 +101,7 @@ export async function POST(
 
   // Le rôle d'EMPLOI du compte (`chercheur` pour un compte né ici) et ses
   // commissions décident de l'arrivée : ACCOMPAGNANTS, s'il n'a qu'elle.
-  const { data: profil } = await supabase
-    .from("profil")
-    .select("role")
-    .maybeSingle();
+  const { data: profil } = await supabase.from('profil').select('role').maybeSingle();
   return NextResponse.json({
     ok: true,
     redirection: await monAccueil(profil?.role),

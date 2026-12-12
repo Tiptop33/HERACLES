@@ -12,7 +12,7 @@
 --     entrent. Il n'est pas exposé à l'API ; on n'y passe que par les
 --     fonctions ci-dessous, qui portent chacune leur contrôle ;
 --   * `accompagnants.membre` : le rôle d'un compte DANS la commission
---     (responsable, pilote, accompagnant, expert, candidat) et son
+--     (responsable, pilote, parrain, coach, expert, candidat) et son
 --     département. Le rôle d'EMPLOI (`profil.role`) n'y joue aucun rôle ;
 --   * `accompagnants.invitation` : même principe que `public.invitation`
 --     (0009), jeton jamais stocké, seule son empreinte l'est ;
@@ -25,7 +25,11 @@
 --   * le responsable de la commission, et un administrateur d'HERACLES qui a
 --     coché ACCOMPAGNANTS (pour nommer le premier responsable) : tout rôle,
 --     tout département ;
---   * un pilote : accompagnant, expert ou candidat, dans SON département.
+--   * un pilote : parrain, coach, expert ou candidat, dans SON département.
+--
+-- « parrain » et « coach » sont deux rôles distincts (décision de Ludo, 12 décembre
+-- 2026). Le parrain de cette commission n'est pas celui d'EMPLOI : autre
+-- schéma, autre table, aucun lien entre les deux.
 
 -- ---------------------------------------------------------------------------
 -- 1. Le schéma, fermé
@@ -38,7 +42,7 @@ do $$
 begin
   if not exists (select 1 from pg_type t join pg_namespace n on n.oid = t.typnamespace
                   where t.typname = 'role' and n.nspname = 'accompagnants') then
-    create type accompagnants.role as enum ('responsable', 'pilote', 'accompagnant', 'expert', 'candidat');
+    create type accompagnants.role as enum ('responsable', 'pilote', 'parrain', 'coach', 'expert', 'candidat');
   end if;
 end
 $$;
@@ -132,7 +136,7 @@ $$;
 create or replace function accompagnants.peut_inviter(compte uuid, role_vise accompagnants.role, dep text)
 returns boolean language sql stable security definer set search_path = public as $$
   select accompagnants.dirige(compte)
-      or (role_vise in ('accompagnant', 'expert', 'candidat') and accompagnants.pilote_de(compte, dep))
+      or (role_vise in ('parrain', 'coach', 'expert', 'candidat') and accompagnants.pilote_de(compte, dep))
 $$;
 
 -- Donne la commission et le rôle. Interne : appelée par les fonctions ci-dessous.

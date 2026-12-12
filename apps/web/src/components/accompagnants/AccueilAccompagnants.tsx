@@ -1,20 +1,13 @@
-import {
-  ceQueJePeuxInviter,
-  LIBELLE_ROLE_ACCOMPAGNANTS,
-  libelleDepartement,
-} from "@/lib/accompagnants";
-import {
-  membresVisibles,
-  mesRolesAccompagnants,
-} from "@/lib/accompagnants-serveur";
-import InviterUnFrere from "./InviterUnFrere";
+import { ceQueJePeuxInviter, LIBELLE_ROLE_ACCOMPAGNANTS, libelleDepartement } from '@/lib/accompagnants';
+import { membresVisibles, mesRolesAccompagnants } from '@/lib/accompagnants-serveur';
+import InviterUnFrere from './InviterUnFrere';
 
 const dateFr = (iso: string) =>
-  new Date(iso).toLocaleDateString("fr-FR", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-    timeZone: "Europe/Paris",
+  new Date(iso).toLocaleDateString('fr-FR', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'Europe/Paris',
   });
 
 /**
@@ -35,10 +28,7 @@ export default async function AccueilAccompagnants() {
       <main className="chantier">
         <h1>Accompagnants</h1>
         <p className="chantier-annonce">Ouverture prochaine</p>
-        <p>
-          Cette commission est en cours de préparation. Elle ouvrira très
-          bientôt.
-        </p>
+        <p>Cette commission est en cours de préparation. Elle ouvrira très bientôt.</p>
       </main>
     );
   }
@@ -68,19 +58,13 @@ export default async function AccueilAccompagnants() {
               </thead>
               <tbody>
                 {membres.map((m) => (
-                  <tr
-                    key={`${m.email}-${m.role}-${m.departement ?? ""}-${m.etat}`}
-                  >
-                    <td>
-                      {[m.prenom, m.nom].filter(Boolean).join(" ") || "—"}
-                    </td>
+                  <tr key={`${m.email}-${m.role}-${m.departement ?? ''}-${m.etat}`}>
+                    <td>{[m.prenom, m.nom].filter(Boolean).join(' ') || '—'}</td>
                     <td>{m.email}</td>
                     <td>{LIBELLE_ROLE_ACCOMPAGNANTS[m.role]}</td>
                     <td>{libelleDepartement(m.departement)}</td>
                     <td>
-                      {m.etat === "membre"
-                        ? `Membre depuis le ${dateFr(m.depuis)}`
-                        : `Invité le ${dateFr(m.depuis)}`}
+                      {m.etat === 'membre' ? `Membre depuis le ${dateFr(m.depuis)}` : `Invité le ${dateFr(m.depuis)}`}
                     </td>
                   </tr>
                 ))}

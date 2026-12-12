@@ -90,6 +90,14 @@ exception when invalid_parameter_value then null;
 end
 $$;
 
+\echo '— parrain et coach sont deux rôles, que le pilote donne dans son département'
+select public.verifier(
+  (select compte from public.accompagnants_inviter(:'pilote', 'coach-0133@example.org', 'Céline', 'Coach',
+                                                   'coach', '33', 'empreinte-0133-8')) is null
+  and (select compte from public.accompagnants_inviter(:'pilote', 'parrain-0133@example.org', 'Pierre', 'Parrain',
+                                                   'parrain', '33', 'empreinte-0133-9')) is null,
+  'le pilote invite un coach et un parrain');
+
 \echo '— le lien : lu, puis accepté ; le compte n a pas EMPLOI'
 select public.verifier(
   (select valable and role = 'candidat' and departement = '33' and invite_par_nom = 'Paul Pilote'
@@ -151,8 +159,8 @@ begin;
     (select count(*) from public.accompagnants_mes_roles() where role = 'pilote' and departement = '33' and not dirige) = 1,
     'le pilote lit son rôle');
   select public.verifier(
-    (select count(*) from public.accompagnants_membres()) = 2,
-    'le pilote voit les membres de son département (lui-même et le candidat)');
+    (select count(*) from public.accompagnants_membres()) = 4,
+    'le pilote voit son département : lui-même, le candidat, et les invitations du coach et du parrain');
 commit;
 begin;
   set local role authenticated;

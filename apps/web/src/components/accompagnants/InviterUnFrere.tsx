@@ -1,13 +1,13 @@
-"use client";
+'use client';
 
-import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRouter } from 'next/navigation';
+import { useState } from 'react';
 import {
   DEPARTEMENTS_ACCOMPAGNANTS,
   LIBELLE_ROLE_ACCOMPAGNANTS,
   type DepartementAccompagnants,
   type RoleAccompagnants,
-} from "@/lib/accompagnants";
+} from '@/lib/accompagnants';
 
 /**
  * Inviter un frère dans la commission ACCOMPAGNANTS. Les rôles et les
@@ -22,9 +22,7 @@ export default function InviterUnFrere({
   departements: DepartementAccompagnants[];
 }) {
   const router = useRouter();
-  const [role, setRole] = useState<RoleAccompagnants>(
-    roles.includes("candidat") ? "candidat" : roles[0],
-  );
+  const [role, setRole] = useState<RoleAccompagnants>(roles.includes('candidat') ? 'candidat' : roles[0]);
   const [envoi, setEnvoi] = useState(false);
   const [retour, setRetour] = useState<{
     ok: boolean;
@@ -39,18 +37,15 @@ export default function InviterUnFrere({
     setEnvoi(true);
     setRetour(null);
     try {
-      const r = await fetch("/api/accompagnants/invitations", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
+      const r = await fetch('/api/accompagnants/invitations', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          prenom: String(champs.get("prenom") ?? ""),
-          nom: String(champs.get("nom") ?? ""),
-          email: String(champs.get("email") ?? ""),
+          prenom: String(champs.get('prenom') ?? ''),
+          nom: String(champs.get('nom') ?? ''),
+          email: String(champs.get('email') ?? ''),
           role,
-          departement:
-            role === "responsable"
-              ? null
-              : String(champs.get("departement") ?? ""),
+          departement: role === 'responsable' ? null : String(champs.get('departement') ?? ''),
         }),
       });
       const resultat = await r.json().catch(() => ({}));
@@ -64,45 +59,42 @@ export default function InviterUnFrere({
       }
       setRetour({
         ok: true,
-        message: resultat.message ?? "Invitation envoyée.",
+        message: resultat.message ?? 'Invitation envoyée.',
       });
       formulaire.reset();
       router.refresh();
     } catch {
       setRetour({
         ok: false,
-        message: "La connexion au serveur a échoué. Réessayez.",
+        message: 'La connexion au serveur a échoué. Réessayez.',
       });
     } finally {
       setEnvoi(false);
     }
   }
 
-  const faux = (champ: string) =>
-    retour && !retour.ok && retour.champ === champ ? " champ--faux" : "";
+  const faux = (champ: string) => (retour && !retour.ok && retour.champ === champ ? ' champ--faux' : '');
 
   return (
     <form className="carte" onSubmit={soumettre} noValidate>
       <h2>Inviter un frère</h2>
       <p className="maigre">
-        S’il n’a pas encore de compte HERACLES, il reçoit un lien valable 7
-        jours pour choisir son mot de passe ; son compte n’ouvre que la
-        commission Accompagnants. S’il a déjà un compte, il y accède tout de
-        suite.
+        S’il n’a pas encore de compte HERACLES, il reçoit un lien valable 7 jours pour choisir son mot de passe ; son
+        compte n’ouvre que la commission Accompagnants. S’il a déjà un compte, il y accède tout de suite.
       </p>
 
       <div className="ligne-edition">
-        <label className={`champ${faux("prenom")}`}>
+        <label className={`champ${faux('prenom')}`}>
           <span>Prénom</span>
           <input name="prenom" autoComplete="off" required maxLength={80} />
         </label>
-        <label className={`champ${faux("nom")}`}>
+        <label className={`champ${faux('nom')}`}>
           <span>Nom</span>
           <input name="nom" autoComplete="off" required maxLength={80} />
         </label>
       </div>
 
-      <label className={`champ${faux("email")}`}>
+      <label className={`champ${faux('email')}`}>
         <span>Adresse e-mail</span>
         <input name="email" type="email" autoComplete="off" required />
       </label>
@@ -110,11 +102,7 @@ export default function InviterUnFrere({
       <div className="ligne-edition">
         <label className="champ">
           <span>Rôle dans la commission</span>
-          <select
-            name="role"
-            value={role}
-            onChange={(e) => setRole(e.target.value as RoleAccompagnants)}
-          >
+          <select name="role" value={role} onChange={(e) => setRole(e.target.value as RoleAccompagnants)}>
             {roles.map((r) => (
               <option key={r} value={r}>
                 {LIBELLE_ROLE_ACCOMPAGNANTS[r]}
@@ -122,8 +110,8 @@ export default function InviterUnFrere({
             ))}
           </select>
         </label>
-        {role !== "responsable" && (
-          <label className={`champ${faux("departement")}`}>
+        {role !== 'responsable' && (
+          <label className={`champ${faux('departement')}`}>
             <span>Département</span>
             <select name="departement" defaultValue={departements[0]}>
               {departements.map((d) => (
@@ -137,16 +125,13 @@ export default function InviterUnFrere({
       </div>
 
       {retour && (
-        <p
-          className={retour.ok ? "maigre" : "erreur"}
-          role={retour.ok ? "status" : "alert"}
-        >
+        <p className={retour.ok ? 'maigre' : 'erreur'} role={retour.ok ? 'status' : 'alert'}>
           {retour.message}
         </p>
       )}
 
       <button type="submit" className="bouton bouton--marque" disabled={envoi}>
-        {envoi ? "Envoi…" : "Envoyer l’invitation"}
+        {envoi ? 'Envoi…' : 'Envoyer l’invitation'}
       </button>
     </form>
   );

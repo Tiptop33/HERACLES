@@ -1,7 +1,7 @@
-import { supabaseAdmin } from "./supabase-admin";
-import { supabaseServer } from "./supabase-server";
-import { empreinte } from "./invitation";
-import type { MonRole, RoleAccompagnants } from "./accompagnants";
+import { supabaseAdmin } from './supabase-admin';
+import { supabaseServer } from './supabase-server';
+import { empreinte } from './invitation';
+import type { MonRole, RoleAccompagnants } from './accompagnants';
 
 export type InvitationAccompagnants = {
   id: string;
@@ -12,23 +12,18 @@ export type InvitationAccompagnants = {
   departement: string | null;
   invite_par_nom: string | null;
   valable: boolean;
-  motif: "deja_acceptee" | "revoquee" | "expiree" | null;
+  motif: 'deja_acceptee' | 'revoquee' | 'expiree' | null;
 };
 
 /**
  * L'invitation ACCOMPAGNANTS que désigne ce jeton, ou `null`. Clé service_role :
  * la personne invitée n'a pas encore de droits, le jeton est son droit.
  */
-export async function lireInvitationAccompagnants(
-  jeton: string,
-): Promise<InvitationAccompagnants | null> {
+export async function lireInvitationAccompagnants(jeton: string): Promise<InvitationAccompagnants | null> {
   if (!jeton || jeton.length < 20) return null;
-  const { data, error } = await supabaseAdmin().rpc(
-    "accompagnants_invitation_par_empreinte",
-    {
-      empreinte: empreinte(jeton),
-    },
-  );
+  const { data, error } = await supabaseAdmin().rpc('accompagnants_invitation_par_empreinte', {
+    empreinte: empreinte(jeton),
+  });
   if (error || !data || data.length === 0) return null;
   return data[0] as InvitationAccompagnants;
 }
@@ -36,9 +31,9 @@ export async function lireInvitationAccompagnants(
 /** Ce que la personne connectée est dans la commission. Vide dans le doute. */
 export async function mesRolesAccompagnants(): Promise<MonRole[]> {
   const supabase = await supabaseServer();
-  const { data, error } = await supabase.rpc("accompagnants_mes_roles");
+  const { data, error } = await supabase.rpc('accompagnants_mes_roles');
   if (error) {
-    console.error("[accompagnants] rôles illisibles", error);
+    console.error('[accompagnants] rôles illisibles', error);
     return [];
   }
   return (data ?? []) as MonRole[];
@@ -50,16 +45,16 @@ export type MembreVisible = {
   email: string;
   role: RoleAccompagnants;
   departement: string | null;
-  etat: "membre" | "invitee";
+  etat: 'membre' | 'invitee';
   depuis: string;
 };
 
 /** Les membres et invitations en attente que la base accepte de montrer. */
 export async function membresVisibles(): Promise<MembreVisible[]> {
   const supabase = await supabaseServer();
-  const { data, error } = await supabase.rpc("accompagnants_membres");
+  const { data, error } = await supabase.rpc('accompagnants_membres');
   if (error) {
-    console.error("[accompagnants] membres illisibles", error);
+    console.error('[accompagnants] membres illisibles', error);
     return [];
   }
   return (data ?? []) as MembreVisible[];

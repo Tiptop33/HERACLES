@@ -168,7 +168,7 @@ traitements.
 
 | | |
 | --- | --- |
-| **Finalité** | Ouvrir la commission Accompagnants (aide aux frères qui rebondissent, se diversifient, créent ou redressent une entreprise) à ses membres : responsable, pilotes, accompagnants, experts, candidats. |
+| **Finalité** | Ouvrir la commission Accompagnants (aide aux frères qui rebondissent, se diversifient, créent ou redressent une entreprise) à ses membres : responsable, pilotes, parrains, coachs, experts, candidats. |
 | **Base légale** | ⚖️ *Intérêt légitime de l'association à organiser la commission, à confirmer.* |
 | **Personnes concernées** | Les frères invités dans la commission, et les experts extérieurs. |
 | **Données** | Nom, prénom, adresse électronique ; rôle dans la commission et département (Gironde, Landes, Lot-et-Garonne, Pays Basque, Béarn) ; qui a invité, dates d'invitation et d'acceptation. Migration 0133. Tables à part, dans le schéma `accompagnants`, qu'aucun écran ni aucune fonction d'EMPLOI ne lit. |
