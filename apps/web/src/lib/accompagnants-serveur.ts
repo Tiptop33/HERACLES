@@ -40,19 +40,25 @@ export async function mesRolesAccompagnants(): Promise<MonRole[]> {
 }
 
 export type MembreVisible = {
+  id: string;
+  nature: 'membre' | 'invitee';
   prenom: string | null;
   nom: string | null;
   email: string;
   role: RoleAccompagnants;
   departement: string | null;
-  etat: 'membre' | 'invitee';
   depuis: string;
+  c_est_moi: boolean;
+  retirable: boolean;
 };
 
-/** Les membres et invitations en attente que la base accepte de montrer. */
+/**
+ * Les membres et invitations en attente que la base accepte de montrer, avec
+ * ce que la personne connectée peut en faire (migration 0134).
+ */
 export async function membresVisibles(): Promise<MembreVisible[]> {
   const supabase = await supabaseServer();
-  const { data, error } = await supabase.rpc('accompagnants_membres');
+  const { data, error } = await supabase.rpc('accompagnants_membres_et_invitations');
   if (error) {
     console.error('[accompagnants] membres illisibles', error);
     return [];
