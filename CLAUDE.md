@@ -142,6 +142,14 @@ cd apps/web && npm run lint && npx tsc --noEmit -p . && npm test && npm run buil
 contrôler, et `next build` les exclut. Le CI fait la même vérification, dans
 le même ordre.
 
+## ACCOMPAGNANTS : sur tous les écrans
+
+**Règle de Ludo, 12 décembre 2026 :** tout ce qui se fait sur la commission
+ACCOMPAGNANTS (ajout, modification, suppression) doit fonctionner sur
+**téléphone, tablette et ordinateur**. Un écran, un menu ou une fenêtre de la
+commission qui n'a pas été vérifié sur une largeur de téléphone (environ
+375 px) et de tablette (environ 820 px) n'est pas terminé.
+
 ## L'écran ne change pas sans qu'on l'ait demandé
 
 **Toute modification visuelle se demande avant de se faire.** Ajouter un élément, en retirer

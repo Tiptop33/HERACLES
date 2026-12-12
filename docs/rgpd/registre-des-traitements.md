@@ -176,7 +176,7 @@ traitements.
 | **Destinataires** | Le responsable de la commission et les administrateurs qui ont coché Accompagnants : tous les membres. Un pilote : ceux de son département. Les autres membres ne voient pas la liste. La base l'impose : le schéma est fermé au navigateur, on n'y lit que par des fonctions qui portent ce contrôle. |
 | **Sous-traitants** | Hostinger, Brevo (le courriel d'invitation). |
 | **Transferts hors UE** | Aucun. |
-| **Durée de conservation** | Lien d'invitation : valable 7 jours, une seule fois. Membres : jusqu'à leur retrait de la commission (migration 0134), qui efface leur rôle ; leur compte reste, sans accès à la commission (décision du 12 décembre 2026). ⚠️ *Durée de conservation d'un compte resté sans aucune commission : à fixer.* |
+| **Durée de conservation** | Lien d'invitation : valable 7 jours, une seule fois. Membres : jusqu'à leur retrait de la commission (migration 0134) ; leur compte reste, sans accès. Depuis la migration 0135, le rôle retiré est gardé dans la liste des « frères retirés » (nom, adresse, rôle, département, date et auteur du retrait) jusqu'à ce qu'un responsable ou un pilote le réactive ou l'efface. L'effacement supprime aussi le compte quand il n'a plus aucune commission ni rôle d'EMPLOI (décision du 12 décembre 2026). ⚠️ *Rien n'efface de lui-même un frère retiré ni un compte resté sans commission : une durée est à fixer.* |
 | **Sécurité** | Seule l'empreinte du jeton est conservée. Un compte né d'une invitation Accompagnants n'ouvre pas EMPLOI. |
 
 ## 5 bis. Les documents de la commission : compte rendu, affiche, affichette, CV anonyme

@@ -113,11 +113,22 @@ celles d'Emploi. Migration 0133 :
   toucher aux fonctions de 0132. Il arrive dans `/commission/accompagnants`, jamais sur la page
   d'un candidat d'Emploi (`destinationApresConnexion`, et `/espace` le renvoie).
 - **Un frère qui a déjà un compte** reçoit la commission tout de suite et un courriel le prévient.
-- **L'accueil** `/commission/accompagnants` montre le formulaire et la liste des membres à qui peut
-  inviter ; aux autres, l'annonce « Ouverture prochaine », comme avant.
+- **L'accueil** `/commission/accompagnants`, pour qui peut inviter : un menu à gauche (onglet
+  « Inviter un Frère »), le titre ACCOMPAGNANTS avec le bouton « Inviter » sur la même ligne, et le
+  cadre « Membres de la commission ». « Inviter » ouvre une fenêtre flottante et déplaçable ;
+  « Envoyer l'invitation », en bas à droite, ne part que si tous les champs obligatoires sont
+  remplis, et la fenêtre se ferme alors. Aux autres, l'annonce « Ouverture prochaine ». Tout
+  l'espace tient sur téléphone, tablette et ordinateur (règle de Ludo, 12 décembre 2026) : le menu
+  passe en bandeau sur un téléphone, les tableaux en fiches jusqu'à la tablette.
 - **Retirer un frère** (migration 0134) : la corbeille d'une ligne du cadre « Membres de la
   commission » ouvre une fenêtre de confirmation. Mêmes droits que pour inviter ; personne ne se
   retire soi-même. Le rôle part ; s'il n'en reste aucun, la case Accompagnants part, **et elle
   seule** : le compte et ses autres commissions restent. Un compte qui n'avait que les
   Accompagnants est gardé, sans accès (décision de Ludo, 12 décembre 2026) ; une nouvelle
   invitation le fait revenir. La même corbeille annule une invitation en attente.
+- **Les frères retirés** (migration 0135) : sous les membres, dans le même cadre. Chaque retrait
+  garde la trace du rôle (`accompagnants.membre_retire`). **Réactiver** rend le rôle, le
+  département et la date d'entrée. **Effacer**, après une fenêtre de confirmation, supprime la
+  trace ; si le compte n'a plus aucune commission ni rôle d'EMPLOI (référent, administrateur), il
+  est supprimé lui aussi (décision de Ludo, 12 décembre 2026). Un compte qui a EMPLOI ou une
+  autre commission n'est jamais touché. Mêmes droits que pour retirer.
