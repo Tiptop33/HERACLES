@@ -7,7 +7,8 @@ import { supabaseServer } from '@/lib/supabase-server';
 /**
  * Effacer définitivement un frère retiré de la commission ACCOMPAGNANTS.
  *
- * La base efface la trace de son rôle et dit si son compte n'a plus rien
+ * La base efface la trace de son rôle, ou l'invitation annulée (0136), et
+ * dit si son compte n'a plus rien
  * nulle part : aucune commission, aucun rôle d'EMPLOI (migration 0135).
  * Alors seulement, le compte est supprimé lui aussi (décision de Ludo,
  * 12 décembre 2026) : il ne servait plus qu'à garder des données
@@ -15,7 +16,7 @@ import { supabaseServer } from '@/lib/supabase-server';
  * touché.
  */
 
-const Effacement = z.object({ id: z.uuid() });
+const Effacement = z.object({ id: z.uuid(), nature: z.enum(['membre', 'invitee']).default('membre') });
 
 const CODES: Record<string, string> = {
   '42501': 'droit',
@@ -41,11 +42,14 @@ export async function POST(requete: Request) {
 
     const admin = supabaseAdmin();
     const { data, error } = await admin
-      .rpc('accompagnants_effacer', { emetteur: user.id, cible: lu.data.id })
-      .single<{ compte: string; compte_seul: boolean }>();
+      .rpc(lu.data.nature === 'invitee' ? 'accompagnants_effacer_invitation' : 'accompagnants_effacer', {
+        emetteur: user.id,
+        cible: lu.data.id,
+      })
+      .single<{ compte: string | null; compte_seul: boolean }>();
     if (error || !data) return vers(CODES[error?.code ?? ''] ?? 'echec');
 
-    if (!data.compte_seul) return vers('efface');
+    if (!data.compte || !data.compte_seul) return vers('efface');
 
     // Le compte n'a plus rien : il part, et son profil avec lui.
     const { error: souciCompte } = await admin.auth.admin.deleteUser(data.compte);

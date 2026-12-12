@@ -132,3 +132,9 @@ celles d'Emploi. Migration 0133 :
   trace ; si le compte n'a plus aucune commission ni rôle d'EMPLOI (référent, administrateur), il
   est supprimé lui aussi (décision de Ludo, 12 décembre 2026). Un compte qui a EMPLOI ou une
   autre commission n'est jamais touché. Mêmes droits que pour retirer.
+- **Les invitations annulées** (migration 0136) : la corbeille d'une ligne « Invité le … » fait
+  passer l'invitation dans la même liste (« Invitation annulée le … »). **Réactiver** renvoie un
+  nouveau lien de 7 jours, même rôle et même département ; **Effacer** la supprime, avec le compte
+  que Supabase avait créé en envoyant le lien s'il ne sert à rien d'autre. Un compte jamais ouvert
+  (lien non utilisé) n'est plus pris pour un compte existant : réinviter lui renvoie un lien au
+  lieu de le faire entrer sans mot de passe.

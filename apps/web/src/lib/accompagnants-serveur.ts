@@ -68,6 +68,8 @@ export async function membresVisibles(): Promise<MembreVisible[]> {
 
 export type FrereRetire = {
   id: string;
+  /** Un membre retiré, ou une invitation annulée avant d'avoir servi (0136). */
+  nature: 'membre' | 'invitee';
   prenom: string | null;
   nom: string | null;
   email: string;
@@ -80,11 +82,12 @@ export type FrereRetire = {
 
 /**
  * Les frères retirés de la commission que la base accepte de montrer : mêmes
- * yeux que pour les membres (migration 0135).
+ * yeux que pour les membres. Membres retirés (0135) et invitations annulées
+ * par la corbeille (0136), ensemble.
  */
 export async function freresRetires(): Promise<FrereRetire[]> {
   const supabase = await supabaseServer();
-  const { data, error } = await supabase.rpc('accompagnants_retires');
+  const { data, error } = await supabase.rpc('accompagnants_retires_et_annulees');
   if (error) {
     console.error('[accompagnants] retirés illisibles', error);
     return [];

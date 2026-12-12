@@ -13,6 +13,7 @@ const RESULTATS: Record<string, { ok: boolean; texte: string }> = {
   membre: { ok: true, texte: 'Le frère a été retiré de la commission. Son compte et ses autres commissions restent.' },
   invitation: { ok: true, texte: 'L’invitation a été annulée : son lien ne fonctionne plus.' },
   reactive: { ok: true, texte: 'Le frère a retrouvé son accès à la commission, avec le rôle qu’il avait.' },
+  reinvite: { ok: true, texte: 'Une nouvelle invitation est partie, avec le même rôle : le lien est valable 7 jours.' },
   efface: {
     ok: true,
     texte: 'Le frère a été effacé de la commission. Son compte reste : il sert à une autre commission.',
@@ -199,12 +200,17 @@ export default async function AccueilAccompagnants({
                         <td data-etiquette="Adresse">{r.email}</td>
                         <td data-etiquette="Rôle">{LIBELLE_ROLE_ACCOMPAGNANTS[r.role]}</td>
                         <td data-etiquette="Département">{libelleDepartement(r.departement)}</td>
-                        <td data-etiquette="Retiré le">{dateFr(r.retire_le)}</td>
+                        <td data-etiquette="Retiré le">
+                          {r.nature === 'invitee'
+                            ? `Invitation annulée le ${dateFr(r.retire_le)}`
+                            : dateFr(r.retire_le)}
+                        </td>
                         <td>
                           {r.gerable && (
                             <span className="accompagnants-gestes">
                               <form method="post" action="/api/accompagnants/reactiver">
                                 <input type="hidden" name="id" value={r.id} />
+                                <input type="hidden" name="nature" value={r.nature} />
                                 <button
                                   type="submit"
                                   className="bouton bouton--petit"
