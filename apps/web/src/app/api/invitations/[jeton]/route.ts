@@ -5,7 +5,7 @@ import { supabaseAdmin } from '@/lib/supabase-admin';
 import { empreinte, lireInvitation } from '@/lib/invitation';
 import { premiereFaute } from '@/lib/motdepasse';
 import { jeMeConnecte } from '@/lib/presence';
-import { accueilDuRole } from '@/lib/roles';
+import { monAccueil } from '@/lib/commissions-serveur';
 
 const Reponse = z.discriminatedUnion('reponse', [
   z.object({ reponse: z.literal('refuser') }),
@@ -102,5 +102,5 @@ export async function POST(requete: Request, { params }: { params: Promise<{ jet
   // colonne de ses collègues qu'à sa deuxième visite (migration 0042).
   await jeMeConnecte();
 
-  return NextResponse.json({ ok: true, redirection: accueilDuRole(invitation.role) });
+  return NextResponse.json({ ok: true, redirection: await monAccueil(invitation.role) });
 }

@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { supabaseServer } from '@/lib/supabase-server';
 import { jeMeConnecte } from '@/lib/presence';
-import { accueilDuRole } from '@/lib/roles';
+import { monAccueil } from '@/lib/commissions-serveur';
 import {
   destinationInterne,
   lireCorps,
@@ -65,7 +65,8 @@ export async function POST(requete: Request) {
 
   // La RLS ne laisse lire que sa propre ligne : pas de filtre à écrire ici.
   const { data: profil } = await supabase.from('profil').select('role').single();
-  const accueil = accueilDuRole(profil?.role);
+  // Une commission : on y entre. Plusieurs : le portail, où l'on choisit.
+  const accueil = await monAccueil(profil?.role);
 
   // Une page demandée avant la connexion l'emporte sur l'accueil du rôle, à
   // condition qu'elle soit interne au site.

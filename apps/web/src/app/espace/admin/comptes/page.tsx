@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation';
 import { Corbeille } from '@/components/Icones';
 import {
   filtrerComptes,
+  listerCommissionsDesComptes,
   lireTriDesComptes,
   listerComptes,
   listerLoges,
@@ -17,6 +18,7 @@ import { exigerProfil } from '@/lib/profil';
 import { accueilDuRole } from '@/lib/roles';
 import { parametresDuTri, sensDuClic, type SensDuTri } from '@/lib/tri';
 import ChoixDuCompte from './ChoixDuCompte';
+import CommissionsDuCompte from './CommissionsDuCompte';
 
 export const metadata = { title: 'Comptes — HERACLES' };
 
@@ -71,6 +73,9 @@ function adresseDeLaListe(recherche: string, choisi: TriChoisi, effacer?: string
  * candidat. Ceux qui n'ont jamais été ouverts non plus : une invitation en
  * attente crée un compte avant le clic, et il se gère dans les invitations.
  *
+ * La colonne « Commissions » coche celles que le compte peut ouvrir (12 décembre
+ * 2026, migration 0132) ; le rôle est le même dans toutes.
+ *
  * Chaque compte s'efface par sa corbeille (migration 0113), sauf le sien.
  *
  * Les intitulés Nom, Rôle et Loge trient le tableau (10 décembre 2026, à la
@@ -98,7 +103,11 @@ export default async function Comptes({
 
   // `lister_comptes` ne rend rien à qui n'est pas administrateur (migration
   // 0109) : la vérification ci-dessus range, la base protège.
-  const [tous, loges] = await Promise.all([listerComptes(), listerLoges()]);
+  const [tous, loges, commissions] = await Promise.all([
+    listerComptes(),
+    listerLoges(),
+    listerCommissionsDesComptes(),
+  ]);
   // Le tri, lu dans l'adresse ; `null` : l'ordre de la base, par nom.
   const triChoisi = lireTriDesComptes(parametres.tri, parametres.sens);
   const trouves = filtrerComptes(tous, recherche);
@@ -197,6 +206,7 @@ export default async function Comptes({
                 <th scope="col">Adresse</th>
                 {intitule('role')}
                 {intitule('loge')}
+                <th scope="col">Commissions</th>
                 <th scope="col">
                   <span className="visuellement-cache">Effacer</span>
                 </th>
@@ -223,6 +233,19 @@ export default async function Comptes({
                       cEstMoi={compte.c_est_moi}
                       loges={loges}
                     />
+                    {/* Les commissions sont celles des accompagnants : un
+                        compte de base n'en a pas à cocher (migration 0132). */}
+                    {compte.role === 'chercheur' ? (
+                      <td className="maigre">—</td>
+                    ) : (
+                      <CommissionsDuCompte
+                        key={`${compte.id}-${(commissions.get(compte.id) ?? []).join('+')}`}
+                        id={compte.id}
+                        nom={nom}
+                        commissions={commissions.get(compte.id) ?? []}
+                        cEstMoi={compte.c_est_moi}
+                      />
+                    )}
                     <td>
                       {/* Pas de corbeille sur sa propre ligne : la base le
                           refuserait, et l'on s'enfermerait dehors. */}

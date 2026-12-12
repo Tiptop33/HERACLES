@@ -2,7 +2,7 @@ import { createServerClient, type CookieOptions } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
 
 /** Chemins réservés aux personnes connectées. */
-const CHEMINS_PROTEGES = ['/espace', '/mon-compte'];
+const CHEMINS_PROTEGES = ['/espace', '/mon-compte', '/portail', '/commission'];
 
 type CookieAPoser = { name: string; value: string; options: CookieOptions };
 

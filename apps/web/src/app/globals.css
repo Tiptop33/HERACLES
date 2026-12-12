@@ -7990,3 +7990,132 @@ button.fenetre-offre-fermer {
   margin-left: auto;
   color: var(--alerte);
 }
+
+/* ---------------------------------------------------------------------------
+ * Les commissions (12 décembre 2026) : le portail aux tuiles, et l'accueil des
+ * commissions qui ne sont pas encore en service.
+ * ------------------------------------------------------------------------ */
+.portail-tuiles {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  /* Les six tuiles tiennent sur une seule ligne dès qu'il y a la place, et se
+     partagent toute la largeur ; sur un écran plus étroit, elles passent à la
+     ligne d'elles-mêmes — trois, deux, puis une par rangée sur un téléphone. */
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10.25rem), 1fr));
+  gap: 0.9rem;
+}
+
+.portail-tuile {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  height: 100%;
+  min-height: 7.5rem;
+  padding: 1rem 0.9rem;
+  overflow-wrap: anywhere;
+  border: 1px solid var(--bordure);
+  border-left: 4px solid var(--bordure-nette);
+  border-radius: var(--rayon);
+  background: var(--surface);
+  color: inherit;
+  text-decoration: none;
+}
+
+.portail-tuile:hover,
+.portail-tuile:focus-visible {
+  border-color: var(--marque);
+}
+
+.portail-tuile strong {
+  font-size: 1.05rem;
+}
+
+/* Le symbole de la commission, au-dessus de son nom, à la couleur du liseré. */
+.symbole-de-commission {
+  width: 2.4rem;
+  height: 2.4rem;
+  margin-bottom: 0.3rem;
+  color: var(--encre-douce);
+}
+
+.portail-tuile--service .symbole-de-commission {
+  color: var(--referent);
+}
+
+.portail-tuile--bientot .symbole-de-commission {
+  color: var(--marque);
+}
+
+.portail-tuile--travaux .symbole-de-commission {
+  color: var(--attention);
+}
+
+.portail-tuile span {
+  color: var(--encre-douce);
+  font-size: 0.9rem;
+}
+
+/* Le liseré dit l'état d'un coup d'œil : en service, bientôt, en travaux. */
+.portail-tuile--service {
+  border-left-color: var(--referent);
+}
+
+.portail-tuile--bientot {
+  border-left-color: var(--marque);
+}
+
+.portail-tuile--travaux {
+  border-left-color: var(--attention);
+}
+
+/* Tout au milieu de l'écran, sous la barre : c'est tout ce que la page a à dire. */
+.chantier {
+  min-height: calc(100dvh - var(--barre-h));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  padding: 2rem var(--pas);
+  text-align: center;
+}
+
+.chantier h1 {
+  margin: 0;
+  font-size: clamp(2rem, 1.2rem + 3.5vw, 3.4rem);
+  letter-spacing: 0.02em;
+}
+
+.chantier p {
+  margin: 0;
+  color: var(--encre-douce);
+}
+
+.chantier-panneau {
+  width: clamp(9rem, 6rem + 14vw, 15rem);
+  height: auto;
+}
+
+.chantier .chantier-annonce {
+  padding: 0.3rem 0.9rem;
+  border-radius: 999px;
+  background: var(--candidat-clair);
+  color: var(--marque);
+  font-weight: 700;
+}
+
+/* Les cases des commissions, dans le tableau des comptes. */
+.commissions-du-compte {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.15rem 0.8rem;
+}
+
+.commissions-du-compte label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  white-space: nowrap;
+}

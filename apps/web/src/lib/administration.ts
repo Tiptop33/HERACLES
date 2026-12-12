@@ -1,4 +1,5 @@
 import { libelleRoleInvitation } from './libelle-role';
+import { lireCommissions, type Commission } from './commissions';
 import { supabaseServer } from './supabase-server';
 import { comparerPourLeTri, lireTri, texteOuRien, type OptionDeTri, type SensDuTri } from './tri';
 
@@ -75,6 +76,21 @@ export async function listerComptes(): Promise<CompteVisible[]> {
   const supabase = await supabaseServer();
   const { data } = await supabase.rpc('lister_comptes');
   return (data ?? []) as CompteVisible[];
+}
+
+/**
+ * Les commissions de chaque compte, pour les cases de l'écran des comptes
+ * (migration 0132). La policy de `profil_commission` ne rend toutes les lignes
+ * qu'à un administrateur ; à tout autre, les siennes seulement.
+ */
+export async function listerCommissionsDesComptes(): Promise<Map<string, Commission[]>> {
+  const supabase = await supabaseServer();
+  const { data } = await supabase.from('profil_commission').select('profil_id, commission');
+  const parCompte = new Map<string, string[]>();
+  for (const ligne of (data ?? []) as { profil_id: string; commission: string }[]) {
+    parCompte.set(ligne.profil_id, [...(parCompte.get(ligne.profil_id) ?? []), ligne.commission]);
+  }
+  return new Map([...parCompte].map(([id, codes]) => [id, lireCommissions(codes)]));
 }
 
 /**
