@@ -8273,6 +8273,102 @@ button.fenetre-offre-fermer {
   border-top: 1px solid var(--bordure);
 }
 
+/* « Paramètres », tout en bas du menu : la marge automatique le pousse
+   au pied de la colonne. C'est un bouton (il ouvre une fenêtre), habillé
+   comme les liens du menu. */
+.accompagnants-menu-parametres {
+  margin-top: auto;
+  width: 100%;
+  text-align: left;
+  font: inherit;
+  font-size: 0.88rem;
+  background: none;
+  border: none;
+  border-left: 3px solid transparent;
+  border-top: 1px solid var(--bordure);
+  cursor: pointer;
+}
+
+.accompagnants-menu-parametres.accompagnants-menu-entree--courante {
+  border-left-color: var(--marque);
+  background: var(--candidat-clair);
+}
+
+/* La fenêtre des paramètres, coupée en deux verticalement : les rubriques à
+   gauche, le réglage à droite. */
+.flottante.fenetre-parametres {
+  width: min(480px, calc(100vw - 32px));
+}
+
+.fenetre-parametres-corps {
+  display: grid;
+  grid-template-columns: 11rem 1fr;
+  min-height: 9rem;
+}
+
+.fenetre-parametres-rubriques {
+  list-style: none;
+  margin: 0;
+  padding: 0.6rem 0;
+  border-right: 1px solid var(--bordure);
+  background: var(--surface-creuse);
+}
+
+.fenetre-parametres-rubrique {
+  padding: 0.55rem 1rem;
+  font-size: 0.9rem;
+  border-left: 3px solid transparent;
+}
+
+.fenetre-parametres-rubrique--courante {
+  border-left-color: var(--marque);
+  font-weight: 700;
+}
+
+.fenetre-parametres-reglage {
+  margin: 0;
+  border: none;
+  padding: 1rem 1.2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+
+.fenetre-parametres-option {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-height: 2.75rem;
+  padding: 0 0.8rem;
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon);
+  cursor: pointer;
+}
+
+.fenetre-parametres-option:has(input:checked) {
+  border-color: var(--marque);
+  background: var(--candidat-clair);
+  font-weight: 700;
+}
+
+/* En thème sombre, le logo de l'OAF (un JPEG sur fond blanc) : le médaillon
+   est rogné en cercle dans le menu, pour ne pas laisser un carré blanc, et
+   le filigrane est inversé, pour que son fond blanc se fonde dans le sombre
+   au lieu de dessiner un carré clair. */
+.accompagnants-menu-logo img {
+  border-radius: 50%;
+}
+
+:root[data-fond='sombre'] .accompagnants-filigrane {
+  filter: invert(1) hue-rotate(180deg);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-fond='clair']) .accompagnants-filigrane {
+    filter: invert(1) hue-rotate(180deg);
+  }
+}
+
 @media (max-width: 46rem) {
   /* Le menu passe au-dessus, en bandeau : treize rem à gauche ne
      laisseraient rien au contenu. */
@@ -8329,6 +8425,20 @@ button.fenetre-offre-fermer {
 
   .accompagnants-menu-entree--courante {
     border-bottom-color: var(--marque);
+  }
+
+  /* Dans le bandeau du téléphone, « Paramètres » se range au bout de la
+     ligne, sans trait au-dessus. */
+  .accompagnants-menu-parametres {
+    margin-top: 0;
+    margin-left: auto;
+    width: auto;
+    border-top: none;
+  }
+
+  /* La fenêtre reste coupée en deux, la colonne des rubriques plus étroite. */
+  .fenetre-parametres-corps {
+    grid-template-columns: 8rem 1fr;
   }
 
   .accompagnants-entete h1 {
