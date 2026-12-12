@@ -13,7 +13,7 @@ import { mesCommissions } from '@/lib/commissions-serveur';
 import { exigerProfil } from '@/lib/profil';
 
 type Parametres = Promise<{ code: string }>;
-type Recherche = Promise<{ retirer?: string; effacer?: string; retrait?: string }>;
+type Recherche = Promise<{ onglet?: string; retirer?: string; effacer?: string; retrait?: string }>;
 
 export async function generateMetadata({ params }: { params: Parametres }) {
   const { code } = await params;
@@ -39,7 +39,7 @@ export default async function AccueilDeCommission({
   searchParams: Recherche;
 }) {
   const { code } = await params;
-  const { retirer, effacer, retrait } = await searchParams;
+  const { onglet, retirer, effacer, retrait } = await searchParams;
   if (!estCommission(code)) notFound();
   // EMPLOI a son propre espace, là où il a toujours été.
   if (code === 'emploi') redirect(cheminDeCommission('emploi'));
@@ -62,7 +62,7 @@ export default async function AccueilDeCommission({
 
   // ACCOMPAGNANTS pose elle-même sa barre : à droite de son menu.
   if (code === 'accompagnants') {
-    return <AccueilAccompagnants barre={barre} retirer={retirer} effacer={effacer} retrait={retrait} />;
+    return <AccueilAccompagnants barre={barre} onglet={onglet} retirer={retirer} effacer={effacer} retrait={retrait} />;
   }
 
   return (

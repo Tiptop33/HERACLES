@@ -26,6 +26,8 @@ const CODES: Record<string, string> = {
 export async function POST(requete: Request) {
   const vers = (resultat: string) => {
     const adresse = new URL('/commission/accompagnants', origine(requete));
+    // On revient sur l'onglet « Inviter un Frère », d'où l'on est parti.
+    adresse.searchParams.set('onglet', 'inviter');
     adresse.searchParams.set('retrait', resultat);
     return NextResponse.redirect(adresse, 303);
   };
