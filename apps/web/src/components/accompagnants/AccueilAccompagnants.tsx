@@ -2,6 +2,7 @@ import { ceQueJePeuxInviter, LIBELLE_ROLE_ACCOMPAGNANTS, libelleDepartement } fr
 import { freresRetires, membresVisibles, mesRolesAccompagnants } from '@/lib/accompagnants-serveur';
 import Link from 'next/link';
 import { Corbeille } from '@/components/Icones';
+import { cheminMascaron } from '@/lib/logo';
 import FenetreDEffacement from './FenetreDEffacement';
 import FenetreDeRetrait from './FenetreDeRetrait';
 import InviterUnFrere from './InviterUnFrere';
@@ -94,6 +95,15 @@ export default async function AccueilAccompagnants({
   return (
     <div className="accompagnants-atelier">
       <nav className="accompagnants-menu" aria-label="Menu de la commission Accompagnants">
+        {/* Le logo de l'OAF, tout en haut du menu, qui ne bouge jamais (demande
+            de Ludo, 12 décembre 2026) : le menu reste en place sur ordinateur,
+            et son bandeau reste collé en haut sur un téléphone. */}
+        {cheminMascaron && (
+          <div className="accompagnants-menu-logo">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={cheminMascaron} alt="OAF — Œuvre d’Assistance Fraternelle" width={180} height={180} />
+          </div>
+        )}
         <Link
           href={ACCUEIL}
           className="accompagnants-menu-entree accompagnants-menu-entree--courante"
