@@ -10,6 +10,7 @@ import {
   phraseDeCommission,
 } from '@/lib/commissions';
 import { mesCommissions } from '@/lib/commissions-serveur';
+import { cheminMascaron } from '@/lib/logo';
 import { exigerProfil } from '@/lib/profil';
 
 export const metadata = { title: 'Mes commissions — HERACLES' };
@@ -34,6 +35,18 @@ export default async function Portail() {
       <Barre profil={profil} espace="mes commissions" accueil="/portail" />
 
       <main className="corps portail">
+        {/* Le mascaron de l'OAF, en tête : les commissions sont les siennes.
+            `<img>` et non `next/image`, comme le logo : le fichier est déposé à
+            la main. `alt` dit ce que l'image écrit elle-même. */}
+        {cheminMascaron && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            className="portail-mascaron"
+            src={cheminMascaron}
+            alt="OAF — Œuvre d’Assistance Fraternelle"
+          />
+        )}
+
         <h1>Mes commissions</h1>
 
         {commissions.length === 0 ? (

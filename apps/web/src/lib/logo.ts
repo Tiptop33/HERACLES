@@ -22,6 +22,28 @@ const nom = NOMS.find((n) => existsSync(path.join(process.cwd(), 'public', n)));
 export const cheminLogo: string | null = nom ? `/${nom}` : null;
 
 /**
+ * Le mascaron de l'OAF — l'Œuvre d'Assistance Fraternelle —, affiché en tête
+ * du portail des commissions (12 décembre 2026, à la demande).
+ *
+ * Même règle que pour le logo : le fichier se dépose dans `apps/web/public/`
+ * sous l'un de ces noms, et il n'est pas redessiné ici — c'est l'emblème d'une
+ * association. Tant qu'il n'est pas là, le portail s'affiche sans lui.
+ */
+const NOMS_DU_MASCARON = [
+  'mascaron-oaf.png',
+  'mascaron-oaf.svg',
+  'mascaron-oaf.webp',
+  'mascaron-oaf.jpg',
+];
+
+const nomDuMascaron = NOMS_DU_MASCARON.find((n) =>
+  existsSync(path.join(process.cwd(), 'public', n)),
+);
+
+/** Le chemin public du mascaron de l'OAF, ou `null` s'il n'a pas été déposé. */
+export const cheminMascaron: string | null = nomDuMascaron ? `/${nomDuMascaron}` : null;
+
+/**
  * Les icônes de l'écran d'accueil du téléphone : le même emblème, en carré sur
  * fond blanc, aux deux tailles que demande Android. Déposées dans `public/`
  * comme le logo ; absentes, rien n'est annoncé.
