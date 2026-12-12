@@ -53,6 +53,26 @@ export const LIBELLE_ETAT_INTERVENTION: Record<EtatIntervention, string> = {
   faite: 'Faite',
 };
 
+export const ETATS_FINANCEMENT = ['a_etudier', 'demande', 'accorde', 'refuse'] as const;
+export type EtatFinancement = (typeof ETATS_FINANCEMENT)[number];
+export const LIBELLE_ETAT_FINANCEMENT: Record<EtatFinancement, string> = {
+  a_etudier: 'À étudier',
+  demande: 'Demandé',
+  accorde: 'Accordé',
+  refuse: 'Refusé',
+};
+
+export type Financement = {
+  id: string;
+  organisme: string;
+  objet: string | null;
+  montant_demande: number | null;
+  montant_obtenu: number | null;
+  etat: EtatFinancement;
+  demande_le: string | null;
+  reponse_le: string | null;
+};
+
 export type Droits = { lire: boolean; ecrire: boolean; former: boolean; candidat: boolean; expert: boolean };
 
 export type Intervention = {
@@ -75,6 +95,7 @@ export type Suivi = {
   actions?: { id: string; libelle: string; qui: QuiAction; echeance: string | null; etat: EtatAction }[];
   rendez_vous?: { id: string; genre: GenreRdv; prevu_le: string; lieu: string | null; compte_rendu: string | null }[];
   interventions: Intervention[];
+  financements?: Financement[];
 };
 
 export type Designable = { profil_id: string; prenom: string | null; nom: string | null; role: string };
@@ -110,6 +131,9 @@ const jour = z
   .nullable()
   .optional()
   .or(z.literal('').transform(() => null));
+
+/** Un montant en euros, positif, ou vide. */
+const montant = z.number().min(0, 'Montant invalide.').max(99999999, 'Montant invalide.').nullable();
 
 /** Les gestes sur le suivi : un seul point d'entrée, la base vérifie chaque droit. */
 export const GesteSuivi = z.discriminatedUnion('geste', [
@@ -158,6 +182,19 @@ export const GesteSuivi = z.discriminatedUnion('geste', [
     rdv_le: jour,
   }),
   z.object({ geste: z.literal('retirer_intervention'), acc: id, id }),
+  z.object({
+    geste: z.literal('financement'),
+    acc: id,
+    id: id.nullable(),
+    organisme: texte(200).min(1, 'L’organisme est obligatoire.'),
+    objet: texte(1000).nullable(),
+    montant_demande: montant,
+    montant_obtenu: montant,
+    etat: z.enum(ETATS_FINANCEMENT),
+    demande_le: jour,
+    reponse_le: jour,
+  }),
+  z.object({ geste: z.literal('supprimer_financement'), acc: id, id }),
 ]);
 export type GesteSuivi = z.infer<typeof GesteSuivi>;
 

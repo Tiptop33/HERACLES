@@ -223,5 +223,10 @@ Onglets : « Ma Team » pour le candidat ; « Accompagnements » pour tout frèr
 où il a une place. Parrains, coachs et experts ont désormais accès à l'espace
 (ils voyaient « Ouverture prochaine »).
 
-Reste à faire : prévenir par courriel la Team désignée et l'expert sollicité ;
-les subventions de formation (table financement de la spécification).
+**Courriels (0141)** : le frère désigné parrain ou coach, et l'expert
+sollicité, reçoivent un courriel qui les renvoie vers le suivi, sans rien dire
+du candidat. La base ne donne l'adresse qu'à qui vient de faire le geste.
+
+**Financements (0141)** : la Team suit les subventions de formation et aides
+(organisme, objet, montant demandé, obtenu, état, dates) ; le candidat et le
+pilote les lisent.

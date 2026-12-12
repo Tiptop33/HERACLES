@@ -33,3 +33,25 @@ describe('le suivi ACCOMPAGNANTS (0140)', () => {
     expect(GesteSuivi.safeParse({ ...rdv, moment: '2027-01-10T18:00' }).success).toBe(true);
   });
 });
+
+describe('les financements (0141)', () => {
+  const base = {
+    geste: 'financement',
+    acc: ACC,
+    id: null,
+    organisme: 'Région Nouvelle-Aquitaine',
+    objet: null,
+    montant_demande: 2500,
+    montant_obtenu: null,
+    etat: 'a_etudier',
+    demande_le: null,
+    reponse_le: '',
+  };
+
+  it('accepte un financement, exige l’organisme, refuse un montant négatif', () => {
+    expect(GesteSuivi.safeParse(base).success).toBe(true);
+    expect(GesteSuivi.safeParse({ ...base, organisme: ' ' }).success).toBe(false);
+    expect(GesteSuivi.safeParse({ ...base, montant_demande: -1 }).success).toBe(false);
+    expect(GesteSuivi.safeParse({ ...base, etat: 'perdu' }).success).toBe(false);
+  });
+});
