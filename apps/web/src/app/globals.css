@@ -8000,16 +8000,21 @@ button.fenetre-offre-fermer {
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
-  gap: 1rem;
+  /* Les six tuiles tiennent sur une seule ligne dès qu'il y a la place, et se
+     partagent toute la largeur ; sur un écran plus étroit, elles passent à la
+     ligne d'elles-mêmes — trois, deux, puis une par rangée sur un téléphone. */
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10.25rem), 1fr));
+  gap: 0.9rem;
 }
 
 .portail-tuile {
   display: flex;
   flex-direction: column;
   gap: 0.35rem;
+  height: 100%;
   min-height: 7.5rem;
-  padding: 1.1rem 1.2rem;
+  padding: 1rem 0.9rem;
+  overflow-wrap: anywhere;
   border: 1px solid var(--bordure);
   border-left: 4px solid var(--bordure-nette);
   border-radius: var(--rayon);
@@ -8024,7 +8029,7 @@ button.fenetre-offre-fermer {
 }
 
 .portail-tuile strong {
-  font-size: 1.15rem;
+  font-size: 1.05rem;
 }
 
 /* Le symbole de la commission, au-dessus de son nom, à la couleur du liseré. */
