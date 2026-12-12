@@ -127,7 +127,9 @@ celles d'Emploi. Migration 0133 :
   Accompagnants est gardé, sans accès (décision de Ludo, 12 décembre 2026) ; une nouvelle
   invitation le fait revenir. La même corbeille annule une invitation en attente.
 - **Les frères retirés** (migration 0135) : sous les membres, dans le même cadre ; les candidats
-  retirés ont leur propre partie, « Candidats retirés », en dessous (mêmes boutons). Chaque retrait
+  retirés ont leur propre partie, « Candidats retirés », en dessous (mêmes boutons). Les candidats
+  actifs ne sont plus dans la liste des membres du haut : ils ont leur partie « Candidats », entre
+  « Frères retirés » et « Candidats retirés ». Chaque retrait
   garde la trace du rôle (`accompagnants.membre_retire`). **Réactiver** rend le rôle, le
   département et la date d'entrée. **Effacer**, après une fenêtre de confirmation, supprime la
   trace ; si le compte n'a plus aucune commission ni rôle d'EMPLOI (référent, administrateur), il
