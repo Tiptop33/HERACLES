@@ -1,5 +1,11 @@
 import { ceQueJePeuxInviter, LIBELLE_ROLE_ACCOMPAGNANTS, libelleDepartement } from '@/lib/accompagnants';
-import { freresRetires, membresVisibles, mesRolesAccompagnants, type FrereRetire } from '@/lib/accompagnants-serveur';
+import {
+  freresRetires,
+  membresVisibles,
+  mesRolesAccompagnants,
+  type FrereRetire,
+  type MembreVisible,
+} from '@/lib/accompagnants-serveur';
 import Link from 'next/link';
 import { Corbeille } from '@/components/Icones';
 import { cheminMascaron } from '@/lib/logo';
@@ -52,8 +58,8 @@ const nomDe = (f: { prenom: string | null; nom: string | null; email: string }) 
  *   * qui peut inviter (responsable, pilote, administrateur qui a la
  *     commission) : le menu de gauche, et l'onglet « Inviter un Frère » —
  *     le titre, le bouton « Inviter » qui ouvre la fenêtre, puis le cadre des
- *     membres en trois parties : les membres, puis les frères retirés, puis
- *     les candidats retirés ;
+ *     membres en quatre parties : les frères (responsable, pilote, parrain,
+ *     coach, expert), les frères retirés, les candidats, les candidats retirés ;
  *   * les autres : l'annonce de l'ouverture prochaine, comme avant.
  *
  * Le menu a ses propres classes, sans rien emprunter à la colonne d'EMPLOI :
@@ -149,63 +155,16 @@ export default async function AccueilAccompagnants({
                 </p>
               )}
 
-              {membres.length === 0 ? (
-                <p className="maigre">Personne pour l’instant.</p>
-              ) : (
-                <div className="tableau-enveloppe">
-                  <table className="tableau-sur-une-ligne accompagnants-tableau">
-                    <thead>
-                      <tr>
-                        <th>Nom</th>
-                        <th>Adresse</th>
-                        <th>Rôle</th>
-                        <th>Département</th>
-                        <th>État</th>
-                        <th>
-                          <span className="visuellement-cache">Retirer</span>
-                        </th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {membres.map((m) => (
-                        <tr key={m.id}>
-                          <td>{[m.prenom, m.nom].filter(Boolean).join(' ') || '—'}</td>
-                          <td data-etiquette="Adresse">{m.email}</td>
-                          <td data-etiquette="Rôle">{LIBELLE_ROLE_ACCOMPAGNANTS[m.role]}</td>
-                          <td data-etiquette="Département">{libelleDepartement(m.departement)}</td>
-                          <td>
-                            {m.nature === 'membre'
-                              ? `Membre depuis le ${dateFr(m.depuis)}`
-                              : `Invité le ${dateFr(m.depuis)}`}
-                          </td>
-                          <td>
-                            {m.retirable && (
-                              <span className="gestes">
-                                <Link
-                                  href={`${ONGLET_INVITER}&retirer=${m.id}`}
-                                  className="geste geste--retirer"
-                                  aria-label={
-                                    m.nature === 'membre'
-                                      ? `Retirer ${m.prenom ?? m.email} de la commission`
-                                      : `Annuler l’invitation de ${m.prenom ?? m.email}`
-                                  }
-                                  title={m.nature === 'membre' ? 'Retirer de la commission' : 'Annuler l’invitation'}
-                                  scroll={false}
-                                >
-                                  <Corbeille />
-                                </Link>
-                              </span>
-                            )}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              )}
+              <ListeDesMembres membres={membres.filter((m) => m.role !== 'candidat')} vide="Personne pour l’instant." />
 
               <h3 className="accompagnants-sous-titre">Frères retirés</h3>
               <ListeDesRetires retires={retires.filter((r) => r.role !== 'candidat')} vide="Aucun frère retiré." />
+
+              <h3 className="accompagnants-sous-titre">Candidats</h3>
+              <ListeDesMembres
+                membres={membres.filter((m) => m.role === 'candidat')}
+                vide="Aucun candidat pour l’instant."
+              />
 
               <h3 className="accompagnants-sous-titre">Candidats retirés</h3>
               <ListeDesRetires retires={retires.filter((r) => r.role === 'candidat')} vide="Aucun candidat retiré." />
@@ -273,6 +232,65 @@ function ListeDesRetires({ retires, vide }: { retires: FrereRetire[]; vide: stri
                       scroll={false}
                     >
                       Effacer
+                    </Link>
+                  </span>
+                )}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+/**
+ * Une liste de membres et d'invitations en attente — les frères, ou les
+ * candidats (demande de Ludo, 12 décembre 2026) : la corbeille d'une ligne
+ * ouvre la fenêtre de confirmation, là où la base accepterait le retrait.
+ */
+function ListeDesMembres({ membres, vide }: { membres: MembreVisible[]; vide: string }) {
+  if (membres.length === 0) return <p className="maigre">{vide}</p>;
+  return (
+    <div className="tableau-enveloppe">
+      <table className="tableau-sur-une-ligne accompagnants-tableau">
+        <thead>
+          <tr>
+            <th>Nom</th>
+            <th>Adresse</th>
+            <th>Rôle</th>
+            <th>Département</th>
+            <th>État</th>
+            <th>
+              <span className="visuellement-cache">Retirer</span>
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {membres.map((m) => (
+            <tr key={m.id}>
+              <td>{[m.prenom, m.nom].filter(Boolean).join(' ') || '—'}</td>
+              <td data-etiquette="Adresse">{m.email}</td>
+              <td data-etiquette="Rôle">{LIBELLE_ROLE_ACCOMPAGNANTS[m.role]}</td>
+              <td data-etiquette="Département">{libelleDepartement(m.departement)}</td>
+              <td>
+                {m.nature === 'membre' ? `Membre depuis le ${dateFr(m.depuis)}` : `Invité le ${dateFr(m.depuis)}`}
+              </td>
+              <td>
+                {m.retirable && (
+                  <span className="gestes">
+                    <Link
+                      href={`${ONGLET_INVITER}&retirer=${m.id}`}
+                      className="geste geste--retirer"
+                      aria-label={
+                        m.nature === 'membre'
+                          ? `Retirer ${m.prenom ?? m.email} de la commission`
+                          : `Annuler l’invitation de ${m.prenom ?? m.email}`
+                      }
+                      title={m.nature === 'membre' ? 'Retirer de la commission' : 'Annuler l’invitation'}
+                      scroll={false}
+                    >
+                      <Corbeille />
                     </Link>
                   </span>
                 )}
