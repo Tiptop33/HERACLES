@@ -26,7 +26,10 @@ export default function FenetreDeRetrait({ membre, fermer }: { membre: MembreVis
         </h2>
 
         {invitation ? (
-          <p>Le lien qu’il a reçu ne fonctionnera plus. Vous pourrez l’inviter de nouveau.</p>
+          <p>
+            Le lien qu’il a reçu ne fonctionnera plus. Il passe dans la liste des frères retirés, d’où vous pourrez
+            l’inviter de nouveau.
+          </p>
         ) : (
           <>
             <p>

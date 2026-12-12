@@ -22,10 +22,17 @@ export default function FenetreDEffacement({ frere, fermer }: { frere: FrereReti
 
       <div className="fenetre" role="dialog" aria-modal="true" aria-labelledby="effacement-titre">
         <h2 id="effacement-titre">Effacer définitivement {nom}&nbsp;?</h2>
-        <p>
-          Son rôle <strong>{quoi}</strong> disparaît de la liste des frères retirés. Il ne pourra plus être réactivé :
-          pour le faire revenir, il faudra l’inviter de nouveau.
-        </p>
+        {frere.nature === 'invitee' ? (
+          <p>
+            Son invitation annulée (<strong>{quoi}</strong>) disparaît de la liste des frères retirés. Pour le faire
+            venir, il faudra l’inviter de nouveau.
+          </p>
+        ) : (
+          <p>
+            Son rôle <strong>{quoi}</strong> disparaît de la liste des frères retirés. Il ne pourra plus être réactivé :
+            pour le faire revenir, il faudra l’inviter de nouveau.
+          </p>
+        )}
         <p className="aide">
           Si son compte HERACLES ne lui sert à rien d’autre (aucune autre commission), il est supprimé lui aussi. S’il a
           EMPLOI ou une autre commission, son compte reste intact.
@@ -37,6 +44,7 @@ export default function FenetreDEffacement({ frere, fermer }: { frere: FrereReti
           </Link>
           <form method="post" action="/api/accompagnants/effacer">
             <input type="hidden" name="id" value={frere.id} />
+            <input type="hidden" name="nature" value={frere.nature} />
             <button className="bouton bouton--danger" type="submit">
               Effacer définitivement
             </button>

@@ -1,5 +1,5 @@
 import { ceQueJePeuxInviter, LIBELLE_ROLE_ACCOMPAGNANTS, libelleDepartement } from '@/lib/accompagnants';
-import { freresRetires, membresVisibles, mesRolesAccompagnants } from '@/lib/accompagnants-serveur';
+import { freresRetires, membresVisibles, mesRolesAccompagnants, type FrereRetire } from '@/lib/accompagnants-serveur';
 import Link from 'next/link';
 import { Corbeille } from '@/components/Icones';
 import { cheminMascaron } from '@/lib/logo';
@@ -14,6 +14,7 @@ const RESULTATS: Record<string, { ok: boolean; texte: string }> = {
   membre: { ok: true, texte: 'Le frère a été retiré de la commission. Son compte et ses autres commissions restent.' },
   invitation: { ok: true, texte: 'L’invitation a été annulée : son lien ne fonctionne plus.' },
   reactive: { ok: true, texte: 'Le frère a retrouvé son accès à la commission, avec le rôle qu’il avait.' },
+  reinvite: { ok: true, texte: 'Une nouvelle invitation est partie, avec le même rôle : le lien est valable 7 jours.' },
   efface: {
     ok: true,
     texte: 'Le frère a été effacé de la commission. Son compte reste : il sert à une autre commission.',
@@ -49,7 +50,8 @@ const nomDe = (f: { prenom: string | null; nom: string | null; email: string }) 
  *   * qui peut inviter (responsable, pilote, administrateur qui a la
  *     commission) : le menu de gauche, et l'onglet « Inviter un Frère » —
  *     le titre, le bouton « Inviter » qui ouvre la fenêtre, puis le cadre des
- *     membres en deux parties : les membres, et sous eux les frères retirés ;
+ *     membres en trois parties : les membres, puis les frères retirés, puis
+ *     les candidats retirés ;
  *   * les autres : l'annonce de l'ouverture prochaine, comme avant.
  *
  * Le menu a ses propres classes, sans rien emprunter à la colonne d'EMPLOI :
@@ -185,67 +187,81 @@ export default async function AccueilAccompagnants({
             )}
 
             <h3 className="accompagnants-sous-titre">Frères retirés</h3>
-            {retires.length === 0 ? (
-              <p className="maigre">Aucun frère retiré.</p>
-            ) : (
-              <div className="tableau-enveloppe">
-                <table className="tableau-sur-une-ligne accompagnants-tableau">
-                  <thead>
-                    <tr>
-                      <th>Nom</th>
-                      <th>Adresse</th>
-                      <th>Rôle</th>
-                      <th>Département</th>
-                      <th>Retiré le</th>
-                      <th>
-                        <span className="visuellement-cache">Réactiver ou effacer</span>
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {retires.map((r) => (
-                      <tr key={r.id}>
-                        <td>{[r.prenom, r.nom].filter(Boolean).join(' ') || '—'}</td>
-                        <td data-etiquette="Adresse">{r.email}</td>
-                        <td data-etiquette="Rôle">{LIBELLE_ROLE_ACCOMPAGNANTS[r.role]}</td>
-                        <td data-etiquette="Département">{libelleDepartement(r.departement)}</td>
-                        <td data-etiquette="Retiré le">{dateFr(r.retire_le)}</td>
-                        <td>
-                          {r.gerable && (
-                            <span className="accompagnants-gestes">
-                              <form method="post" action="/api/accompagnants/reactiver">
-                                <input type="hidden" name="id" value={r.id} />
-                                <button
-                                  type="submit"
-                                  className="bouton bouton--petit"
-                                  aria-label={`Réactiver l’accès de ${nomDe(r)}`}
-                                >
-                                  Réactiver
-                                </button>
-                              </form>
-                              <Link
-                                href={`${ACCUEIL}?effacer=${r.id}`}
-                                className="bouton bouton--petit bouton--danger"
-                                aria-label={`Effacer définitivement ${nomDe(r)}`}
-                                scroll={false}
-                              >
-                                Effacer
-                              </Link>
-                            </span>
-                          )}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
+            <ListeDesRetires retires={retires.filter((r) => r.role !== 'candidat')} vide="Aucun frère retiré." />
+
+            <h3 className="accompagnants-sous-titre">Candidats retirés</h3>
+            <ListeDesRetires retires={retires.filter((r) => r.role === 'candidat')} vide="Aucun candidat retiré." />
           </section>
 
           {aRetirer && <FenetreDeRetrait membre={aRetirer} fermer={ACCUEIL} />}
           {aEffacer && <FenetreDEffacement frere={aEffacer} fermer={ACCUEIL} />}
         </main>
       </div>
+    </div>
+  );
+}
+
+/**
+ * Une liste de retirés — les frères, ou les candidats (demande de Ludo,
+ * 12 décembre 2026) : mêmes colonnes, mêmes boutons « Réactiver » et
+ * « Effacer ». Les membres retirés et les invitations annulées s'y côtoient.
+ */
+function ListeDesRetires({ retires, vide }: { retires: FrereRetire[]; vide: string }) {
+  if (retires.length === 0) return <p className="maigre">{vide}</p>;
+  return (
+    <div className="tableau-enveloppe">
+      <table className="tableau-sur-une-ligne accompagnants-tableau">
+        <thead>
+          <tr>
+            <th>Nom</th>
+            <th>Adresse</th>
+            <th>Rôle</th>
+            <th>Département</th>
+            <th>Retiré le</th>
+            <th>
+              <span className="visuellement-cache">Réactiver ou effacer</span>
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {retires.map((r) => (
+            <tr key={r.id}>
+              <td>{[r.prenom, r.nom].filter(Boolean).join(' ') || '—'}</td>
+              <td data-etiquette="Adresse">{r.email}</td>
+              <td data-etiquette="Rôle">{LIBELLE_ROLE_ACCOMPAGNANTS[r.role]}</td>
+              <td data-etiquette="Département">{libelleDepartement(r.departement)}</td>
+              <td data-etiquette="Retiré le">
+                {r.nature === 'invitee' ? `Invitation annulée le ${dateFr(r.retire_le)}` : dateFr(r.retire_le)}
+              </td>
+              <td>
+                {r.gerable && (
+                  <span className="accompagnants-gestes">
+                    <form method="post" action="/api/accompagnants/reactiver">
+                      <input type="hidden" name="id" value={r.id} />
+                      <input type="hidden" name="nature" value={r.nature} />
+                      <button
+                        type="submit"
+                        className="bouton bouton--petit"
+                        aria-label={`Réactiver l’accès de ${nomDe(r)}`}
+                      >
+                        Réactiver
+                      </button>
+                    </form>
+                    <Link
+                      href={`${ACCUEIL}?effacer=${r.id}`}
+                      className="bouton bouton--petit bouton--danger"
+                      aria-label={`Effacer définitivement ${nomDe(r)}`}
+                      scroll={false}
+                    >
+                      Effacer
+                    </Link>
+                  </span>
+                )}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
     </div>
   );
 }
