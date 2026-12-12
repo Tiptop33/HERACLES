@@ -1,5 +1,7 @@
 import {
   LIBELLE_ETAT,
+  LIBELLE_PIECE,
+  tailleLisible,
   LIBELLE_PARCOURS,
   PARCOURS,
   QUESTION_PARCOURS,
@@ -70,6 +72,25 @@ export default function LectureDossier({ dossier }: { dossier: DossierComplet })
             <dd>{dossier.charte_signee ? `Signée (version ${dossier.charte.numero})` : 'Pas encore signée'}</dd>
           </div>
         </dl>
+      </section>
+
+      <section className="carte dossier-bloc">
+        <h2>CV et lettre de motivation</h2>
+        {(dossier.pieces ?? []).length ? (
+          <dl className="dossier-liste">
+            {(dossier.pieces ?? []).map((p) => (
+              <div key={p.id} className="dossier-ligne">
+                <dt>{LIBELLE_PIECE[p.genre]}</dt>
+                <dd>
+                  <a href={`/api/accompagnants/dossier/pieces/${p.id}`}>{p.nom}</a>{' '}
+                  <span className="maigre">· {tailleLisible(p.taille)}</span>
+                </dd>
+              </div>
+            ))}
+          </dl>
+        ) : (
+          <p className="maigre">Aucune pièce jointe.</p>
+        )}
       </section>
 
       {SECTIONS_DOSSIER.map((s) => {

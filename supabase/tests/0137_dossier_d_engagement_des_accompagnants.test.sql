@@ -62,6 +62,13 @@ begin;
   $$;
 commit;
 
+-- Le CV, exigé à l'envoi depuis 0138 : posé ici directement, le dépôt a ses
+-- propres tests (0138).
+insert into accompagnants.piece_jointe (accompagnement_id, genre, nom, chemin, format, taille)
+select a.id, 'cv', 'CV', a.id::text || '/cv-0137.pdf', 'pdf', 100
+  from accompagnants.accompagnement a where a.candidat_id = :'cand'
+on conflict do nothing;
+
 begin;
   set local role authenticated;
   set local request.jwt.claims = '{"sub":"cccccccc-0137-0000-0000-00000000000f"}';

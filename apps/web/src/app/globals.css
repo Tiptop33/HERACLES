@@ -8369,6 +8369,41 @@ button.fenetre-offre-fermer {
   }
 }
 
+/* Le CV et la lettre joints au dossier : le nom du fichier, puis les
+   boutons, qui passent dessous quand la place manque. */
+.dossier-piece {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem 0.8rem;
+  padding: 0.7rem 0;
+  border-top: 1px solid var(--bordure);
+}
+
+.dossier-piece-titre {
+  flex-basis: 100%;
+  margin: 0;
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+.dossier-piece-fichier {
+  flex: 1 1 12rem;
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.dossier-piece-gestes {
+  display: inline-flex;
+  gap: 0.4rem;
+}
+
+.dossier-piece .erreur {
+  flex-basis: 100%;
+  margin: 0;
+}
+
 @media (max-width: 46rem) {
   /* Le menu passe au-dessus, en bandeau : treize rem à gauche ne
      laisseraient rien au contenu. */

@@ -168,3 +168,17 @@ Paramètres › Fond d'écran d'HERACLES : un cookie de ce navigateur
 (`lib/fond-d-ecran.ts`), aucune donnée en base. En thème sombre, le logo du
 menu est rogné en cercle et le filigrane inversé, pour que le fond blanc du
 JPEG ne dessine pas de carré.
+
+## Le CV et la lettre du candidat Accompagnants (migration 0138)
+
+Dans « Mon dossier », colonne de droite, le candidat joint son **CV**
+(obligatoire : sans lui, le dossier ne part pas) et sa **lettre de
+motivation** (facultative) : PDF, Word, OpenDocument, RTF ou image, 10 Mo au
+plus. Le dépôt part au choix du fichier ; un nouveau fichier remplace
+l'ancien ; « Retirer » l'enlève, tant que le dossier n'est pas envoyé. Le
+pilote les ouvre depuis « Dossiers des candidats ».
+
+Les fichiers vont dans le seau privé `accompagnants` (créé par la migration),
+jamais dans `documents` d'EMPLOI. Table `accompagnants.piece_jointe`, fermée ;
+routes `api/accompagnants/dossier/pieces` (dépôt) et `…/pieces/[id]`
+(ouvrir, retirer).

@@ -145,7 +145,57 @@ export type DossierComplet = {
   charte: { numero: number; texte: string };
   charte_signee: boolean;
   manques: string[];
+  /** Le CV et la lettre joints (migration 0138). Le chemin du fichier ne sort jamais de la base. */
+  pieces: PieceJointe[];
 };
+
+/* ---------------------------------------------------------------------------
+ * Le CV et la lettre de motivation (migration 0138)
+ * ------------------------------------------------------------------------- */
+
+export const GENRES_DE_PIECE = ['cv', 'lettre'] as const;
+export type GenreDePiece = (typeof GENRES_DE_PIECE)[number];
+
+export const LIBELLE_PIECE: Record<GenreDePiece, string> = {
+  cv: 'CV',
+  lettre: 'Lettre de motivation',
+};
+
+export type PieceJointe = {
+  id: string;
+  genre: GenreDePiece;
+  nom: string;
+  format: string;
+  taille: number;
+  depose_le: string;
+};
+
+/** Dix mégaoctets : la limite du seau `accompagnants`, et celle d'EMPLOI. */
+export const TAILLE_MAX_PIECE = 10 * 1024 * 1024;
+
+/** Ce que le sélecteur de fichier propose. Le format réel est relu dans les octets. */
+export const ACCEPTE_PIECE = '.pdf,.doc,.docx,.odt,.rtf,.jpg,.jpeg,.png,.webp';
+
+export function estGenreDePiece(valeur: unknown): valeur is GenreDePiece {
+  return typeof valeur === 'string' && (GENRES_DE_PIECE as readonly string[]).includes(valeur);
+}
+
+/** Le nom affiché : celui du fichier, sans extension ni caractères de contrôle, 120 au plus. */
+export function nomDeLaPiece(nomDeFichier: string, genre: GenreDePiece): string {
+  const sans = nomDeFichier
+    .replace(/\.[A-Za-z0-9]{1,5}$/, '')
+    .replace(/[\u0000-\u001f\u007f/\\]+/g, ' ')
+    .replace(/_+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  return (sans || LIBELLE_PIECE[genre]).slice(0, 120);
+}
+
+/** La taille lisible : « 240 ko », « 1,2 Mo ». */
+export function tailleLisible(octets: number): string {
+  if (octets < 1024 * 1024) return `${Math.max(1, Math.round(octets / 1024))} ko`;
+  return `${(octets / (1024 * 1024)).toLocaleString('fr-FR', { maximumFractionDigits: 1 })} Mo`;
+}
 
 export const DecisionSurDossier = z.discriminatedUnion('decision', [
   z.object({ id: z.uuid(), decision: z.literal('valider') }),

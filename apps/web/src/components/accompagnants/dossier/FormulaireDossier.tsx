@@ -13,6 +13,7 @@ import {
   type DossierComplet,
   type Parcours,
 } from '@/lib/accompagnants-dossier';
+import PiecesDuDossier from './PiecesDuDossier';
 
 /** La pause de frappe avant l'enregistrement. */
 const DELAI_MS = 800;
@@ -23,7 +24,7 @@ const DELAI_MS = 800;
  * pause de frappe, et la liste de ce qui manque se met à jour à côté. L'envoi
  * au pilote ne s'active que lorsqu'elle est vide et que tout est enregistré.
  *
- * Sur un ordinateur, le formulaire et la colonne (charte, envoi) sont côte à
+ * Sur un ordinateur, le formulaire et la colonne (CV et lettre, charte, envoi) sont côte à
  * côte ; sur tablette et téléphone, la colonne passe dessous.
  */
 export default function FormulaireDossier({ dossier }: { dossier: DossierComplet }) {
@@ -184,6 +185,8 @@ export default function FormulaireDossier({ dossier }: { dossier: DossierComplet
       </form>
 
       <aside className="dossier-cote">
+        <PiecesDuDossier pieces={dossier.pieces ?? []} surChangement={setManques} />
+
         <section className="carte dossier-bloc">
           <h2>Charte du candidat</h2>
           <div
