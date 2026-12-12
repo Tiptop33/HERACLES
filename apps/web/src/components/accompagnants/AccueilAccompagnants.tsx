@@ -17,6 +17,8 @@ import FreresConnectes from './FreresConnectes';
 import ParametresAccompagnants from './ParametresAccompagnants';
 import OngletDossiers from './dossier/OngletDossiers';
 import OngletMonDossier from './dossier/OngletMonDossier';
+import OngletAccompagnements from './suivi/OngletAccompagnements';
+import OngletMaTeam from './suivi/OngletMaTeam';
 
 const ACCUEIL = '/commission/accompagnants';
 /** L'onglet « Inviter un Frère » : le titre, le bouton et le cadre des membres. */
@@ -79,6 +81,7 @@ export default async function AccueilAccompagnants({
   retrait,
   dossier,
   decision,
+  acc,
 }: {
   /** La barre du haut, posée par la page. */
   barre: React.ReactNode;
@@ -94,6 +97,8 @@ export default async function AccueilAccompagnants({
   dossier?: string;
   /** Le résultat d'une décision sur un dossier (`?decision=`). */
   decision?: string;
+  /** L'accompagnement ouvert dans l'onglet « Accompagnements » (`?acc=`). */
+  acc?: string;
 }) {
   const mesRoles = await mesRolesAccompagnants();
   const { roles, departements } = ceQueJePeuxInviter(mesRoles);
@@ -104,7 +109,7 @@ export default async function AccueilAccompagnants({
   // seul voit les frères connectés et pose sa photo (0139).
   const estFrere = mesRoles.some((r) => (r.role !== null && r.role !== 'candidat') || r.dirige);
 
-  if (!peutInviter && !estCandidat) {
+  if (!peutInviter && !estCandidat && !estFrere) {
     return (
       <>
         {barre}
@@ -126,12 +131,15 @@ export default async function AccueilAccompagnants({
   // Les onglets du menu, selon ce que la personne est dans la commission.
   const ONGLETS = [
     ...(estCandidat ? [{ code: 'dossier', libelle: 'Mon dossier' }] : []),
+    ...(estCandidat ? [{ code: 'team', libelle: 'Ma Team' }] : []),
     ...(peutInviter
       ? [
           { code: 'inviter', libelle: 'Inviter un Frère' },
           { code: 'dossiers', libelle: 'Dossiers des candidats' },
         ]
       : []),
+    // Les candidats que le frère suit : sa Team, son département, ses sollicitations d'expert (0140).
+    ...(estFrere ? [{ code: 'accompagnements', libelle: 'Accompagnements' }] : []),
   ];
   const inviter = peutInviter && onglet === 'inviter';
   // Rien n'est lu de la commission tant que l'onglet n'est pas ouvert.
@@ -181,6 +189,8 @@ export default async function AccueilAccompagnants({
         {barre}
         {estCandidat && onglet === 'dossier' && <OngletMonDossier />}
         {peutInviter && onglet === 'dossiers' && <OngletDossiers dossier={dossier} decision={decision} />}
+        {estCandidat && onglet === 'team' && moi && <OngletMaTeam moi={moi} />}
+        {estFrere && onglet === 'accompagnements' && moi && <OngletAccompagnements acc={acc} moi={moi} />}
         {/* À l'arrivée, aucun onglet n'est ouvert : le titre et le cadre
             n'apparaissent qu'après un clic sur « Inviter un Frère » (demande
             de Ludo, 12 décembre 2026). */}

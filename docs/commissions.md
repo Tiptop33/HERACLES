@@ -199,3 +199,29 @@ et le nom. Au-delà de douze, un « +N » résume le reste.
 - **La photo** : Paramètres › Ma photo (JPEG, PNG ou WebP, 2 Mo). Elle est
   propre à la commission (`accompagnants.photo`, seau `accompagnants`,
   `photos/<compte>.<format>`) : la photo de référent d'EMPLOI n'est pas reprise.
+
+## La Team et le livret de suivi (lot 3, migration 0140)
+
+Une fois le dossier validé, le candidat entre en suivi.
+
+- **Former la Team** : le pilote du département (ou qui dirige la commission)
+  désigne le parrain et le coach dans le suivi du candidat (onglet
+  « Accompagnements », ou le lien depuis le dossier validé), parmi les frères
+  de ce rôle dans le département. Le choix s'applique tout de suite.
+- **Le livret** : problématique, résumé des attentes, objectif, orientation
+  stratégique, enregistrés au fil de la saisie. La Team écrit tout ; le
+  candidat, seulement le résumé de ses attentes.
+- **Le plan d'actions** et **les rendez-vous** (échange parrain, séance coach,
+  point de la Team) : tenus par la Team, lus par le candidat et le pilote.
+- **Les experts** : la Team sollicite un expert de la commission sur un
+  objectif ; l'expert le retrouve dans « Accompagnements », accepte ou refuse,
+  puis clôt avec ses conseils. Il ne voit que ses interventions, jamais le
+  livret.
+
+Onglets : « Ma Team » pour le candidat ; « Accompagnements » pour tout frère
+(parrain, coach, expert, pilote, responsable), qui n'y voit que les candidats
+où il a une place. Parrains, coachs et experts ont désormais accès à l'espace
+(ils voyaient « Ouverture prochaine »).
+
+Reste à faire : prévenir par courriel la Team désignée et l'expert sollicité ;
+les subventions de formation (table financement de la spécification).

@@ -20,6 +20,7 @@ type Recherche = Promise<{
   retrait?: string;
   dossier?: string;
   decision?: string;
+  acc?: string;
 }>;
 
 export async function generateMetadata({ params }: { params: Parametres }) {
@@ -46,7 +47,7 @@ export default async function AccueilDeCommission({
   searchParams: Recherche;
 }) {
   const { code } = await params;
-  const { onglet, retirer, effacer, retrait, dossier, decision } = await searchParams;
+  const { onglet, retirer, effacer, retrait, dossier, decision, acc } = await searchParams;
   if (!estCommission(code)) notFound();
   // EMPLOI a son propre espace, là où il a toujours été.
   if (code === 'emploi') redirect(cheminDeCommission('emploi'));
@@ -77,6 +78,7 @@ export default async function AccueilDeCommission({
         retrait={retrait}
         dossier={dossier}
         decision={decision}
+        acc={acc}
       />;
   }
 

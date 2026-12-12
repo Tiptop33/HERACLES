@@ -3,6 +3,7 @@ import { supabaseServer } from './supabase-server';
 import { empreinte } from './invitation';
 import type { MonRole, RoleAccompagnants } from './accompagnants';
 import type { DossierComplet, EtatDossier, Parcours } from './accompagnants-dossier';
+import type { AccompagnementALaListe, Designable, Suivi } from './accompagnants-suivi';
 
 export type InvitationAccompagnants = {
   id: string;
@@ -140,4 +141,54 @@ export async function dossierDuCandidat(id: string): Promise<DossierComplet | nu
     return null;
   }
   return (data ?? null) as DossierComplet | null;
+}
+
+/* ---------------------------------------------------------------------------
+ * La Team et le livret de suivi (migration 0140)
+ * ------------------------------------------------------------------------- */
+
+/** Les accompagnements que la personne connectée suit (Team, pilote, expert). */
+export async function mesAccompagnements(): Promise<AccompagnementALaListe[]> {
+  const supabase = await supabaseServer();
+  const { data, error } = await supabase.rpc('accompagnants_mes_accompagnements');
+  if (error) {
+    console.error('[accompagnants] accompagnements illisibles', error);
+    return [];
+  }
+  return (data ?? []) as AccompagnementALaListe[];
+}
+
+/** Le suivi d'un accompagnement, pour qui y a droit ; `null` sinon. */
+export async function suiviDe(id: string): Promise<Suivi | null> {
+  if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
+  const supabase = await supabaseServer();
+  const { data, error } = await supabase.rpc('accompagnants_suivi', { acc: id });
+  if (error) {
+    console.error('[accompagnants] suivi illisible', error);
+    return null;
+  }
+  return (data ?? null) as Suivi | null;
+}
+
+/** Le suivi du candidat connecté, une fois son dossier validé ; `null` sinon. */
+export async function monSuivi(): Promise<Suivi | null> {
+  const supabase = await supabaseServer();
+  const { data, error } = await supabase.rpc('accompagnants_mon_suivi');
+  if (error) {
+    console.error('[accompagnants] suivi illisible', error);
+    return null;
+  }
+  return (data ?? null) as Suivi | null;
+}
+
+/** Les frères qu'on peut désigner (parrain, coach) ou solliciter (expert). */
+export async function designables(id: string): Promise<Designable[]> {
+  if (!/^[0-9a-f-]{36}$/i.test(id)) return [];
+  const supabase = await supabaseServer();
+  const { data, error } = await supabase.rpc('accompagnants_designables', { acc: id });
+  if (error) {
+    console.error('[accompagnants] frères désignables illisibles', error);
+    return [];
+  }
+  return (data ?? []) as Designable[];
 }
