@@ -182,3 +182,20 @@ Les fichiers vont dans le seau privé `accompagnants` (créé par la migration),
 jamais dans `documents` d'EMPLOI. Table `accompagnants.piece_jointe`, fermée ;
 routes `api/accompagnants/dossier/pieces` (dépôt) et `…/pieces/[id]`
 (ouvrir, retirer).
+
+## Les frères connectés et leur photo (migration 0139)
+
+Sous le logo du menu Accompagnants, au-dessus du premier onglet, les frères
+connectés apparaissent en pastilles rondes : leur photo, ou leurs initiales.
+Au survol (au toucher sur téléphone et tablette), une bulle donne le prénom
+et le nom. Au-delà de douze, un « +N » résume le reste.
+
+- **Connecté** : a ouvert l'espace de la commission dans les deux dernières
+  minutes. L'écran envoie un signe de vie par minute, seulement quand il est
+  visible (`accompagnants.presence`, route `api/accompagnants/connectes`).
+- **Qui** : les frères (responsable, pilote, parrain, coach, expert, et
+  l'administrateur qui a la case). Un candidat n'y figure pas et ne voit pas
+  la liste.
+- **La photo** : Paramètres › Ma photo (JPEG, PNG ou WebP, 2 Mo). Elle est
+  propre à la commission (`accompagnants.photo`, seau `accompagnants`,
+  `photos/<compte>.<format>`) : la photo de référent d'EMPLOI n'est pas reprise.

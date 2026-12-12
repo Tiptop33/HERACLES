@@ -8273,6 +8273,112 @@ button.fenetre-offre-fermer {
   border-top: 1px solid var(--bordure);
 }
 
+/* Les frères connectés, sous le logo : des pastilles rondes, photo ou
+   initiales, qui passent à la ligne ; la bulle du nom au survol, ou au
+   toucher (le bouton prend alors le focus). */
+.accompagnants-connectes {
+  position: relative;
+  padding: 0 0.9rem 0.8rem;
+  margin-bottom: 0.4rem;
+  border-bottom: 1px solid var(--bordure);
+}
+
+.accompagnants-connectes ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.accompagnants-connecte {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+  border-radius: 50%;
+  border: 2px solid var(--referent);
+  background: var(--candidat-clair);
+  color: var(--encre);
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: default;
+}
+
+.accompagnants-connecte img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.accompagnants-connecte--moi {
+  border-color: var(--marque);
+}
+
+.accompagnants-connecte--reste {
+  border-color: var(--bordure-nette);
+}
+
+/* La bulle se place sous la rangée de pastilles, sur la largeur du menu :
+   le menu défile verticalement, et une bulle qui le déborderait sur le côté
+   serait coupée. */
+.accompagnants-connecte-bulle {
+  position: absolute;
+  z-index: 40;
+  top: calc(100% - 0.5rem);
+  left: 0.9rem;
+  right: 0.9rem;
+  padding: 0.3rem 0.55rem;
+  border-radius: var(--rayon);
+  background: var(--encre);
+  color: var(--fond);
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: normal;
+  text-align: center;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.12s;
+}
+
+.accompagnants-connecte:hover .accompagnants-connecte-bulle,
+.accompagnants-connecte:focus-visible .accompagnants-connecte-bulle,
+.accompagnants-connecte:focus .accompagnants-connecte-bulle {
+  opacity: 1;
+  visibility: visible;
+}
+
+.fenetre-parametres-rubriques button.fenetre-parametres-rubrique {
+  display: block;
+  width: 100%;
+  text-align: left;
+  font: inherit;
+  font-size: 0.9rem;
+  color: var(--encre);
+  background: none;
+  border: none;
+  border-left: 3px solid transparent;
+  cursor: pointer;
+}
+
+.fenetre-parametres-rubriques button.fenetre-parametres-rubrique--courante {
+  border-left-color: var(--marque);
+  font-weight: 700;
+}
+
+.fenetre-parametres-photo img {
+  width: 4.5rem;
+  height: 4.5rem;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
 /* « Paramètres », tout en bas du menu : la marge automatique le pousse
    au pied de la colonne. C'est un bouton (il ouvre une fenêtre), habillé
    comme les liens du menu. */
@@ -8460,6 +8566,32 @@ button.fenetre-offre-fermer {
 
   .accompagnants-menu-entree--courante {
     border-bottom-color: var(--marque);
+  }
+
+  /* Dans le bandeau du téléphone, les connectés suivent le logo, en plus
+     petit ; la bulle s'ouvre au toucher. */
+  .accompagnants-connectes {
+    padding: 0 0.4rem;
+    margin: 0;
+    border-bottom: none;
+  }
+
+  .accompagnants-connectes ul {
+    gap: 0.25rem;
+  }
+
+  .accompagnants-connecte {
+    width: 1.9rem;
+    height: 1.9rem;
+    font-size: 0.68rem;
+  }
+
+  .accompagnants-connecte-bulle {
+    top: calc(100% + 0.4rem);
+    left: 0;
+    right: auto;
+    width: max-content;
+    max-width: 80vw;
   }
 
   /* Dans le bandeau du téléphone, « Paramètres » se range au bout de la
