@@ -208,6 +208,20 @@ traitements.
 | **Durée de conservation** | ⚠️ *À fixer avec celle du dossier : rien ne s'efface de soi-même à la fin de l'accompagnement ; tout part avec le compte du candidat.* |
 | **Sécurité** | Tables du schéma `accompagnants`, fermées ; fonctions qui vérifient la place de l'appelant (candidat, Team, pilote, expert sollicité) avant toute lecture ou écriture. |
 
+## 5 octies. La commission Accompagnants : pilotage, relances, exclusion, journal
+
+| | |
+| --- | --- |
+| **Finalité** | Permettre au pilote et au responsable de suivre les engagements des candidats et de leur Team, de les relancer, et de tracer la procédure d'exclusion (proposée par le pilote, décidée par la commission) (migration 0142). |
+| **Base légale** | ⚖️ *Celle du dossier d'engagement (§ 5 quinquies) : à confirmer.* |
+| **Personnes concernées** | Les candidats de la commission Accompagnants ; les frères de leur Team ; les pilotes et responsables qui agissent. |
+| **Données** | Journal : instant, auteur, geste, candidat concerné, détail (frère désigné, motif de renvoi ou d'exclusion, date de réunion). Exclusion : motif, auteur et date de la proposition, décision, date de la réunion, auteur de l'enregistrement. Le tableau de bord ne stocke rien : il calcule à partir du suivi. ⚠️ *Le motif d'exclusion est un texte libre, potentiellement sensible.* |
+| **Destinataires** | Tableau de bord : le pilote du département, le responsable et les administrateurs qui ont la case Accompagnants. Journal et décision : le responsable et ces administrateurs seulement. Ni la Team, ni le candidat, ni EMPLOI. |
+| **Sous-traitants** | Hostinger. Brevo, pour le courriel de relance (adresse et prénom du destinataire, rappel général des engagements, rien de la situation du candidat). |
+| **Transferts hors UE** | Aucun. |
+| **Durée de conservation** | ⚠️ *À fixer : le journal et les exclusions restent tant que l'accompagnement existe ; ils partent avec le compte du candidat.* |
+| **Sécurité** | Tables `accompagnants.journal` et `accompagnants.exclusion` fermées ; journal écrit par des déclencheurs et des fonctions `security definer`, jamais par le navigateur ; lecture par des fonctions qui vérifient la place de l'appelant. |
+
 ## 5 sexies. La commission Accompagnants : frères connectés et photo
 
 | | |

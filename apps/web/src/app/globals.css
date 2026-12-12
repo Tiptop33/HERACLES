@@ -8510,6 +8510,129 @@ button.fenetre-offre-fermer {
   margin: 0;
 }
 
+/* ————— ACCOMPAGNANTS : le pilotage (0142) —————
+   Les compteurs passent à la ligne d'eux-mêmes ; le tableau devient une
+   fiche par candidat sur tablette et téléphone (.accompagnants-tableau). */
+
+.pilotage-compteurs {
+  list-style: none;
+  margin: 0 0 1rem;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: 0.6rem;
+}
+
+.pilotage-compteur {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  padding: 0.7rem 0.9rem;
+  background: var(--surface);
+  border: 1px solid var(--bordure);
+  border-radius: 10px;
+}
+
+.pilotage-compteur strong {
+  font-size: 1.5rem;
+  line-height: 1.1;
+}
+
+.pilotage-compteur span {
+  font-size: 0.82rem;
+  color: var(--encre-douce);
+}
+
+.pilotage-engagements {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  font-size: 0.85rem;
+}
+
+.etiquette.pilotage-alerte {
+  background: var(--attention-clair);
+  color: var(--attention);
+}
+
+.pilotage-tableau td {
+  white-space: normal;
+  vertical-align: top;
+}
+
+.pilotage-gestes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  align-items: center;
+}
+
+.pilotage-relance {
+  display: inline-flex;
+  gap: 0.3rem;
+  align-items: center;
+}
+
+.pilotage-relance select {
+  min-height: 2rem;
+  padding: 0.2rem 0.4rem;
+  border: 1px solid var(--bordure-nette);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--encre);
+  font: inherit;
+  font-size: 0.85rem;
+}
+
+.pilotage-choix {
+  border: 0;
+  margin: 0 0 0.8rem;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.pilotage-choix legend {
+  font-weight: 700;
+  font-size: 0.9rem;
+  margin-bottom: 0.3rem;
+}
+
+.pilotage-choix label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.2rem;
+}
+
+.pilotage-fenetre .champ textarea,
+.pilotage-fenetre .champ input[type='date'] {
+  width: 100%;
+}
+
+.pilotage-motif {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 46rem) {
+  .pilotage-gestes,
+  .pilotage-relance {
+    width: 100%;
+  }
+
+  .pilotage-gestes > .bouton,
+  .pilotage-relance select,
+  .pilotage-relance .bouton {
+    flex: 1 1 auto;
+  }
+
+  .pilotage-fenetre .fenetre-gestes {
+    flex-wrap: wrap;
+  }
+}
+
 /* Le suivi d'un candidat (0140) : deux colonnes sur ordinateur, une seule
    sur tablette et téléphone. */
 .suivi-grille {

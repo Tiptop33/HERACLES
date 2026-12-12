@@ -4,6 +4,7 @@ import { empreinte } from './invitation';
 import type { MonRole, RoleAccompagnants } from './accompagnants';
 import type { DossierComplet, EtatDossier, Parcours } from './accompagnants-dossier';
 import type { AccompagnementALaListe, Designable, Suivi } from './accompagnants-suivi';
+import type { LigneDeBord, LigneDeJournal } from './accompagnants-pilotage';
 
 export type InvitationAccompagnants = {
   id: string;
@@ -191,4 +192,30 @@ export async function designables(id: string): Promise<Designable[]> {
     return [];
   }
   return (data ?? []) as Designable[];
+}
+
+/* ---------------------------------------------------------------------------
+ * Le pilotage (migration 0142)
+ * ------------------------------------------------------------------------- */
+
+/** Le tableau de bord du pilote (son département) ou de qui dirige (tout). */
+export async function tableauDeBord(): Promise<LigneDeBord[]> {
+  const supabase = await supabaseServer();
+  const { data, error } = await supabase.rpc('accompagnants_tableau_de_bord');
+  if (error) {
+    console.error('[accompagnants] tableau de bord illisible', error);
+    return [];
+  }
+  return (data ?? []) as LigneDeBord[];
+}
+
+/** Le journal, pour qui dirige la commission ; vide pour les autres. */
+export async function journal(combien = 200): Promise<LigneDeJournal[]> {
+  const supabase = await supabaseServer();
+  const { data, error } = await supabase.rpc('accompagnants_journal', { combien });
+  if (error) {
+    console.error('[accompagnants] journal illisible', error);
+    return [];
+  }
+  return (data ?? []) as LigneDeJournal[];
 }
