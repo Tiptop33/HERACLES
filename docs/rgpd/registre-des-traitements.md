@@ -222,6 +222,20 @@ traitements.
 | **Durée de conservation** | ⚠️ *À fixer : le journal et les exclusions restent tant que l'accompagnement existe ; ils partent avec le compte du candidat.* |
 | **Sécurité** | Tables `accompagnants.journal` et `accompagnants.exclusion` fermées ; journal écrit par des déclencheurs et des fonctions `security definer`, jamais par le navigateur ; lecture par des fonctions qui vérifient la place de l'appelant. |
 
+## 5 nonies. La commission Accompagnants : historique des connexions des intervenants
+
+| | |
+| --- | --- |
+| **Finalité** | Permettre au responsable de la commission de mesurer l'activité des intervenants bénévoles dans l'espace Accompagnants : jour, heure et durée de chaque connexion, cumuls par mois et par an (demande de Ludo, 12 décembre 2026, migration 0143). |
+| **Base légale** | ⚖️ *Intérêt légitime de l'association (coordination et suivi de l'engagement des bénévoles) : à confirmer.* ⚠️ *Les frères doivent en être informés (mention à ajouter, par exemple dans le règlement intérieur des accompagnants).* |
+| **Personnes concernées** | Les frères de la commission (responsable, pilote, parrain, coach, expert, administrateur qui a la case). **Pas les candidats.** |
+| **Données** | Début et fin de chaque connexion à l'espace de la commission. |
+| **Destinataires** | Le responsable de la commission et les administrateurs qui ont la case Accompagnants seulement. Ni les autres frères, ni les candidats, ni EMPLOI. |
+| **Sous-traitants** | Hostinger. |
+| **Transferts hors UE** | Aucun. |
+| **Durée de conservation** | ⚠️ *À fixer (proposition : 24 mois) : rien ne s'efface de soi-même ; tout part avec le compte du frère.* |
+| **Sécurité** | Table `accompagnants.connexion` fermée ; écrite seulement par la fonction du signe de vie, pour l'appelant lui-même ; lue par une fonction qui vérifie que l'appelant dirige la commission. |
+
 ## 5 sexies. La commission Accompagnants : frères connectés et photo
 
 | | |

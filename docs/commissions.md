@@ -253,3 +253,18 @@ Deux onglets de plus dans le menu :
 
 Un candidat exclu sort du suivi : sa Team et ses experts n'y ont plus accès ;
 le pilote et qui dirige le voient toujours au tableau de bord.
+
+## L'historique des connexions des intervenants (migration 0143)
+
+Dans **Paramètres › Connexions**, pour le responsable et les administrateurs
+qui ont la case seulement (décision de Ludo, 12 décembre 2026) : chaque
+intervenant (frère : responsable, pilote, parrain, coach, expert), replié,
+avec son nombre de connexions, son temps total et sa dernière connexion ;
+déplié, ses mois — et ses années dès que l'historique dépasse douze mois —,
+chacun repliable, avec le jour, l'heure et la durée de chaque connexion.
+
+Une connexion naît du signe de vie que l'écran envoie chaque minute (celui
+des frères connectés, 0139) ; elle se prolonge tant qu'un signe arrive moins
+de trois minutes après le précédent. La durée est donc le temps passé
+l'espace ouvert et visible, à la minute près. Les candidats ne sont pas
+comptés.

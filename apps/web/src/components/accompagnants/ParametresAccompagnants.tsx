@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { appliquerLeFond } from '@/lib/fond-d-ecran';
 import { EVENEMENT_PHOTO } from './FreresConnectes';
+import HistoriqueDesConnexions from './HistoriqueDesConnexions';
 
 /**
  * L'onglet « Paramètres », tout en bas du menu de la commission ACCOMPAGNANTS,
@@ -30,7 +31,7 @@ const LARGEUR = 480;
 /** L'écart minimal avec les bords de l'écran. */
 const MARGE = 16;
 
-type Rubrique = 'fond' | 'photo';
+type Rubrique = 'fond' | 'photo' | 'connexions';
 
 /** La position, ramenée dans l'écran : la fenêtre y reste entière. */
 function bornee(p: Position, largeur: number, hauteur: number): Position {
@@ -51,8 +52,11 @@ function themeActuel(): Theme {
 
 export default function ParametresAccompagnants({
   moi,
+  dirige = false,
 }: {
   /** Le compte du frère connecté ; absent pour un candidat. */ moi?: string;
+  /** Responsable, ou administrateur qui a la case : la rubrique « Connexions » (0143). */
+  dirige?: boolean;
 }) {
   const [ouverte, setOuverte] = useState(false);
   const [rubrique, setRubrique] = useState<Rubrique>('fond');
@@ -173,7 +177,20 @@ export default function ParametresAccompagnants({
   const rubriques: { code: Rubrique; libelle: string }[] = [
     { code: 'fond', libelle: 'Fond d’écran' },
     ...(moi ? [{ code: 'photo' as const, libelle: 'Ma photo' }] : []),
+    ...(dirige ? [{ code: 'connexions' as const, libelle: 'Connexions' }] : []),
   ];
+  // La rubrique ouverte, si elle existe pour cette personne ; sinon le fond.
+  const courante = rubriques.some((r) => r.code === rubrique) ? rubrique : 'fond';
+
+  // La rubrique « Connexions » élargit la fenêtre : on la ramène dans l'écran.
+  useEffect(() => {
+    if (!ouverte) return;
+    const image = requestAnimationFrame(() => {
+      const r = fenetre.current?.getBoundingClientRect();
+      if (r) setPosition((p) => bornee(p, r.width, r.height));
+    });
+    return () => cancelAnimationFrame(image);
+  }, [ouverte, courante]);
 
   return (
     <>
@@ -192,7 +209,7 @@ export default function ParametresAccompagnants({
       {ouverte && (
         <div
           ref={fenetre}
-          className="flottante fenetre-parametres"
+          className={`flottante fenetre-parametres${courante === 'connexions' ? ' fenetre-parametres--large' : ''}`}
           role="dialog"
           aria-labelledby="fenetre-parametres-titre"
           style={{ left: position.x, top: position.y }}
@@ -217,9 +234,9 @@ export default function ParametresAccompagnants({
                   <button
                     type="button"
                     className={`fenetre-parametres-rubrique${
-                      rubrique === r.code ? ' fenetre-parametres-rubrique--courante' : ''
+                      courante === r.code ? ' fenetre-parametres-rubrique--courante' : ''
                     }`}
-                    aria-pressed={rubrique === r.code}
+                    aria-pressed={courante === r.code}
                     onClick={() => setRubrique(r.code)}
                   >
                     {r.libelle}
@@ -228,7 +245,11 @@ export default function ParametresAccompagnants({
               ))}
             </ul>
 
-            {rubrique === 'fond' || !moi ? (
+            {courante === 'connexions' ? (
+              <div className="fenetre-parametres-reglage fenetre-parametres-connexions">
+                <HistoriqueDesConnexions />
+              </div>
+            ) : courante === 'fond' ? (
               <fieldset className="fenetre-parametres-reglage">
                 <legend className="visuellement-cache">Fond d’écran</legend>
                 {(['clair', 'sombre'] as const).map((valeur) => (
