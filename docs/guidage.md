@@ -123,9 +123,20 @@ styles y est incluse) ; la suite, quelques centaines d'octets par geste.
   vive voix ou par le chat. Faire pointer le personnage de l'aide sur l'écran
   du frère serait un prolongement.
 
+## Dans l'aide
+
+Le bouton « Aide » de la commission a quatre parcours pour cet onglet : voir
+l'écran d'un frère, pourquoi un frère n'est pas dans la liste, ce que le frère
+voit et accepte, et arrêter. Ils reprennent les règles de cette page — l'accord,
+les deux minutes, les 90 secondes — et un test les compare au code : changer
+l'une d'elles demande de reprendre le texte (`docs/aide.md`, « L'onglet
+« Guider un frère » »).
+
 ## Tests
 
 - `supabase/tests/0150_guidage_des_accompagnants.test.sql` : qui guide qui,
   l'accord, le journal, les expirations, la table fermée.
 - `apps/web/tests/accompagnants-guidage.test.ts` : la validation des envois,
   et le relais (page entière, suite, reprise, silence, oubli, cloisonnement).
+- `apps/web/tests/aide.test.ts` : les ancres de l'onglet, et les textes de
+  l'aide comparés à l'écran et à la migration.

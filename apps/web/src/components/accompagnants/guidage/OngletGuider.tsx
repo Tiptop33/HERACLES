@@ -138,6 +138,8 @@ export default function OngletGuider() {
 
   // Mon propre écran est partagé (ou demandé) : je ne peux pas guider en même temps.
   const moiGuide = guidage?.cote === 'frere';
+  // La ligne que l'aide désigne : le premier frère libre ; à défaut, la première.
+  const designe = freres ? Math.max(0, freres.findIndex((f) => !f.occupe)) : -1;
 
   return (
     <main className="corps">
@@ -146,10 +148,17 @@ export default function OngletGuider() {
       </div>
 
       {partage ? (
-        <section className="carte accompagnants-guidage">
+        // L'ancre de l'aide, sur la carte dans ses deux états (`docs/aide.md`).
+        <section className="carte accompagnants-guidage" data-aide="accompagnants-guidage">
           <div className="accompagnants-guidage-barre">
             <h2>Écran de {nomDe(partage)}</h2>
-            <button type="button" className="bouton bouton--petit" disabled={enCours} onClick={() => geste({ geste: 'terminer' })}>
+            <button
+              type="button"
+              className="bouton bouton--petit"
+              disabled={enCours}
+              onClick={() => geste({ geste: 'terminer' })}
+              data-aide="accompagnants-guidage-arreter"
+            >
               Arrêter
             </button>
           </div>
@@ -167,7 +176,7 @@ export default function OngletGuider() {
           <MiroirDEcran id={partage.id} quand={duMiroir} />
         </section>
       ) : (
-        <section className="carte accompagnants-guidage">
+        <section className="carte accompagnants-guidage" data-aide="accompagnants-guidage">
           <h2>Frères connectés</h2>
           <p className="maigre">
             Choisissez le frère à guider : il reçoit votre demande, et son écran s’affiche ici dès qu’il accepte.
@@ -201,7 +210,7 @@ export default function OngletGuider() {
             <p className="maigre">Aucun frère à guider n’est connecté pour l’instant.</p>
           ) : (
             <ul className="accompagnants-guidage-liste">
-              {freres.map((f) => (
+              {freres.map((f, i) => (
                 <li key={f.profil_id}>
                   <span className="accompagnants-guidage-pastille" aria-hidden="true">
                     {f.a_photo ? (
@@ -221,6 +230,8 @@ export default function OngletGuider() {
                     disabled={enCours || f.occupe || moiGuide || !!jeGuide}
                     onClick={() => geste({ geste: 'demander', frere: f.profil_id })}
                     aria-label={`Voir l’écran de ${nomDe(f)}`}
+                    // L'aide désigne un seul bouton : celui du premier frère libre.
+                    data-aide={i === designe ? 'accompagnants-guidage-voir' : undefined}
                   >
                     Voir son écran
                   </button>

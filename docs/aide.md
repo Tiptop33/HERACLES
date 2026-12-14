@@ -261,16 +261,17 @@ question tapée ne quitte pas le navigateur.
 
 **Qui la voit.** Le bouton « Aide » est monté dans `AccueilAccompagnants.tsx`,
 sur tous les écrans de la commission, pour ceux qui ont l'onglet « Parrains »
-seulement (`peutInviter` : qui dirige la commission, et les pilotes). Les
-parrains, coachs, experts et candidats ne l'ont pas : aucun parcours ne les
-concerne encore. Il flotte en bas à droite à toutes les largeurs, comme sur la
+seulement (`peutInviter` : qui dirige la commission, et les pilotes) — les
+mêmes, exactement, qui ont l'onglet « Guider un frère ». Les parrains, coachs,
+experts et candidats ne l'ont pas : aucun parcours ne les concerne encore. Il flotte en bas à droite à toutes les largeurs, comme sur la
 page du candidat — **juste à gauche du bouton du chat des frères**, qui garde
 le coin (décision du 14 décembre 2026, `docs/commissions.md`). Sa fenêtre
 s'ouvre au même endroit que celle du chat : ouvrir l'une referme l'autre. Le
 personnage qui attend dans le coin, quand l'étape est sur un autre écran, se
 pose au-dessus du rond du chat.
 
-**Cinq parcours**, tous vers l'onglet « Parrains » :
+**Neuf parcours** : cinq vers l'onglet « Parrains », quatre vers l'onglet
+« Guider un frère » (plus bas). Ceux de « Parrains » :
 
 | Parcours | Étapes |
 | --- | --- |
@@ -332,11 +333,66 @@ clic sur une autre corbeille que celle désignée clôt la visite et l'ouvre), l
 reprise après un rechargement ; le bouton présent pour un pilote, absent pour
 un parrain.
 
+### L'onglet « Guider un frère »
+
+Demandés le 14 décembre 2026, après la migration 0150 (`docs/guidage.md`).
+Quatre parcours, tous vers `?onglet=guider` :
+
+| Parcours | Étapes |
+| --- | --- |
+| Guider un frère : voir son écran | l'entrée « Guider un frère » du menu, puis le bouton « Voir son écran » d'un frère |
+| Un frère n'est pas dans la liste des frères à guider | le menu, puis la carte « Frères connectés » |
+| Ce que le frère voit et accepte quand je le guide | le menu, puis la carte |
+| Arrêter de voir l'écran d'un frère | le menu, puis le bouton « Arrêter » du partage |
+
+Trois ancres, posées dans `OngletGuider.tsx` :
+
+- `accompagnants-guidage` — la carte de l'onglet, **dans ses deux états** : la
+  liste des frères connectés, et l'écran partagé. Les deux parcours qui
+  expliquent (la liste, l'accord) la désignent : leur texte se lit aussi bien
+  pendant un partage.
+- `accompagnants-guidage-voir` — le bouton « Voir son écran » d'**une** seule
+  ligne : le premier frère libre ; à défaut, la première ligne. Liste vide ou
+  partage en cours, l'ancre n'existe pas : l'aide dit pourquoi (`siAbsent`).
+- `accompagnants-guidage-arreter` — le bouton « Arrêter », qui n'existe que
+  pendant un partage. Sans partage, l'aide dit qu'il n'y a rien à arrêter, et
+  que « Retirer la demande » annule une demande restée sans réponse.
+
+**L'aide s'arrête au bouton.** Demander l'écran d'un frère lui fait apparaître
+une fenêtre : c'est la personne qui clique, jamais l'aide. « Emmène-moi » ouvre
+l'onglet et s'arrête là ; aucune étape ne clique « Voir son écran » ni
+« Arrêter ».
+
+**Les textes disent ce que l'écran fait, et un test le vérifie.** L'accord
+demandé à chaque fois, « Accepter » et « Refuser », le bandeau « … voit votre
+écran », les mots de passe masqués, le journal : `aide.test.ts` relit
+`EcranPartage.tsx` et `OngletGuider.tsx`. Les deux délais cités — la demande
+qui s'annule au bout de deux minutes, le partage qui s'éteint 90 secondes
+après que le guide a quitté l'onglet — sont comparés à la migration 0150 :
+changer un délai en base casse le test, c'est le signal pour reprendre le
+texte.
+
+« Qui puis-je guider ? » se réduit au seul mot « guider » : la recherche
+propose alors le geste d'abord, la règle de la liste ensuite — un test le
+tient.
+
+Vu dans Chromium à 375, 820 et 1280 px, sur une page d'essai aux données
+inventées (sans base) : la question « comment guider un frère » donne ce
+parcours en premier ; « Montre-moi » depuis l'onglet « Parrains » désigne
+l'entrée du menu (« bandeau du haut » sur téléphone), puis **un seul** bouton
+« Voir son écran » ; liste vide, l'aide dit pourquoi ; pendant un partage,
+« Arrêter » est désigné sans être cliqué, et le partage continue. **Pas vu en
+navigateur** : « Emmène-moi » vers cet onglet (la page d'essai n'était pas à
+l'adresse de la commission), et les deux parcours qui désignent la carte —
+ils sont tenus par les tests seulement. Le personnage de l'aide n'apparaît
+pas dans le miroir du guide (`docs/guidage.md`) : un frère qui suit une visite
+pendant un partage voit son personnage, pas son guide.
+
 **Pour ajouter un parcours à la commission** : une ancre sur l'élément, le
 parcours dans `DES_ACCOMPAGNANTS` avec sa version courte, et `ecran` sur toute
 étape qui n'est que dans un onglet. Un parcours destiné à d'autres rôles que
-ceux de l'onglet « Parrains » demandera d'élargir la condition de montage, et
-de filtrer le catalogue par rôle.
+ceux des onglets « Parrains » et « Guider un frère » demandera d'élargir la
+condition de montage, et de filtrer le catalogue par rôle.
 
 ## Ajouter un parcours
 
@@ -543,7 +599,7 @@ dit où l'on en est et ce qui reste à éprouver.
 | Présentation du parrain (formulaire public) | 5 | Idem |
 | Mon compte | 4 | Idem |
 | Page du candidat (ajoutée le 27 novembre) | 12 | Idem |
-| Commission Accompagnants (ajoutée le 14 décembre) | 5 | Pour qui a l'onglet « Parrains » ; d'un écran à l'autre, sans Claude, bulles courtes sur téléphone |
+| Commission Accompagnants (ajoutée le 14 décembre) | 9 | Pour qui a les onglets « Parrains » et « Guider un frère » ; d'un écran à l'autre, sans Claude, bulles courtes sur téléphone |
 
 ### Ce que couvrent les 60 parcours de l'espace de travail
 

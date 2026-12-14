@@ -34,7 +34,8 @@ export const CATALOGUES = ['candidature', 'parrainage'] as const;
  * premier de ces catalogues à marcher d'un écran à l'autre : la commission a
  * son propre menu, et ses onglets tiennent tous à la même adresse
  * (`?onglet=`). Il n'est monté que pour ceux qui ont l'onglet « Parrains » —
- * qui dirige la commission, et les pilotes. Pas de Claude non plus.
+ * qui dirige la commission, et les pilotes : les mêmes qui ont l'onglet
+ * « Guider un frère ». Pas de Claude non plus.
  */
 export type Catalogue = (typeof CATALOGUES)[number] | 'compte' | 'candidat' | 'accompagnants';
 
@@ -348,15 +349,31 @@ const MENU_PARRAINS: Etape = {
   court: 'Tout part d’ici : dans le bandeau du haut, touchez « Parrains ».',
 };
 
+/** L'onglet « Guider un frère » de la commission (migration 0150, `docs/guidage.md`). */
+const ONGLET_GUIDER = `${ACCOMPAGNANTS}?onglet=guider`;
+
+/** La première étape de tous les parcours de l'onglet « Guider un frère ». */
+const MENU_GUIDER: Etape = {
+  ancre: 'menu-accompagnants:guider',
+  texte: 'Tout part d’ici : dans le menu de gauche, cliquez sur « Guider un frère ».',
+  court: 'Tout part d’ici : dans le bandeau du haut, touchez « Guider un frère ».',
+};
+
+const SANS_FRERE_A_GUIDER =
+  'Aucun bouton « Voir son écran » ici : soit aucun frère à guider n’est connecté pour l’instant — la liste se met à jour toute seule —, soit un partage est déjà en cours, et la liste revient quand vous l’arrêtez.';
+const SANS_PARTAGE =
+  'Aucun écran n’est partagé en ce moment : il n’y a rien à arrêter. Tant que le frère n’a pas répondu, « Retirer la demande » annule votre demande.';
+
 const LISTE_VIDE =
   'La liste est vide : aucun parrain pour l’instant. « Inviter un parrain », en haut de l’onglet, en ajoute un.';
 const FENETRE_FERMEE =
   'La fenêtre d’invitation n’est pas ouverte : cliquez d’abord sur « Inviter un parrain », en haut de l’onglet.';
 
 /**
- * La commission Accompagnants : l'onglet « Parrains ». Chaque parcours part du
- * menu, puis désigne ce qu'on cherche dans l'onglet. Les textes parlent de
- * l'écran, jamais d'une personne : le personnage désigne la ligne qui la porte.
+ * La commission Accompagnants : l'onglet « Parrains », puis l'onglet « Guider
+ * un frère » (demande du 14 décembre 2026). Chaque parcours part du menu, puis
+ * désigne ce qu'on cherche dans l'onglet. Les textes parlent de l'écran,
+ * jamais d'une personne : le personnage désigne la ligne qui la porte.
  */
 const DES_ACCOMPAGNANTS: readonly Parcours[] = [
   {
@@ -456,6 +473,73 @@ const DES_ACCOMPAGNANTS: readonly Parcours[] = [
           'La corbeille, au bout de chaque ligne, ouvre une fenêtre de confirmation : rien ne part avant. Supprimer un parrain lui retire ce rôle : il passe dans les frères retirés, onglet « Inviter un Frère », d’où il se réactive — cela se défait. Son compte et ses autres rôles restent. S’il suit encore un candidat, il ne part pas : la fenêtre nomme ses candidats, désignez-leur d’abord un autre parrain. Sur une invitation en attente, la corbeille l’annule.',
         court: 'La corbeille ouvre une confirmation. Il passe dans les frères retirés, d’où il se réactive.',
         siAbsent: 'Aucune corbeille : la liste est vide, il n’y a aucun parrain pour l’instant.',
+      },
+    ],
+  },
+  {
+    // L'aide s'arrête au bouton : la demande, c'est la personne qui l'envoie.
+    id: 'accompagnants-guider-un-frere',
+    titre: 'Guider un frère : voir son écran',
+    motsCles: ['guider un frère', 'guider', 'voir son écran', 'voir l’écran', 'écran d’un frère', 'partage d’écran', 'partager l’écran', 'aider un frère', 'à distance', 'prendre la main', 'montrer comment faire'],
+    destination: ONGLET_GUIDER,
+    etapes: [
+      MENU_GUIDER,
+      {
+        ancre: 'accompagnants-guidage-voir',
+        ecran: ONGLET_GUIDER,
+        texte:
+          'Cliquez sur « Voir son écran », sur la ligne du frère à guider : il reçoit votre demande, et choisit d’accepter ou de refuser. Dès qu’il accepte, son écran de l’espace Accompagnants s’affiche ici, en direct. Vous regardez sans pouvoir cliquer à sa place : guidez-le de vive voix ou par le chat. Sans réponse, la demande s’annule au bout de deux minutes.',
+        court: 'Touchez « Voir son écran » : le frère accepte, puis son écran s’affiche ici.',
+        siAbsent: SANS_FRERE_A_GUIDER,
+      },
+    ],
+  },
+  {
+    id: 'accompagnants-frere-absent-de-la-liste',
+    titre: 'Un frère n’est pas dans la liste des frères à guider',
+    motsCles: ['frère absent', 'n’apparaît pas', 'pas dans la liste', 'liste vide', 'frères connectés', 'qui est connecté', 'qui puis-je guider', 'introuvable', 'déjà en partage', 'mon département'],
+    destination: ONGLET_GUIDER,
+    etapes: [
+      MENU_GUIDER,
+      {
+        ancre: 'accompagnants-guidage',
+        ecran: ONGLET_GUIDER,
+        texte:
+          'La liste ne montre que les frères connectés en ce moment à l’espace Accompagnants : elle se met à jour toute seule, et un frère y entre dans la minute qui suit son arrivée. Qui dirige la commission les voit tous ; un pilote, ceux de son département. Un candidat n’y figure jamais. « Déjà en partage d’écran » : ce frère est guidé par quelqu’un d’autre.',
+        court: 'Seuls les frères connectés à l’espace y figurent ; un pilote voit ceux de son département.',
+      },
+    ],
+  },
+  {
+    id: 'accompagnants-accord-du-frere-guide',
+    titre: 'Ce que le frère voit et accepte quand je le guide',
+    motsCles: ['accord du frère', 'consentement', 'le frère sait', 'est-il prévenu', 'que voit le frère', 'bandeau', 'confidentialité', 'mot de passe', 'journal', 'surveiller', 'il refuse', 'refus'],
+    destination: ONGLET_GUIDER,
+    etapes: [
+      MENU_GUIDER,
+      {
+        ancre: 'accompagnants-guidage',
+        ecran: ONGLET_GUIDER,
+        texte:
+          'Rien ne s’affiche sans son accord, demandé à chaque fois : une fenêtre lui dit qui veut voir son écran, avec « Accepter » et « Refuser ». Tant que le partage dure, un bandeau « … voit votre écran » reste chez lui, avec « Arrêter ». Vous ne voyez que son espace Accompagnants — ni ses autres onglets, ni ses mots de passe. Chaque partage accepté est inscrit au journal de la commission ; l’écran, lui, n’est enregistré nulle part.',
+        court: 'Il accepte à chaque fois, garde un bandeau « … voit votre écran », et arrête quand il veut.',
+      },
+    ],
+  },
+  {
+    id: 'accompagnants-arreter-le-guidage',
+    titre: 'Arrêter de voir l’écran d’un frère',
+    motsCles: ['arrêter le partage', 'arrêter', 'fin du partage', 'terminer le partage', 'stop', 'ne plus voir', 'retirer la demande', 'quitter l’onglet'],
+    destination: ONGLET_GUIDER,
+    etapes: [
+      MENU_GUIDER,
+      {
+        ancre: 'accompagnants-guidage-arreter',
+        ecran: ONGLET_GUIDER,
+        texte:
+          '« Arrêter » met fin au partage tout de suite : l’écran disparaît d’ici et le bandeau s’efface chez le frère, qui peut lui aussi arrêter à tout moment. Si vous quittez cet onglet sans arrêter, le partage s’éteint de lui-même au bout de 90 secondes.',
+        court: '« Arrêter » met fin au partage tout de suite, ici et chez le frère.',
+        siAbsent: SANS_PARTAGE,
       },
     ],
   },
