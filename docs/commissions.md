@@ -254,6 +254,37 @@ Deux onglets de plus dans le menu :
 Un candidat exclu sort du suivi : sa Team et ses experts n'y ont plus accès ;
 le pilote et qui dirige le voient toujours au tableau de bord.
 
+## L'onglet « Parrains » et le téléphone de l'invitation (migration 0144)
+
+Demande de Ludo, 14 décembre 2026. **Saisir un parrain, c'est l'inviter** : il n'y a pas d'autre
+saisie. L'onglet en donne la liste.
+
+- **L'onglet « Parrains »**, juste sous « Inviter un Frère », pour ceux qui voient déjà la liste
+  des membres : le responsable et l'administrateur qui a la case (tous les départements), le
+  pilote (le sien). Les autres n'ont ni l'onglet ni la liste — c'est
+  `accompagnants_parrains()` qui en décide, pas l'écran.
+- **Chaque ligne** : nom, adresse, téléphone, département, « Membre depuis le … » ou « Invité
+  le … » pour une invitation de parrain en attente ; puis les candidats dont il est le parrain
+  dans une Team en suivi (le candidat exclu n'y est plus), avec la date du dernier échange et
+  l'étiquette « Pas d'échange depuis un mois ». La règle est celle du tableau de bord (0142) :
+  dossier validé depuis plus de trente jours, et aucun échange passé depuis trente jours.
+- **L'ordre** : par département (Gironde, Landes, Lot-et-Garonne, Pays Basque, Béarn), puis par
+  nom ; les invitations en attente à la fin de leur département (`rangerLesParrains`).
+- **« Inviter un parrain »**, en haut de l'onglet, ouvre la fenêtre d'invitation avec le rôle
+  « Parrain » déjà choisi. Retirer un parrain reste dans « Inviter un Frère ».
+- **Le téléphone, facultatif, dans la fenêtre d'invitation** (pour tous les rôles) : numérotation
+  française, comme au parrainage d'Emploi. Il est gardé sur l'invitation, puis recopié sur la
+  fiche du frère (`profil.telephone`) quand il entre dans la commission — **jamais par-dessus un
+  numéro qu'il a déjà donné**. Il le corrige ensuite dans « Mon compte ». Une invitation annulée
+  puis réactivée le garde.
+- **La fenêtre d'invitation passe au bout de la page** (`createPortal`) : sur un téléphone, son
+  titre et sa croix disparaissaient sous le bandeau du menu.
+
+Côté base, `accompagnants_inviter()` gagne un huitième argument ; l'ancienne signature reste et
+appelle la nouvelle, pour que l'application en service pendant une mise à jour continue
+d'inviter. `accompagnants_invitation_annulee()` garde son type de retour — 0136 la redéfinit à
+chaque déploiement — et c'est `accompagnants_invitation_a_reprendre()` qui rend le téléphone.
+
 ## L'historique des connexions des intervenants (migration 0143)
 
 Dans **Paramètres › Connexions**, pour le responsable et les administrateurs

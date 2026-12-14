@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { telephoneFacultatif } from './parrainage';
 
 /**
  * La commission ACCOMPAGNANTS (migration 0133).
@@ -79,6 +80,9 @@ export const InvitationAccompagnants = z
     prenom: nomPropre('prénom'),
     nom: nomPropre('nom'),
     email: z.string().trim().toLowerCase().pipe(z.email("L'adresse e-mail n'est pas valide.")),
+    // Facultatif (14 décembre 2026) : il passe sur la fiche du frère, qui le
+    // corrige ensuite dans « Mon compte ». Même règle que le parrainage d'EMPLOI.
+    telephone: telephoneFacultatif(40),
     role: z.enum(ROLES_ACCOMPAGNANTS, { error: 'Choisissez un rôle.' }),
     departement: z
       .enum(Object.keys(DEPARTEMENTS_ACCOMPAGNANTS) as [DepartementAccompagnants, ...DepartementAccompagnants[]], {
