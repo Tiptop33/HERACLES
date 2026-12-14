@@ -9,6 +9,7 @@ import {
   type DossierComplet,
 } from '@/lib/accompagnants-dossier';
 import { libelleDepartement } from '@/lib/accompagnants';
+import TelephoneDuCandidat from '../TelephoneDuCandidat';
 
 const dateFr = (iso: string | null) =>
   iso
@@ -50,6 +51,15 @@ export default function LectureDossier({ dossier }: { dossier: DossierComplet })
             <dt>Département</dt>
             <dd>{libelleDepartement(dossier.departement)}</dd>
           </div>
+          {/* Le téléphone : la base ne l'envoie qu'au pilote du département (0152). */}
+          {dossier.candidat.telephone !== undefined && (
+            <div className="dossier-ligne">
+              <dt>Téléphone</dt>
+              <dd>
+                <TelephoneDuCandidat numero={dossier.candidat.telephone} />
+              </dd>
+            </div>
+          )}
           {dossier.soumis_le && (
             <div className="dossier-ligne">
               <dt>Envoyé le</dt>

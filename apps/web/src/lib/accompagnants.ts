@@ -34,9 +34,10 @@ export const POURQUOI_LE_TELEPHONE = 'Pour que la commission puisse vous joindre
 /**
  * Les rôles dont le téléphone figure dans une liste de la commission : les
  * onglets « Parrains » (migrations 0144, 0148, et 0151 qui rend la même liste
- * avec la photo), « Coachs » et « Experts » (0149). Celui d'un candidat, d'un
- * pilote ou d'un responsable n'est rendu par aucune fonction : seule sa propre
- * fiche le porte.
+ * avec la photo), « Coachs » et « Experts » (0149). Celui d'un candidat n'est
+ * dans aucune liste : son pilote et sa Team le lisent sur sa fiche (migration
+ * 0152). Celui d'un pilote ou d'un responsable n'est rendu par aucune
+ * fonction : seule sa propre fiche le porte.
  */
 export const ROLES_AU_TELEPHONE_LISTE: readonly RoleAccompagnants[] = ['parrain', 'coach', 'expert'];
 
@@ -45,12 +46,21 @@ export const ROLES_AU_TELEPHONE_LISTE: readonly RoleAccompagnants[] = ['parrain'
  * compte (demande de Ludo, 14 décembre 2026). La phrase suit ce que la base
  * rend vraiment : un écran de plus qui montrerait un téléphone, et elle
  * devient fausse — le test de `accompagnants.test.ts` le rappelle, et le
- * registre des traitements (§ 5 quater) porte les deux phrases.
+ * registre des traitements (§ 5 quater) porte les trois phrases.
+ *
+ * Le candidat : le pilote de son département et sa Team, c'est-à-dire son
+ * parrain et son coach (migration 0152, demande de Ludo du 14 décembre 2026).
+ * La phrase nomme le parrain et le coach plutôt que « la Team » : le candidat
+ * qui ouvre son compte ne connaît pas encore ce mot.
  */
 export function quiVoitLeTelephone(role: RoleAccompagnants): string {
-  return ROLES_AU_TELEPHONE_LISTE.includes(role)
-    ? 'Seuls le voient ceux qui dirigent la commission et le pilote de votre département.'
-    : 'Personne d’autre ne le voit dans l’application.';
+  if (ROLES_AU_TELEPHONE_LISTE.includes(role)) {
+    return 'Seuls le voient ceux qui dirigent la commission et le pilote de votre département.';
+  }
+  if (role === 'candidat') {
+    return 'Seuls le voient le pilote de votre département, votre parrain et votre coach.';
+  }
+  return 'Personne d’autre ne le voit dans l’application.';
 }
 
 export const DEPARTEMENTS_ACCOMPAGNANTS = {
