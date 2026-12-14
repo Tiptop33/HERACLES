@@ -296,6 +296,16 @@ saisie. L'onglet en donne la liste.
   affichent « — » dans la colonne Nom, l'adresse à côté ; les messages et la fenêtre de la
   corbeille le désignent par son adresse. La base ne change pas : elle reçoit des valeurs vides.
   Une invitation ancienne, annulée puis réactivée, garde son prénom, son nom et son téléphone.
+- **Le stylo de sa propre ligne** (décision de Ludo, 14 décembre 2026, migration 0146) : un
+  frère connecté modifie SA fiche, jamais celle d'un autre. Le stylo est juste avant la
+  corbeille, sur sa ligne dans « Parrains » et dans « Inviter un Frère ». Un parrain a désormais
+  l'onglet « Parrains », où il ne voit que sa propre ligne (`accompagnants_parrains()`). La
+  fenêtre « Ma fiche » (`?modifier=moi`, aucun identifiant dans l'adresse) : prénom, nom,
+  téléphone (obligatoire) et adresse, enregistrés par « Enregistrer » ; la photo (`MaPhoto`),
+  dès qu'elle est choisie. **L'adresse** est l'identifiant de connexion : elle change par
+  `auth.updateUser`, avec un lien de confirmation, et seulement pour un compte qui n'a que la
+  commission Accompagnants ; un compte qui sert aussi à EMPLOI voit le champ verrouillé et
+  s'adresse à l'administrateur. Coachs et experts n'ont pas encore de liste où poser le stylo.
 - **La fenêtre d'invitation passe au bout de la page** (`createPortal`) : sur un téléphone, son
   titre et sa croix disparaissaient sous le bandeau du menu.
 - **L'aide** (SAM, 14 décembre 2026) : un bouton « Aide » sur tous les écrans de la commission,

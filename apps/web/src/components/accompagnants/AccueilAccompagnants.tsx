@@ -8,11 +8,12 @@ import {
 } from '@/lib/accompagnants-serveur';
 import Link from 'next/link';
 import Aide from '@/components/aide/Aide';
-import { Corbeille } from '@/components/Icones';
+import { Corbeille, Stylo } from '@/components/Icones';
 import { cheminMascaron } from '@/lib/logo';
 import { supabaseServer } from '@/lib/supabase-server';
 import FenetreDEffacement from './FenetreDEffacement';
 import FenetreDeRetrait from './FenetreDeRetrait';
+import FenetreMaFiche from './FenetreMaFiche';
 import InviterUnFrere from './InviterUnFrere';
 import FreresConnectes from './FreresConnectes';
 import OngletParrains from './OngletParrains';
@@ -95,6 +96,7 @@ export default async function AccueilAccompagnants({
   resultat: resultatPilotage,
   exclure,
   decider,
+  modifier,
 }: {
   /** La barre du haut, posée par la page. */
   barre: React.ReactNode;
@@ -118,6 +120,8 @@ export default async function AccueilAccompagnants({
   exclure?: string;
   /** Le candidat dont qui dirige enregistre la décision (`?decider=`). */
   decider?: string;
+  /** `moi` : la fenêtre du stylo, sa propre fiche (`?modifier=`). */
+  modifier?: string;
 }) {
   const mesRoles = await mesRolesAccompagnants();
   const { roles, departements } = ceQueJePeuxInviter(mesRoles);
@@ -129,6 +133,9 @@ export default async function AccueilAccompagnants({
   const estFrere = mesRoles.some((r) => (r.role !== null && r.role !== 'candidat') || r.dirige);
   // Le pilotage (0142) : le pilote pour son département, qui dirige pour tout.
   const dirige = mesRoles.some((r) => r.dirige || r.role === 'responsable');
+  // Un parrain a l'onglet « Parrains », où il ne voit que sa ligne (0146) et
+  // corrige sa fiche par le stylo (décision de Ludo, 14 décembre 2026).
+  const estParrain = mesRoles.some((r) => r.role === 'parrain');
   const departementsPilotes = mesRoles.flatMap((r) => (r.role === 'pilote' && r.departement ? [r.departement] : []));
   const pilote = dirige || departementsPilotes.length > 0;
 
@@ -150,6 +157,7 @@ export default async function AccueilAccompagnants({
     data: { user },
   } = await supabase.auth.getUser();
   const moi = user?.id;
+  const monEmail = (user?.email ?? '').toLowerCase();
 
   // Les onglets du menu, selon ce que la personne est dans la commission.
   const ONGLETS = [
@@ -163,7 +171,9 @@ export default async function AccueilAccompagnants({
           { code: 'parrains', libelle: 'Parrains' },
           { code: 'dossiers', libelle: 'Dossiers des candidats' },
         ]
-      : []),
+      : estParrain
+        ? [{ code: 'parrains', libelle: 'Parrains' }]
+        : []),
     // Les candidats que le frère suit : sa Team, son département, ses sollicitations d'expert (0140).
     ...(estFrere ? [{ code: 'accompagnements', libelle: 'Accompagnements' }] : []),
     ...(pilote ? [{ code: 'tableau', libelle: 'Tableau de bord' }] : []),
@@ -226,8 +236,18 @@ export default async function AccueilAccompagnants({
         )}
         {barre}
         {estCandidat && onglet === 'dossier' && <OngletMonDossier />}
-        {peutInviter && onglet === 'parrains' && (
-          <OngletParrains roles={roles} departements={departements} retirer={retirer} resultat={resultat} />
+        {(peutInviter || estParrain) && onglet === 'parrains' && (
+          <OngletParrains
+            roles={roles}
+            departements={departements}
+            retirer={peutInviter ? retirer : undefined}
+            resultat={resultat}
+            monEmail={monEmail}
+          />
+        )}
+        {/* La fenêtre du stylo : sa propre fiche, depuis l'onglet ouvert. */}
+        {modifier === 'moi' && estFrere && (onglet === 'parrains' || onglet === 'inviter') && (
+          <FenetreMaFiche fermer={`${ACCUEIL}?onglet=${onglet}`} />
         )}
         {peutInviter && onglet === 'dossiers' && <OngletDossiers dossier={dossier} decision={decision} />}
         {estCandidat && onglet === 'team' && moi && <OngletMaTeam moi={moi} />}
@@ -260,7 +280,11 @@ export default async function AccueilAccompagnants({
                 </p>
               )}
 
-              <ListeDesMembres membres={membres.filter((m) => m.role !== 'candidat')} vide="Personne pour l’instant." />
+              <ListeDesMembres
+                membres={membres.filter((m) => m.role !== 'candidat')}
+                vide="Personne pour l’instant."
+                monEmail={monEmail}
+              />
 
               <h3 className="accompagnants-sous-titre">Frères retirés</h3>
               <ListeDesRetires retires={retires.filter((r) => r.role !== 'candidat')} vide="Aucun frère retiré." />
@@ -349,12 +373,25 @@ function ListeDesRetires({ retires, vide }: { retires: FrereRetire[]; vide: stri
   );
 }
 
+/** Sa propre ligne de membre : celle qui porte le stylo. */
+const estAMoi = (m: MembreVisible, monEmail?: string) =>
+  m.nature === 'membre' && Boolean(monEmail) && m.email.toLowerCase() === monEmail;
+
 /**
  * Une liste de membres et d'invitations en attente — les frères, ou les
  * candidats (demande de Ludo, 12 décembre 2026) : la corbeille d'une ligne
  * ouvre la fenêtre de confirmation, là où la base accepterait le retrait.
  */
-function ListeDesMembres({ membres, vide }: { membres: MembreVisible[]; vide: string }) {
+function ListeDesMembres({
+  membres,
+  vide,
+  monEmail,
+}: {
+  membres: MembreVisible[];
+  vide: string;
+  /** Sa propre ligne porte le stylo, juste avant la corbeille (14 décembre 2026). */
+  monEmail?: string;
+}) {
   if (membres.length === 0) return <p className="maigre">{vide}</p>;
   return (
     <div className="tableau-enveloppe">
@@ -382,21 +419,34 @@ function ListeDesMembres({ membres, vide }: { membres: MembreVisible[]; vide: st
                 {m.nature === 'membre' ? `Membre depuis le ${dateFr(m.depuis)}` : `Invité le ${dateFr(m.depuis)}`}
               </td>
               <td>
-                {m.retirable && (
+                {(m.retirable || estAMoi(m, monEmail)) && (
                   <span className="gestes">
-                    <Link
-                      href={`${ONGLET_INVITER}&retirer=${m.id}`}
-                      className="geste geste--retirer"
-                      aria-label={
-                        m.nature === 'membre'
-                          ? `Retirer ${m.prenom ?? m.email} de la commission`
-                          : `Annuler l’invitation de ${m.prenom ?? m.email}`
-                      }
-                      title={m.nature === 'membre' ? 'Retirer de la commission' : 'Annuler l’invitation'}
-                      scroll={false}
-                    >
-                      <Corbeille />
-                    </Link>
+                    {estAMoi(m, monEmail) && (
+                      <Link
+                        href={`${ONGLET_INVITER}&modifier=moi`}
+                        className="geste geste--corriger"
+                        aria-label="Modifier ma fiche"
+                        title="Modifier ma fiche"
+                        scroll={false}
+                      >
+                        <Stylo />
+                      </Link>
+                    )}
+                    {m.retirable && (
+                      <Link
+                        href={`${ONGLET_INVITER}&retirer=${m.id}`}
+                        className="geste geste--retirer"
+                        aria-label={
+                          m.nature === 'membre'
+                            ? `Retirer ${m.prenom ?? m.email} de la commission`
+                            : `Annuler l’invitation de ${m.prenom ?? m.email}`
+                        }
+                        title={m.nature === 'membre' ? 'Retirer de la commission' : 'Annuler l’invitation'}
+                        scroll={false}
+                      >
+                        <Corbeille />
+                      </Link>
+                    )}
                   </span>
                 )}
               </td>

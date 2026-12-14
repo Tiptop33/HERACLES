@@ -205,8 +205,11 @@ commit;
 begin;
   set local role authenticated;
   set local request.jwt.claims = '{"sub":"cccccccc-0144-0000-0000-00000000000d"}';
-  select public.verifier(not exists (select 1 from public.accompagnants_parrains()),
-    'le parrain ne voit pas la liste');
+  -- Depuis 0146, il y voit sa propre ligne, et elle seule.
+  select public.verifier(
+    (select count(*) from public.accompagnants_parrains()) = 1
+      and exists (select 1 from public.accompagnants_parrains() p where p.email = 'parrain-0144@example.org'),
+    'le parrain ne voit que sa propre ligne');
 commit;
 begin;
   set local role authenticated;
