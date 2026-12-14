@@ -261,8 +261,41 @@ saisie. L'onglet en donne la liste.
 
 - **L'onglet « Parrains »**, juste sous « Inviter un Frère », pour ceux qui voient déjà la liste
   des membres : le responsable et l'administrateur qui a la case (tous les départements), le
-  pilote (le sien). Les autres n'ont ni l'onglet ni la liste — c'est
-  `accompagnants_parrains()` qui en décide, pas l'écran.
+  pilote (le sien). Un parrain y voit sa propre ligne, et elle seule (0148, plus bas). Les
+  autres n'ont ni l'onglet ni la liste — c'est la base qui en décide
+  (`accompagnants_parrains_avec_photo()` depuis la migration 0151, `accompagnants_parrains()`
+  avant elle), pas l'écran. **Qui change cette règle redéfinit
+  `accompagnants_parrains_avec_photo()`** : c'est elle que l'écran lit, et
+  `accompagnants_parrains()` ne fait plus que s'appuyer dessus.
+- **Deux affichages** (demande de Ludo, 14 décembre 2026, migration 0151) : la **liste**, celle
+  d'avant et celle qu'on voit sans avoir rien choisi, et les **petites cartes**. Le choix
+  « Liste | Cartes », à droite du titre « Les parrains », s'applique tout de suite. Il est
+  retenu **par navigateur**, comme le fond d'écran : un cookie (`heracles-vue-des-parrains`, un
+  an), pas une colonne en base — des cartes sur la tablette et la liste sur l'ordinateur, si
+  l'on veut. Le serveur le lit et rend d'emblée la bonne vue ; une valeur inconnue revient à la
+  liste. Rien à choisir tant que la liste est vide.
+- **La photo du parrain, dans les deux** (0151) : dans un rond, devant le nom dans la liste, en
+  tête de la carte. `accompagnants_parrains_avec_photo()` rend en plus le compte du parrain
+  (`profil_id`) et `a_photo`, qui n'est vrai que si la route des photos
+  (`/api/accompagnants/photo/[id]`) la servirait à celui qui regarde — la règle de
+  `accompagnants_chemin_de_photo()`, d'un frère à un frère (0139). Aucun droit nouveau : ceux
+  qui ont l'onglet voient déjà ces photos parmi les frères connectés. Sans photo — ou pour une
+  invitation en attente, qui n'a pas encore de compte —, les initiales, comme pour les frères
+  connectés ; une photo qui ne se charge pas s'efface et laisse les initiales
+  (`PhotoDuParrain`). Les photos ne se chargent qu'à l'approche de l'écran. Sur sa propre ligne,
+  le rond suit ce que le frère fait de sa photo dans « Ma fiche », ouverte par-dessus l'onglet :
+  déposée, changée ou retirée, il le montre aussitôt (le signal `EVENEMENT_PHOTO`, celui des
+  frères connectés du menu).
+  `accompagnants_parrains()` garde ses neuf colonnes et s'appuie sur la nouvelle fonction : les
+  migrations sont rejouées à chaque mise en ligne, et l'on ne change pas le type de retour d'une
+  fonction existante.
+- **Chaque carte**, l'essentiel (décision de Ludo, 14 décembre 2026) : la photo, le nom —
+  l'adresse pour une invitation en attente — et le département ; le téléphone, l'adresse,
+  « Membre depuis le … » ou « Invité le … » (le mois abrégé, pour tenir sur une ligne) ; au
+  pied, le nombre de candidats, « N sans échange depuis un mois » quand il y en a
+  (`alerteDesCandidats`), et les gestes dans le coin : le stylo sur sa propre carte, la
+  corbeille pour qui gère. Le détail, candidat par candidat, reste dans la liste. Quatre cartes par rangée sur un ordinateur, deux sur une tablette, une sur un
+  téléphone ; dans une rangée, elles ont la même hauteur et leurs pieds s'alignent.
 - **Chaque ligne** : nom, adresse, téléphone, département, « Membre depuis le … » ou « Invité
   le … » pour une invitation de parrain en attente ; puis les candidats dont il est le parrain
   dans une Team en suivi (le candidat exclu n'y est plus), avec la date du dernier échange et
@@ -272,8 +305,8 @@ saisie. L'onglet en donne la liste.
   nom ; les invitations en attente à la fin de leur département (`rangerLesParrains`).
 - **« Inviter un parrain »**, en haut de l'onglet, ouvre la fenêtre d'invitation avec le rôle
   « Parrain » déjà choisi.
-- **La corbeille** (14 décembre 2026, migration 0145), à droite de chaque ligne, ouvre une
-  fenêtre de confirmation flottante et déplaçable. Supprimer un parrain, c'est le même retrait
+- **La corbeille** (14 décembre 2026, migration 0145), à droite de chaque ligne — ou au pied de
+  chaque carte —, ouvre une fenêtre de confirmation flottante et déplaçable. Supprimer un parrain, c'est le même retrait
   que dans « Inviter un Frère » : il passe dans la liste des frères retirés, d'où il se
   réactive ; son compte et ses autres rôles restent. Pour une invitation en attente, elle est
   annulée. **Un parrain qui suit encore un candidat en suivi ne se supprime pas** (décision de
@@ -300,8 +333,16 @@ saisie. L'onglet en donne la liste.
   le champ, avant la saisie, « Pour que la commission puisse vous joindre. »
   (`POURQUOI_LE_TELEPHONE`, `lib/accompagnants.ts`). La phrase est liée au champ
   (`aria-describedby`) ; l'erreur du champ se range dessous, collée à lui. Le registre des
-  traitements (§ 5 quater) donne la même raison, mot pour mot : un test le vérifie. L'écran ne
-  dit pas encore qui voit le numéro ; l'invitation d'EMPLOI, qui ne le demande pas, ne change pas.
+  traitements (§ 5 quater) donne la même raison, mot pour mot : un test le vérifie.
+  L'invitation d'EMPLOI, qui ne demande pas le téléphone, ne change pas.
+- **L'écran dit aussi qui voit le téléphone** (demande de Ludo, 14 décembre 2026), sur la ligne
+  suivante, selon le rôle de l'invitation (`quiVoitLeTelephone()`, `lib/accompagnants.ts`) : à un
+  parrain, un coach ou un expert, « Seuls le voient ceux qui dirigent la commission et le pilote
+  de votre département. » — ce que rendent les onglets « Parrains », « Coachs » et « Experts » ;
+  à un candidat, un pilote ou un responsable, « Personne d’autre ne le voit dans l’application. »
+  — aucune fonction ne rend leur numéro. **La phrase suit ce que la base rend** : un test liste
+  les écrans et les migrations de la commission qui lisent un téléphone, et casse dès qu'il s'en
+  ajoute un ; il faut alors revoir `ROLES_AU_TELEPHONE_LISTE`, la phrase et le registre.
 - **Le stylo de sa propre ligne** (décision de Ludo, 14 décembre 2026, migration 0148) : un
   frère connecté modifie SA fiche, jamais celle d'un autre. Le stylo est juste avant la
   corbeille, sur sa ligne dans « Parrains » et dans « Inviter un Frère ». Un parrain a désormais

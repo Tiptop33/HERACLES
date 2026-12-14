@@ -450,9 +450,11 @@ const DES_ACCOMPAGNANTS: readonly Parcours[] = [
       {
         ancre: 'accompagnants-candidats-du-parrain',
         ecran: ONGLET_PARRAINS,
+        // L'onglet a deux affichages (14 décembre 2026) : la liste détaille
+        // chaque candidat, la petite carte ne donne que les comptes.
         texte:
-          'Pour chaque parrain : le nombre de candidats qu’il parraine dans une Team, puis chacun avec la date de son dernier échange. L’étiquette « Pas d’échange depuis un mois » signale un suivi à relancer — la même règle qu’au tableau de bord. Une invitation en attente n’a pas encore de candidats.',
-        court: 'Ses candidats et leur dernier échange. « Pas d’échange depuis un mois » : suivi à relancer.',
+          'Pour chaque parrain : le nombre de candidats qu’il parraine dans une Team. En liste, chacun suit avec la date de son dernier échange, et l’étiquette « Pas d’échange depuis un mois » signale un suivi à relancer — la même règle qu’au tableau de bord. En cartes, l’étiquette compte ces suivis ; le détail est dans la liste. Une invitation en attente n’a pas encore de candidats.',
+        court: 'Ses candidats. Sans échange depuis un mois : suivi à relancer. Le détail est dans la liste.',
         siAbsent: LISTE_VIDE,
       },
     ],
@@ -470,7 +472,7 @@ const DES_ACCOMPAGNANTS: readonly Parcours[] = [
         ancre: 'accompagnants-corbeille-du-parrain',
         ecran: ONGLET_PARRAINS,
         texte:
-          'La corbeille, au bout de chaque ligne, ouvre une fenêtre de confirmation : rien ne part avant. Supprimer un parrain lui retire ce rôle : il passe dans les frères retirés, onglet « Inviter un Frère », d’où il se réactive — cela se défait. Son compte et ses autres rôles restent. S’il suit encore un candidat, il ne part pas : la fenêtre nomme ses candidats, désignez-leur d’abord un autre parrain. Sur une invitation en attente, la corbeille l’annule.',
+          'La corbeille de chaque parrain — au bout de sa ligne, ou dans le coin de sa carte — ouvre une fenêtre de confirmation : rien ne part avant. Supprimer un parrain lui retire ce rôle : il passe dans les frères retirés, onglet « Inviter un Frère », d’où il se réactive — cela se défait. Son compte et ses autres rôles restent. S’il suit encore un candidat, il ne part pas : la fenêtre nomme ses candidats, désignez-leur d’abord un autre parrain. Sur une invitation en attente, la corbeille l’annule.',
         court: 'La corbeille ouvre une confirmation. Il passe dans les frères retirés, d’où il se réactive.',
         siAbsent: 'Aucune corbeille : la liste est vide, il n’y a aucun parrain pour l’instant.',
       },

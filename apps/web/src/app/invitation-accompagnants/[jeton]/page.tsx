@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import Logo from '@/components/Logo';
 import FormulaireInvitation from '@/app/invitation/[jeton]/FormulaireInvitation';
-import { LIBELLE_ROLE_ACCOMPAGNANTS, libelleDepartement } from '@/lib/accompagnants';
+import { LIBELLE_ROLE_ACCOMPAGNANTS, libelleDepartement, quiVoitLeTelephone } from '@/lib/accompagnants';
 import { lireInvitationAccompagnants } from '@/lib/accompagnants-serveur';
 
 export const metadata = { title: 'Vous êtes invité·e — HERACLES' };
@@ -15,7 +15,8 @@ const MOTIFS: Record<string, string> = {
 /**
  * Invitation dans la commission ACCOMPAGNANTS : le même écran que celle
  * d'EMPLOI (acceptation, profil, mot de passe), une autre route derrière ;
- * le téléphone en plus, puis la photo pour un frère (14 décembre 2026).
+ * le téléphone en plus — avec, sous le champ, pourquoi on le demande et qui le
+ * verra selon le rôle —, puis la photo pour un frère (14 décembre 2026).
  */
 export default async function InvitationAccompagnants({ params }: { params: Promise<{ jeton: string }> }) {
   const { jeton } = await params;
@@ -55,6 +56,7 @@ export default async function InvitationAccompagnants({ params }: { params: Prom
           role={LIBELLE_ROLE_ACCOMPAGNANTS[invitation.role]}
           inviteur={invitation.invite_par_nom}
           avecTelephone
+          quiVoitLeTelephone={quiVoitLeTelephone(invitation.role)}
         />
       </div>
     </main>

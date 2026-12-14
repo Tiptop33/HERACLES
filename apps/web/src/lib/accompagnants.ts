@@ -31,6 +31,28 @@ export const LIBELLE_ROLE_ACCOMPAGNANTS: Record<RoleAccompagnants, string> = {
  */
 export const POURQUOI_LE_TELEPHONE = 'Pour que la commission puisse vous joindre.';
 
+/**
+ * Les rôles dont le téléphone figure dans une liste de la commission : les
+ * onglets « Parrains » (migrations 0144, 0148, et 0151 qui rend la même liste
+ * avec la photo), « Coachs » et « Experts » (0149). Celui d'un candidat, d'un
+ * pilote ou d'un responsable n'est rendu par aucune fonction : seule sa propre
+ * fiche le porte.
+ */
+export const ROLES_AU_TELEPHONE_LISTE: readonly RoleAccompagnants[] = ['parrain', 'coach', 'expert'];
+
+/**
+ * Qui voit le téléphone d'un frère, dit sous le champ quand il ouvre son
+ * compte (demande de Ludo, 14 décembre 2026). La phrase suit ce que la base
+ * rend vraiment : un écran de plus qui montrerait un téléphone, et elle
+ * devient fausse — le test de `accompagnants.test.ts` le rappelle, et le
+ * registre des traitements (§ 5 quater) porte les deux phrases.
+ */
+export function quiVoitLeTelephone(role: RoleAccompagnants): string {
+  return ROLES_AU_TELEPHONE_LISTE.includes(role)
+    ? 'Seuls le voient ceux qui dirigent la commission et le pilote de votre département.'
+    : 'Personne d’autre ne le voit dans l’application.';
+}
+
 export const DEPARTEMENTS_ACCOMPAGNANTS = {
   '33': 'Gironde',
   '40': 'Landes',
