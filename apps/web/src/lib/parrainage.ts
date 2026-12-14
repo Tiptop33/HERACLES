@@ -89,7 +89,7 @@ const facultatif = (max: number) =>
  */
 const TELEPHONE_FRANCAIS = /^(?:\+33|0)[\s.-]*[1-9](?:[\s.-]*\d{2}){4}$/;
 
-const telephone = (max: number) =>
+export const telephoneFacultatif = (max: number) =>
   z
     .string()
     .trim()
@@ -183,7 +183,7 @@ export const FenetreNouveauCandidat = InvitationParrain;
 export const FormulaireParrain = z.object({
   parrain_nom: obligatoire(120, 'Indiquez votre nom.'),
   parrain_prenom: facultatif(120),
-  parrain_telephone: telephone(40),
+  parrain_telephone: telephoneFacultatif(40),
   parrain_loge: facultatif(200),
 
   lien_parente: facultatif(200),

@@ -8684,6 +8684,20 @@ button.fenetre-offre-fermer {
   vertical-align: top;
 }
 
+/* L'onglet « Parrains » (0144) : un numéro de téléphone ne se coupe pas ; le
+   candidat et son alerte tiennent sur une ligne, et l'alerte passe dessous
+   d'un seul bloc quand la place manque. */
+.parrains-telephone {
+  white-space: nowrap;
+}
+
+.parrains-candidat {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.15rem 0.4rem;
+}
+
 .pilotage-gestes {
   display: flex;
   flex-wrap: wrap;
