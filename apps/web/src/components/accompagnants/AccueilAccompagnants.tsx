@@ -17,6 +17,7 @@ import FenetreMaFiche from './FenetreMaFiche';
 import InviterUnFrere from './InviterUnFrere';
 import ChatDesFreres from './ChatDesFreres';
 import FreresConnectes from './FreresConnectes';
+import OngletCoachsOuExperts from './OngletCoachsOuExperts';
 import OngletParrains from './OngletParrains';
 import ParametresAccompagnants from './ParametresAccompagnants';
 import OngletDossiers from './dossier/OngletDossiers';
@@ -51,7 +52,8 @@ const RESULTATS: Record<string, { ok: boolean; texte: string }> = {
   absent: { ok: false, texte: 'Ce frère n’est plus dans la liste.' },
   suit: {
     ok: false,
-    texte: 'Ce parrain suit encore un candidat : désignez d’abord un autre parrain dans sa Team, puis supprimez-le.',
+    texte:
+      'Ce frère suit encore un candidat : désignez d’abord un remplaçant dans sa Team (ou clôturez ses interventions d’expert), puis supprimez-le.',
   },
   echec: { ok: false, texte: 'L’opération a échoué. Réessayez dans un instant.' },
 };
@@ -137,6 +139,9 @@ export default async function AccueilAccompagnants({
   // Un parrain a l'onglet « Parrains », où il ne voit que sa ligne (0148) et
   // corrige sa fiche par le stylo (décision de Ludo, 14 décembre 2026).
   const estParrain = mesRoles.some((r) => r.role === 'parrain');
+  // De même un coach (« Coachs ») et un expert (« Experts »), 0149.
+  const estCoach = mesRoles.some((r) => r.role === 'coach');
+  const estExpert = mesRoles.some((r) => r.role === 'expert');
   const departementsPilotes = mesRoles.flatMap((r) => (r.role === 'pilote' && r.departement ? [r.departement] : []));
   const pilote = dirige || departementsPilotes.length > 0;
 
@@ -170,11 +175,17 @@ export default async function AccueilAccompagnants({
           // La liste des parrains, juste sous « Inviter un Frère » (demande de
           // Ludo, 14 décembre 2026) : mêmes yeux que la liste des membres.
           { code: 'parrains', libelle: 'Parrains' },
+          // Coachs et Experts, sous Parrains, sur son modèle (14 décembre 2026, 0149).
+          { code: 'coachs', libelle: 'Coachs' },
+          { code: 'experts', libelle: 'Experts' },
           { code: 'dossiers', libelle: 'Dossiers des candidats' },
         ]
-      : estParrain
-        ? [{ code: 'parrains', libelle: 'Parrains' }]
-        : []),
+      : [
+          // Les autres frères : la liste de leur rôle, où ils ne voient que leur ligne.
+          ...(estParrain ? [{ code: 'parrains', libelle: 'Parrains' }] : []),
+          ...(estCoach ? [{ code: 'coachs', libelle: 'Coachs' }] : []),
+          ...(estExpert ? [{ code: 'experts', libelle: 'Experts' }] : []),
+        ]),
     // Les candidats que le frère suit : sa Team, son département, ses sollicitations d'expert (0140).
     ...(estFrere ? [{ code: 'accompagnements', libelle: 'Accompagnements' }] : []),
     ...(pilote ? [{ code: 'tableau', libelle: 'Tableau de bord' }] : []),
@@ -246,8 +257,30 @@ export default async function AccueilAccompagnants({
             monEmail={monEmail}
           />
         )}
+        {(peutInviter || estCoach) && onglet === 'coachs' && (
+          <OngletCoachsOuExperts
+            role="coach"
+            roles={roles}
+            departements={departements}
+            retirer={peutInviter ? retirer : undefined}
+            resultat={resultat}
+            monEmail={monEmail}
+          />
+        )}
+        {(peutInviter || estExpert) && onglet === 'experts' && (
+          <OngletCoachsOuExperts
+            role="expert"
+            roles={roles}
+            departements={departements}
+            retirer={peutInviter ? retirer : undefined}
+            resultat={resultat}
+            monEmail={monEmail}
+          />
+        )}
         {/* La fenêtre du stylo : sa propre fiche, depuis l'onglet ouvert. */}
-        {modifier === 'moi' && estFrere && (onglet === 'parrains' || onglet === 'inviter') && (
+        {modifier === 'moi' &&
+          estFrere &&
+          (onglet === 'parrains' || onglet === 'coachs' || onglet === 'experts' || onglet === 'inviter') && (
           <FenetreMaFiche fermer={`${ACCUEIL}?onglet=${onglet}`} />
         )}
         {peutInviter && onglet === 'dossiers' && <OngletDossiers dossier={dossier} decision={decision} />}
