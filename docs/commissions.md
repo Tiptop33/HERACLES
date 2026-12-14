@@ -350,8 +350,10 @@ comptés.
 
 Demande du 14 décembre 2026. Qui dirige la commission et les pilotes ont un
 onglet « Guider un frère » : la liste des frères connectés, « Voir son
-écran », et — après l'accord du frère — son écran en direct. Tout est décrit
-dans `docs/guidage.md`.
+écran », et — après l'accord du frère — son écran en direct. Un clic dans cet
+écran montre l'endroit au frère (un anneau, « … vous montre ici ») : le guide
+désigne, il ne clique jamais à sa place. Tout est décrit dans
+`docs/guidage.md`.
 
 ## Le chat des frères (migration 0146)
 

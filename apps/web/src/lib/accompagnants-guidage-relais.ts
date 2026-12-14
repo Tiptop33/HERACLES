@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { TYPE_INSTANTANE, TYPE_META, type Evenement } from './accompagnants-guidage';
+import { TYPE_INSTANTANE, TYPE_META, type Evenement, type LieuDeRepere, type Repere } from './accompagnants-guidage';
 
 /**
  * Le relais de l'écran partagé (migration 0150) : ce que le navigateur du
@@ -28,6 +28,8 @@ export const TAMPON_MAX_EVENEMENTS = 20_000;
 export const OUBLI_APRES_MS = 5 * 60_000;
 /** Sans envoi du frère depuis ce délai, le guide lit que l'écran est « muet ». */
 export const MUET_APRES_MS = 15_000;
+/** Un repère que le frère n'est pas venu chercher dans ce délai ne s'affiche plus : l'écran a pu changer. */
+export const REPERE_PERIME_MS = 10_000;
 
 type Tampon = {
   /** Change à chaque redémarrage du relais : le guide sait qu'il doit tout relire. */
@@ -40,6 +42,8 @@ type Tampon = {
   vuLe: number;
   /** Le dernier accès, d'un côté ou de l'autre. */
   toucheLe: number;
+  /** Le dernier repère posé par le guide, et quand. Un seul : le suivant le remplace. */
+  repere: (Repere & { poseLe: number }) | null;
 };
 
 const CLE = Symbol.for('heracles.accompagnants.guidage.relais');
@@ -88,7 +92,15 @@ export function deposer(
   if (!t) {
     // Sans instantané, la suite est inutilisable : on la jette et on le demande.
     if (debut < 0) return { instantane: true };
-    t = { incarnation: randomUUID(), premier: 1, evenements: [], octets: 0, vuLe: maintenant, toucheLe: maintenant };
+    t = {
+      incarnation: randomUUID(),
+      premier: 1,
+      evenements: [],
+      octets: 0,
+      vuLe: maintenant,
+      toucheLe: maintenant,
+      repere: null,
+    };
     tous.set(id, t);
   }
   t.vuLe = maintenant;
@@ -149,6 +161,39 @@ export function lire(id: string, apres: number, incarnation: string, maintenant 
     reprise: false,
     muet,
   };
+}
+
+/**
+ * Le guide pose un repère sur l'écran qu'il regarde. Rend faux tant que
+ * l'écran du frère n'est pas arrivé : il n'y a rien à désigner. Le repère
+ * reste en mémoire, comme l'écran ; il n'est écrit nulle part.
+ *
+ * Son numéro part de l'heure : il ne recule pas, même après un redémarrage
+ * du relais, et le frère ne réaffiche jamais un repère déjà vu.
+ */
+export function designer(id: string, lieu: LieuDeRepere, maintenant = Date.now()): boolean {
+  const t = tampons().get(id);
+  if (!t) return false;
+  t.toucheLe = maintenant;
+  t.repere = {
+    numero: Math.max(maintenant, (t.repere?.numero ?? 0) + 1),
+    noeud: lieu.noeud,
+    fx: lieu.fx,
+    fy: lieu.fy,
+    entier: lieu.entier,
+    poseLe: maintenant,
+  };
+  return true;
+}
+
+/**
+ * Le repère que le frère n'a pas encore affiché (`vu` : le numéro du dernier
+ * qu'il a montré), s'il y en a un et s'il est encore frais.
+ */
+export function repereApres(id: string, vu: number, maintenant = Date.now()): Repere | null {
+  const r = tampons().get(id)?.repere;
+  if (!r || r.numero <= vu || maintenant - r.poseLe > REPERE_PERIME_MS) return null;
+  return { numero: r.numero, noeud: r.noeud, fx: r.fx, fy: r.fy, entier: r.entier };
 }
 
 /** Le guidage est fini : son écran quitte la mémoire. */

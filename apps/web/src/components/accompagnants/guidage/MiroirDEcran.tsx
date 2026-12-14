@@ -2,7 +2,15 @@
 
 import { useEffect, useRef, useState } from 'react';
 import 'rrweb/dist/style.css';
-import { lireGuidage, TYPE_INSTANTANE, TYPE_META, type Guidage } from '@/lib/accompagnants-guidage';
+import {
+  lireGuidage,
+  pointDansLeCadre,
+  positionDans,
+  SE_CLIQUE,
+  TYPE_INSTANTANE,
+  TYPE_META,
+  type Guidage,
+} from '@/lib/accompagnants-guidage';
 
 /** Le guide lit la suite une fois par seconde : c'est aussi son signe de vie. */
 const INTERVALLE_MS = 1_000;
@@ -15,6 +23,8 @@ type Rejoueur = {
   addEvent: (evenement: unknown) => void;
   on: (nom: string, suite: (donnee: unknown) => void) => unknown;
   destroy: () => void;
+  /** Le numéro que rrweb a donné à chaque élément : le même que chez le frère. */
+  getMirror: () => { getId: (noeud: Node | null) => number };
 };
 
 /**
@@ -22,6 +32,15 @@ type Rejoueur = {
  * 0150). rrweb redessine la page du frère dans un cadre isolé
  * (`sandbox="allow-same-origin"`, imposé par rrweb) : aucun script n'y
  * tourne, rien n'y est cliquable — on regarde, on n'agit pas à sa place.
+ *
+ * Un clic dans le miroir ne clique rien chez le frère : il lui MONTRE
+ * l'endroit (demande de Ludo, 14 décembre 2026). On cherche l'élément touché
+ * dans la page rejouée, et l'on envoie son numéro : chez le frère, un anneau
+ * se pose dessus. Cet anneau fait partie de sa page, il revient donc dans le
+ * miroir — c'est la preuve qu'il est arrivé. Il y revient avec le retard du
+ * miroir lui-même (une à deux secondes), que lire plus souvent ne réduit pas :
+ * le rejeu suit l'horloge du frère, avec une seconde de réserve pour rester
+ * fluide.
  *
  * Le cadre a la taille de l'écran du frère ; il est réduit pour tenir dans la
  * largeur disponible, jamais agrandi. Un téléphone s'affiche donc en petit
@@ -76,6 +95,40 @@ export default function MiroirDEcran({
     };
     const observateur = new ResizeObserver(ajuster);
     if (cadre.current) observateur.observe(cadre.current);
+
+    // Montrer où cliquer : le clic du guide devient un repère chez le frère.
+    const designer = (clic: MouseEvent) => {
+      const vue = scene.current?.querySelector('iframe');
+      const page = vue?.contentDocument;
+      if (!rejoueur || !vue || !page || !affiche) return;
+      // Le cadre est réduit à l'écran du guide ; la page rejouée, elle, a la
+      // taille de l'écran du frère.
+      const point = pointDansLeCadre(
+        { x: clic.clientX, y: clic.clientY },
+        vue.getBoundingClientRect(),
+        { width: vue.offsetWidth, height: vue.offsetHeight },
+      );
+      if (!point) return;
+      const touche = page.elementFromPoint(point.x, point.y);
+      if (!touche) return;
+      // Un bouton, un lien, un champ : c'est lui qu'on désigne, en entier,
+      // même si le clic est tombé sur son texte ou son icône.
+      const cliquable = touche.closest(SE_CLIQUE);
+      const numeros = rejoueur.getMirror();
+      let cible: Element | null = cliquable ?? touche;
+      while (cible && numeros.getId(cible) <= 0) cible = cible.parentElement;
+      if (!cible) return;
+      const { fx, fy } = positionDans(point, cible.getBoundingClientRect());
+      fetch('/api/accompagnants/guidage/repere', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id, noeud: numeros.getId(cible), fx, fy, entier: cible === cliquable }),
+      }).catch(() => {
+        // Réseau coupé : le repère n'est pas parti. Le guide recliquera.
+      });
+    };
+    const boiteDuMiroir = cadre.current;
+    boiteDuMiroir?.addEventListener('click', designer);
 
     const recommencer = (depuis: number) => {
       rejoueur?.destroy();
@@ -183,6 +236,7 @@ export default function MiroirDEcran({
     return () => {
       arrete = true;
       clearInterval(minuterie);
+      boiteDuMiroir?.removeEventListener('click', designer);
       observateur.disconnect();
       rejoueur?.destroy();
     };

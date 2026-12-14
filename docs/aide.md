@@ -372,6 +372,13 @@ après que le guide a quitté l'onglet — sont comparés à la migration 0150 :
 changer un délai en base casse le test, c'est le signal pour reprendre le
 texte.
 
+**Montrer où cliquer** (14 décembre 2026, `docs/guidage.md`) n'a pas de
+parcours à lui : le texte de « Guider un frère : voir son écran » dit qu'un
+clic dans l'écran du frère y pose un repère, « … vous montre ici », et celui
+de l'accord, que personne ne clique à sa place. Les questions « montrer à un
+frère où cliquer », « poser un repère » et « prendre la main » mènent au
+premier. Le test compare ces mots à ceux de `EcranPartage.tsx`.
+
 « Qui puis-je guider ? » se réduit au seul mot « guider » : la recherche
 propose alors le geste d'abord, la règle de la liste ensuite — un test le
 tient.
