@@ -19,7 +19,7 @@ const Retrait = z.object({
   id: z.uuid(),
   // L'onglet d'où l'on vient, pour y revenir : « Inviter un Frère » par défaut,
   // ou « Parrains » (corbeille de l'onglet, 14 décembre 2026).
-  retour: z.enum(['inviter', 'parrains']).optional(),
+  retour: z.enum(['inviter', 'parrains', 'coachs', 'experts']).optional(),
 });
 
 const CODES: Record<string, string> = {
@@ -31,7 +31,7 @@ const CODES: Record<string, string> = {
 };
 
 export async function POST(requete: Request) {
-  let onglet: 'inviter' | 'parrains' = 'inviter';
+  let onglet: 'inviter' | 'parrains' | 'coachs' | 'experts' = 'inviter';
   const vers = (resultat: string) => {
     const adresse = new URL('/commission/accompagnants', origine(requete));
     // On revient sur l'onglet d'où l'on est parti.

@@ -226,6 +226,21 @@ export async function parrainsDeLaCommission(): Promise<ParrainVisible[]> {
   return rangerLesParrains(lireParrains(data));
 }
 
+/**
+ * Les coachs ou les experts de la commission (0149), même forme que les
+ * parrains : tout pour qui dirige, son département pour un pilote, sa seule
+ * ligne pour un coach ou un expert, rien pour les autres. Déjà rangés.
+ */
+export async function freresDuRole(role: 'coach' | 'expert'): Promise<ParrainVisible[]> {
+  const supabase = await supabaseServer();
+  const { data, error } = await supabase.rpc('accompagnants_freres_du_role', { le_role: role });
+  if (error) {
+    console.error('[accompagnants] liste des ' + role + 's illisible', error);
+    return [];
+  }
+  return rangerLesParrains(lireParrains(data));
+}
+
 /** Le journal, pour qui dirige la commission ; vide pour les autres. */
 export async function journal(combien = 200): Promise<LigneDeJournal[]> {
   const supabase = await supabaseServer();
