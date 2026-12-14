@@ -108,7 +108,7 @@ describe('le lien « Mot de passe oublié »', () => {
     const courriel = courrielDeReinitialisation(lien);
     expect(courriel.sujet).toBe('Choisir un nouveau mot de passe');
     expect(courriel.texte).toContain(lien);
-    expect(courriel.texte).toMatch(/ne sert qu’une fois/);
+    expect(courriel.texte).toMatch(/ne sert qu’une fois, et pendant 30 minutes/);
     expect(courriel.texte).toMatch(/Mot de passe oublié/);
     expect(courriel.lienNomme).toEqual({ url: lien, libelle: 'Choisir mon nouveau mot de passe' });
   });

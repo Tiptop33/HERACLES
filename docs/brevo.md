@@ -61,7 +61,7 @@ qui lit le courriel), dans un autre navigateur, ou après qu'une messagerie
 l'avait ouvert pour le vérifier, il échouait toujours, et l'on retombait sur
 l'écran de connexion. HERACLES fabrique désormais le jeton (`generateLink`),
 l'envoie lui-même, et le lien mène droit à l'écran « Choisissez un mot de
-passe » ; le jeton n'est consommé qu'à l'enregistrement
+passe » ; il vaut 30 minutes, et n'est consommé qu'à l'enregistrement
 (`apps/web/src/lib/motdepasse-serveur.ts`). Sans `BREVO_API_KEY` — un poste de
 développement —, l'application rend la main à GoTrue, comme avant.
 

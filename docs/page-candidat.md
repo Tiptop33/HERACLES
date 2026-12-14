@@ -60,8 +60,8 @@ référent : « Inviter Inès à sa page »          candidature complétée
   HERACLES**, avec sa page d'arrivée : il s'ouvre sur n'importe quel appareil. Il ne part
   qu'aux comptes de candidats reliés à une fiche (`generateLink` créerait sinon le compte),
   trois au plus par quart d'heure et par adresse. La réponse part avant l'envoi (`after`) : sa
-  durée ne trahit pas les adresses connues. Le lien vaut ce que valent les liens de GoTrue
-  (`GOTRUE_MAILER_OTP_EXP`) — voir « Ce qui reste ».
+  durée ne trahit pas les adresses connues. Le lien vaut 30 minutes, comme tous les liens de
+  GoTrue (`GOTRUE_MAILER_OTP_EXP`, posé par `infra/supabase/composer-surcharge.mjs`).
 
 ## Ce que le candidat voit, et ce qu'il ne voit pas
 
@@ -180,10 +180,10 @@ son référent et son parrain.
   les dossiers des candidats qui ont ouvert leur page ne se suppriment plus depuis l'écran.
   À trancher avec la procédure des droits (registre, § 10).
 - **Le plafond des liens** vit en mémoire : un redémarrage de l'application le remet à zéro.
-- **La durée du lien de connexion** n'est réglée nulle part : c'est la valeur par défaut de
-  GoTrue qui s'applique. À fixer (`GOTRUE_MAILER_OTP_EXP` dans la composition de la pile
-  Supabase), puis à écrire dans le courriel et sur l'écran, qui disent seulement « pour peu de
-  temps ». La page « Mot de passe oublié » annonce trente minutes : même réglage.
+- **La durée du lien de connexion** est réglée depuis le 14 décembre 2026 : 30 minutes
+  (`GOTRUE_MAILER_OTP_EXP`). Elle était jusque-là de 24 heures, la valeur par défaut de
+  GoTrue. Le courriel et l'écran du candidat disent encore « pour peu de temps » : y écrire
+  « 30 minutes » reste à décider.
 - **Le consentement** des fiches reprises de Bubble : l'invitation pourrait le recueillir
   (registre, § 4 bis).
 - **Les secteurs ajoutés par le candidat** n'envoient rien au référent : il les voit « à

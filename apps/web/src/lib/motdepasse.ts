@@ -105,7 +105,7 @@ export function courrielDeReinitialisation(lien: string): {
     texte: [
       'Bonjour,',
       `Vous avez demandé à changer le mot de passe de votre compte HERACLES. Pour en choisir un nouveau :\n${lien}`,
-      'Ce lien ne sert qu’une fois, et pour peu de temps : s’il a expiré, demandez-en un autre depuis l’écran de connexion, « Mot de passe oublié ? ».',
+      'Ce lien ne sert qu’une fois, et pendant 30 minutes : passé ce délai, demandez-en un autre depuis l’écran de connexion, « Mot de passe oublié ? ».',
       'Vous n’avez rien demandé ? Ignorez ce message : votre mot de passe ne change pas.',
     ].join('\n\n'),
     lienNomme: { url: lien, libelle: 'Choisir mon nouveau mot de passe' },
