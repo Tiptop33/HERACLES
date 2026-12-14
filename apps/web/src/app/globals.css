@@ -9989,8 +9989,14 @@ button.fenetre-offre-fermer {
   margin: 0;
 }
 
+/* Sous le titre du miroir : ce que le guide peut y faire. */
+.accompagnants-guidage-consigne {
+  margin: -0.4rem 0 0.8rem;
+}
+
 /* Le miroir : l'écran du frère, à sa taille, réduit par le script pour tenir
-   dans la largeur. Le cadre ne reçoit aucun clic : on regarde, on n'agit pas. */
+   dans la largeur. Le cadre ne reçoit aucun clic : on regarde, on n'agit pas.
+   Un clic sur le miroir montre l'endroit au frère, sans rien cliquer chez lui. */
 .accompagnants-miroir {
   position: relative;
   width: 100%;
@@ -9999,6 +10005,12 @@ button.fenetre-offre-fermer {
   border: 1px solid var(--bordure-nette);
   border-radius: 6px;
   background: var(--surface-creuse);
+}
+
+/* L'écran est arrivé : le miroir se clique, pour désigner. */
+.accompagnants-miroir[aria-busy='false'] {
+  cursor: pointer;
+  touch-action: manipulation;
 }
 
 .accompagnants-miroir-attente {
@@ -10020,6 +10032,95 @@ button.fenetre-offre-fermer {
   display: block;
   border: none;
   background: #fff;
+}
+
+/* Chez le guide : la marque de son clic, tout de suite, le temps que l'anneau
+   du frère revienne dans le miroir. Plus légère que l'anneau : elle dit
+   « envoyé », l'anneau dira « arrivé ». La place est posée par le script, en
+   pourcentage du cadre. */
+.accompagnants-miroir-marque {
+  position: absolute;
+  z-index: 1;
+  box-sizing: border-box;
+  width: 28px;
+  height: 28px;
+  margin: -14px 0 0 -14px;
+  border: 2px solid var(--alerte);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--alerte) 18%, transparent);
+  pointer-events: none;
+  animation: accompagnants-miroir-marque-onde 1s ease-out infinite;
+}
+
+@keyframes accompagnants-miroir-marque-onde {
+  from {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--alerte) 40%, transparent);
+  }
+
+  to {
+    box-shadow: 0 0 0 12px color-mix(in srgb, var(--alerte) 0%, transparent);
+  }
+}
+
+/* Chez le frère : le repère du guide. Un anneau sur l'élément désigné, aux
+   couleurs du bandeau « … voit votre écran » — c'est la même personne qui
+   montre. Il entoure, il ne recouvre pas : le clic du frère passe au travers.
+   Au-dessus de tout, fenêtres comprises : le guide peut désigner un bouton
+   d'une fenêtre. La place est posée par le script. */
+.accompagnants-repere {
+  position: fixed;
+  z-index: 90;
+  box-sizing: border-box;
+  border: 3px solid var(--alerte);
+  border-radius: 10px;
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--alerte) 26%, transparent);
+  pointer-events: none;
+  animation: accompagnants-repere-pouls 1.2s ease-in-out infinite;
+}
+
+/* Là où rien ne se clique : un rond, à l'endroit touché. */
+.accompagnants-repere--rond {
+  border-radius: 50%;
+}
+
+@keyframes accompagnants-repere-pouls {
+  50% {
+    box-shadow: 0 0 0 11px color-mix(in srgb, var(--alerte) 8%, transparent);
+  }
+}
+
+.accompagnants-repere-mot {
+  position: fixed;
+  z-index: 90;
+  box-sizing: border-box;
+  max-width: calc(100vw - 16px);
+  padding: 0.3rem 0.7rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--alerte);
+  color: var(--surface);
+  font-size: 0.85rem;
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  box-shadow: 0 4px 12px rgb(0 0 0 / 0.22);
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .accompagnants-repere,
+  .accompagnants-miroir-marque {
+    animation: none;
+  }
+}
+
+@media print {
+  .accompagnants-repere,
+  .accompagnants-repere-mot,
+  .accompagnants-miroir-marque {
+    display: none;
+  }
 }
 
 /* Téléphone : plus de menu à gauche ; la demande et le bandeau passent

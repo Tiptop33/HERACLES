@@ -162,6 +162,7 @@ export default function OngletGuider() {
               Arrêter
             </button>
           </div>
+          <p className="maigre accompagnants-guidage-consigne">Cliquez dans son écran pour lui montrer où cliquer.</p>
           {muet && (
             <p className="maigre" role="status">
               {nomDe(partage)} n’affiche plus l’espace Accompagnants : autre page, onglet masqué ou connexion coupée.

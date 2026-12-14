@@ -17,7 +17,10 @@ dont l'écran s'affiche.
 3. l'écran du frère, en direct (une à deux secondes de retard), avec
    « Arrêter ». Le cadre est inerte : on regarde, on ne clique pas à la place
    du frère. Si le frère quitte l'espace, masque son onglet ou perd sa
-   connexion, une ligne le dit ; l'écran reprend à son retour.
+   connexion, une ligne le dit ; l'écran reprend à son retour ;
+4. un clic (ou un toucher) dans cet écran **montre l'endroit au frère** : voir
+   « Montrer où cliquer », plus bas. Une ligne le dit sous le titre :
+   « Cliquez dans son écran pour lui montrer où cliquer. »
 
 **Le frère** — sur tous les écrans de l'espace :
 
@@ -25,7 +28,70 @@ dont l'écran s'affiche.
    « Accepter » ou « Refuser ». Sans réponse, la demande expire en deux
    minutes ;
 2. tant que le partage dure, un bandeau « … voit votre écran », avec
-   « Arrêter ».
+   « Arrêter » ;
+3. quand le guide désigne un endroit : un anneau dessus, et « … vous montre
+   ici ».
+
+## Montrer où cliquer
+
+Demande de Ludo, 14 décembre 2026 : « il faudrait que le frère accepte de me
+laisser la main afin que je lui montre où il faut cliquer ». Décision du même
+jour : **le guide désigne, il ne prend pas la main.** Il clique dans le
+miroir ; chez le frère, un repère se pose à cet endroit ; c'est le frère qui
+clique.
+
+- **L'accord** est celui du partage. La fenêtre de demande le dit avant
+  « Accepter » : « Un repère pourra vous montrer où cliquer : personne ne
+  clique à votre place. » Pas de seconde fenêtre.
+- **Chez le frère** : un anneau rouge — la couleur du bandeau, c'est la même
+  personne qui montre — et l'étiquette « [prénom du guide] vous montre ici ».
+  Sur un bouton, un lien ou un champ, l'anneau entoure l'élément entier ;
+  ailleurs, c'est un rond posé à l'endroit touché. Il ne prend aucun clic : le
+  clic du frère passe au travers. Il s'efface au bout de six secondes, au
+  premier clic du frère, ou si l'élément quitte la page. Si l'élément est sorti
+  de la vue quand le repère arrive, l'écran défile jusqu'à lui.
+- **Chez le guide** : l'anneau fait partie de la page du frère, il revient donc
+  dans le miroir — c'est la preuve qu'il est arrivé. Un nouveau clic remplace
+  le repère précédent. En attendant ce retour, **une marque** se pose tout de
+  suite à l'endroit du clic (demande de Ludo, 14 décembre 2026) : un petit
+  rond rouge, plus léger que l'anneau. Elle dit « envoyé » ; l'anneau dira
+  « arrivé ». Elle s'efface dès que l'anneau de ce repère paraît dans le
+  miroir. Si le repère n'est pas parti (connexion coupée), elle s'en va
+  aussitôt ; s'il est parti mais qu'aucun anneau ne revient (frère absent,
+  élément disparu), elle s'efface seule au bout de quatre secondes. La marque
+  vit dans la page du guide : elle n'envoie rien de plus, et le frère ne la
+  voit pas.
+
+Pourquoi pas la prise en main : les clics du guide s'exécuteraient **avec les
+droits du frère** — tout ce qu'il peut modifier ou supprimer, y compris ce que
+le rôle du guide ne lui ouvre pas — et le journal les attribuerait au frère.
+Désigner ne fait passer aucun droit et ne fausse aucune trace. Une prise en
+main limitée à la navigation (menu, onglets, défilement) serait la suite
+raisonnable si la désignation ne suffit pas à l'usage.
+
+**Comment.** rrweb numérote chaque élément de la page à l'enregistrement, et
+le miroir garde ces numéros : le même bouton porte le même numéro des deux
+côtés. Le guide envoie le numéro de l'élément touché et la position dans cet
+élément (`POST /api/accompagnants/guidage/repere`). Le repère attend dans le
+relais, en mémoire ; le navigateur du frère le reçoit dans la réponse de son
+prochain envoi d'écran, retrouve l'élément par son numéro et dessine l'anneau.
+Rien de ce qui arrive n'est exécuté : ni clic, ni saisie, ni focus. Un repère
+que le frère n'est pas venu chercher en dix secondes est abandonné — l'écran a
+pu changer.
+
+Pour que le repère n'attende pas sur un écran immobile — celui d'un frère qui
+attend justement qu'on lui montre —, le signe de vie du frère est passé de
+quatre secondes à une.
+
+**Délais mesurés** (essai local, deux navigateurs) : l'anneau apparaît chez le
+frère entre 0,1 et 0,8 seconde après le clic du guide ; il revient dans le
+miroir en 2 à 3 secondes — le retard du miroir lui-même. La marque du guide,
+elle, paraît en moins de 20 millisecondes.
+
+Reconnaître l'anneau de CE repère : chaque repère dessine chez le frère un
+anneau neuf, qui porte un numéro rrweb neuf. Le miroir note le numéro de
+l'anneau présent au moment du clic (celui du repère précédent, s'il n'est pas
+encore effacé) et attend un numéro différent (`anneauArrive`).
 
 ## Qui guide qui
 
@@ -43,6 +109,8 @@ La règle est dans la base (`accompagnants.peut_guider`), pas dans l'écran.
 - **L'accord du frère, à chaque fois.** Rien ne s'affiche avant.
 - **Le bandeau reste** tant que l'écran est partagé, et le frère arrête d'un
   clic.
+- **Le guide désigne, il n'agit pas.** Son clic ne traverse jamais : chez le
+  frère, il ne devient qu'un anneau, qui ne prend aucun clic.
 - **Un guidage à la fois** par personne, de chaque côté.
 - **Seulement l'espace Accompagnants.** L'enregistrement n'existe que là :
   EMPLOI, le portail ou les autres onglets du navigateur ne sont jamais vus.
@@ -93,6 +161,10 @@ tablette, où le partage d'écran vidéo des navigateurs n'existe pas.
 navigateur du frère ──POST /api/accompagnants/guidage/ecran──▶ relais en mémoire
                                                                      │
 navigateur du guide ◀──GET /api/accompagnants/guidage/ecran──────────┘
+
+navigateur du guide ──POST /api/accompagnants/guidage/repere─▶ relais en mémoire
+                                                                     │
+navigateur du frère ◀── réponse de son prochain envoi d'écran ───────┘
 ```
 
 - **La base** (`accompagnants.guidage`, fermée) tient la demande, l'accord,
@@ -104,13 +176,15 @@ navigateur du guide ◀──GET /api/accompagnants/guidage/ecran─────
   mémoire, par guidage, les événements depuis la dernière « page entière ».
   À chaque appel, la route vérifie la session puis demande à la base si le
   guidage est accepté et de quel côté est l'appelant : le frère seul dépose,
-  le guide seul lit.
+  le guide seul lit — et le guide seul pose un repère, que le frère seul
+  reçoit.
 - **Les écrans** : `components/accompagnants/guidage/` — `EcranPartage`
   (frère), `OngletGuider` et `MiroirDEcran` (guide).
 
 Le guide interroge une fois par seconde ; le frère envoie ce qui a changé au
-plus tard 400 ms après. Une page entière pèse environ 300 Ko (la feuille de
-styles y est incluse) ; la suite, quelques centaines d'octets par geste.
+plus tard 400 ms après, et un signe de vie chaque seconde quand rien ne
+change. Une page entière pèse environ 300 Ko (la feuille de styles y est
+incluse) ; la suite, quelques centaines d'octets par geste.
 
 ## Limites connues
 
@@ -130,16 +204,30 @@ styles y est incluse) ; la suite, quelques centaines d'octets par geste.
   chercher les images que ce faux écran désigne. Risque accepté : seuls des
   frères de la commission peuvent être guidés, et seulement après que le
   guide les a choisis.
-- **Le guide ne désigne rien** sur l'écran du frère : il voit, et explique de
-  vive voix ou par le chat. Faire pointer le personnage de l'aide sur l'écran
-  du frère serait un prolongement.
+- **Le guide ne prend pas la main** : il désigne, le frère clique (« Montrer
+  où cliquer », plus haut).
+- **L'anneau met deux à trois secondes à revenir dans le miroir.** La marque
+  du guide comble l'attente, mais elle montre l'endroit du clic, pas l'élément
+  retenu : c'est l'anneau qui dit quel bouton le frère voit entouré.
+- **Sur un téléphone, la marque est grande** devant un écran d'ordinateur
+  réduit : elle garde sa taille (28 px) quand le miroir rétrécit, et peut
+  couvrir un petit bouton le temps que l'anneau revienne.
+- **Désigner se fait à la souris ou au doigt**, pas au clavier : le miroir est
+  une image de la page, on n'y circule pas avec la touche de tabulation.
+- **Sur un téléphone, viser est difficile** quand l'écran du frère est grand :
+  le miroir est réduit. Toucher près d'un bouton ne suffit pas, il faut le
+  toucher ; mais toucher son texte ou son icône le désigne en entier.
+- **Ce qui recouvre un élément le cache aussi au repère** : le guide désigne ce
+  qu'il voit. Sur un téléphone, un bouton passé sous le bandeau du partage ne
+  se désigne pas tant que le frère n'a pas fait défiler.
 
 ## Dans l'aide
 
 Le bouton « Aide » de la commission a quatre parcours pour cet onglet : voir
 l'écran d'un frère, pourquoi un frère n'est pas dans la liste, ce que le frère
-voit et accepte, et arrêter. Ils reprennent les règles de cette page — l'accord,
-les deux minutes, les 90 secondes — et un test les compare au code : changer
+voit et accepte, et arrêter. Le premier dit aussi qu'un clic dans l'écran du
+frère y pose un repère. Ils reprennent les règles de cette page — l'accord,
+les deux minutes, les 90 secondes, le repère — et un test les compare au code : changer
 l'une d'elles demande de reprendre le texte (`docs/aide.md`, « L'onglet
 « Guider un frère » »).
 
@@ -148,6 +236,11 @@ l'une d'elles demande de reprendre le texte (`docs/aide.md`, « L'onglet
 - `supabase/tests/0150_guidage_des_accompagnants.test.sql` : qui guide qui,
   l'accord, le journal, les expirations, la table fermée.
 - `apps/web/tests/accompagnants-guidage.test.ts` : la validation des envois,
-  et le relais (page entière, suite, reprise, silence, oubli, cloisonnement).
+  le relais (page entière, suite, reprise, silence, oubli, cloisonnement), et
+  le repère — sa validation, son passage par le relais (rendu une fois,
+  périmé, cloisonné), sa place à l'écran, et les garde-fous : la route vérifie
+  la session puis le droit, rien ne clique chez le frère ; chez le guide, la
+  ligne sous le titre du miroir, et la marque du clic (ôtée à l'arrivée de
+  l'anneau de ce repère, seule sinon, sans envoi de plus).
 - `apps/web/tests/aide.test.ts` : les ancres de l'onglet, et les textes de
   l'aide comparés à l'écran et à la migration.
