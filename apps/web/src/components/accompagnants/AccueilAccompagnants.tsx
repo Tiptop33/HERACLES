@@ -7,6 +7,7 @@ import {
   type MembreVisible,
 } from '@/lib/accompagnants-serveur';
 import Link from 'next/link';
+import Aide from '@/components/aide/Aide';
 import { Corbeille } from '@/components/Icones';
 import { cheminMascaron } from '@/lib/logo';
 import { supabaseServer } from '@/lib/supabase-server';
@@ -196,6 +197,8 @@ export default async function AccueilAccompagnants({
             href={`${ACCUEIL}?onglet=${o.code}`}
             className={`accompagnants-menu-entree${onglet === o.code ? ' accompagnants-menu-entree--courante' : ''}`}
             aria-current={onglet === o.code ? 'page' : undefined}
+            // L'ancre de l'aide : le personnage désigne l'entrée (`docs/aide.md`).
+            data-aide={`menu-accompagnants:${o.code}`}
           >
             {o.libelle}
           </Link>
@@ -204,6 +207,14 @@ export default async function AccueilAccompagnants({
             2026) : il ouvre la fenêtre du fond d'écran, clair ou sombre. */}
         <ParametresAccompagnants moi={estFrere ? moi : undefined} dirige={dirige} />
       </nav>
+
+      {/* L'aide (décision de Ludo, 14 décembre 2026) : sur tous les écrans de
+          la commission, pour ceux qui ont l'onglet « Parrains » seulement —
+          ses parcours ne mènent que là. Hors du corps de page, dont
+          l'empilement est clos : le personnage doit pouvoir passer au-dessus
+          du menu pour en désigner une entrée. Sans Claude : la question tapée
+          ne quitte pas le navigateur. */}
+      {peutInviter && <Aide catalogue="accompagnants" adresse={onglet ? `${ACCUEIL}?onglet=${onglet}` : ACCUEIL} />}
 
       <div className="accompagnants-corps">
         {/* Le logo de l'OAF en filigrane, en grand au centre de la partie

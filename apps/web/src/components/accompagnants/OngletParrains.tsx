@@ -72,11 +72,28 @@ export default async function OngletParrains({
   const parrains = await parrainsDeLaCommission();
   const aSupprimer = retirer ? parrains.find((p) => p.id === retirer) : undefined;
 
+  // Les lignes que l'aide désigne (`docs/aide.md`) : pour le téléphone, le
+  // premier parrain qui en a un ; pour les candidats, d'abord un parrain dont
+  // un suivi est en alerte, sinon le premier qui a des candidats. À défaut, la
+  // première ligne — le personnage a toujours quelque chose à montrer.
+  const pourLeTelephone = (parrains.find((p) => telephone(p.telephone)) ?? parrains[0])?.id;
+  const pourLesCandidats = (
+    parrains.find((p) => p.candidats.some((c) => c.sans_echange)) ??
+    parrains.find((p) => p.candidats.length > 0) ??
+    parrains[0]
+  )?.id;
+
   return (
     <main className="corps">
       <div className="accompagnants-entete">
         <h1>Parrains</h1>
-        <InviterUnFrere roles={roles} departements={departements} roleInitial="parrain" libelle="Inviter un parrain" />
+        <InviterUnFrere
+          roles={roles}
+          departements={departements}
+          roleInitial="parrain"
+          libelle="Inviter un parrain"
+          ancre="accompagnants-inviter-un-parrain"
+        />
       </div>
 
       <section className="carte">
@@ -89,7 +106,7 @@ export default async function OngletParrains({
         {parrains.length === 0 ? (
           <p className="maigre">Aucun parrain pour l’instant.</p>
         ) : (
-          <div className="tableau-enveloppe">
+          <div className="tableau-enveloppe" data-aide="accompagnants-parrains">
             <table className="tableau-sur-une-ligne accompagnants-tableau pilotage-tableau">
               <thead>
                 <tr>
@@ -111,18 +128,26 @@ export default async function OngletParrains({
                     <tr key={p.id}>
                       <td>{nomDe(p)}</td>
                       <td data-etiquette="Adresse">{p.email}</td>
-                      <td data-etiquette="Téléphone">{tel ? (
+                      <td
+                        data-etiquette="Téléphone"
+                        data-aide={p.id === pourLeTelephone ? 'accompagnants-telephone-du-parrain' : undefined}
+                      >
+                        {tel ? (
                           <a className="parrains-telephone" href={`tel:${tel.lien}`}>
                             {tel.affiche}
                           </a>
                         ) : (
                           '—'
-                        )}</td>
+                        )}
+                      </td>
                       <td data-etiquette="Département">{libelleDepartement(p.departement)}</td>
                       <td>
                         {p.nature === 'membre' ? `Membre depuis le ${dateFr(p.depuis)}` : `Invité le ${dateFr(p.depuis)}`}
                       </td>
-                      <td data-etiquette="Candidats">
+                      <td
+                        data-etiquette="Candidats"
+                        data-aide={p.id === pourLesCandidats ? 'accompagnants-candidats-du-parrain' : undefined}
+                      >
                         {p.nature === 'invitee' ? (
                           '—'
                         ) : p.candidats.length === 0 ? (

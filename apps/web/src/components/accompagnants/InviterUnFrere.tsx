@@ -63,6 +63,7 @@ export default function InviterUnFrere({
   departements,
   roleInitial,
   libelle = 'Inviter',
+  ancre,
 }: {
   roles: RoleAccompagnants[];
   departements: DepartementAccompagnants[];
@@ -70,6 +71,8 @@ export default function InviterUnFrere({
   roleInitial?: RoleAccompagnants;
   /** Le texte du bouton qui ouvre la fenêtre. */
   libelle?: string;
+  /** L'ancre de l'aide sur ce bouton (`data-aide`), quand un parcours le désigne. */
+  ancre?: string;
 }) {
   const router = useRouter();
   const roleParDefaut: RoleAccompagnants =
@@ -241,7 +244,14 @@ export default function InviterUnFrere({
 
   return (
     <>
-      <button ref={bouton} type="button" className="bouton bouton--marque" onClick={ouvrir} aria-expanded={ouverte}>
+      <button
+        ref={bouton}
+        type="button"
+        className="bouton bouton--marque"
+        onClick={ouvrir}
+        aria-expanded={ouverte}
+        data-aide={ancre}
+      >
         {libelle}
       </button>
 
@@ -279,7 +289,7 @@ export default function InviterUnFrere({
               </button>
             </div>
 
-            <form className="flottante-corps" onSubmit={envoyer} noValidate>
+            <form className="flottante-corps" onSubmit={envoyer} noValidate data-aide="accompagnants-invitation">
               <p className="maigre">
                 S’il n’a pas encore de compte HERACLES, il reçoit un lien valable 7 jours pour choisir son mot de passe ;
                 son compte n’ouvre que la commission Accompagnants. S’il a déjà un compte, il y accède tout de suite.

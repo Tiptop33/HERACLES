@@ -5,9 +5,9 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { SIGNAL_MENU, SIGNAL_OUVRIR_L_AIDE, ancreDuMenu } from '@/lib/aide/signaux';
 import {
-  cheminDe,
   etapeDArrivee,
   parcoursDuRole,
+  surLEcran,
   texteDeLEtape,
   type Etape,
   type Parcours,
@@ -192,12 +192,19 @@ function ecranDe(etape: Etape): string | null {
 export default function Aide({
   role,
   catalogue,
+  adresse,
   renfort: renfortOuvert = false,
 }: {
   /** En espace de travail : le rôle décide des parcours proposés. */
   role?: Role;
   /** Sur un formulaire public, sans compte : le catalogue de ce formulaire. */
   catalogue?: Catalogue;
+  /**
+   * L'adresse entière de l'écran, paramètres compris, quand ses onglets
+   * tiennent à la même adresse (la commission Accompagnants : `?onglet=`).
+   * Sans elle, un écran se reconnaît à son seul chemin.
+   */
+  adresse?: string;
   /** Vrai quand le serveur peut interroger Claude (clé présente). */
   renfort?: boolean;
 }) {
@@ -494,7 +501,7 @@ export default function Aide({
     : null;
 
   const ailleurs = etape ? ecranDe(etape) : null;
-  const surLeBonEcran = ailleurs ? chemin === cheminDe(ailleurs) : true;
+  const surLeBonEcran = ailleurs ? surLEcran(ailleurs, chemin, adresse) : true;
   const derniere = visite ? visite.index === visite.parcours.etapes.length - 1 : false;
 
   return (
