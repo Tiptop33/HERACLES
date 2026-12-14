@@ -29,6 +29,7 @@ import {
   type RubriqueLivret,
   type Suivi,
 } from '@/lib/accompagnants-suivi';
+import TelephoneDuCandidat from '../TelephoneDuCandidat';
 
 /** La pause de frappe avant l'enregistrement du livret. */
 const DELAI_MS = 800;
@@ -114,6 +115,12 @@ export default function Livret({
           {libelleDepartement(c.departement)} · {c.parcours.map((p) => LIBELLE_PARCOURS[p]).join(' · ') || '—'} ·
           dossier validé le {dateFr(c.valide_le)}
         </p>
+        {/* Le téléphone : la base ne l'envoie qu'au pilote du département et à la Team (0152). */}
+        {c.telephone !== undefined && (
+          <p className="candidat-telephone">
+            <span className="maigre">Téléphone :</span> <TelephoneDuCandidat numero={c.telephone} />
+          </p>
+        )}
         {erreur && (
           <p className="erreur" role="alert">
             {erreur}

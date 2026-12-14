@@ -140,7 +140,12 @@ export type DossierComplet = {
   soumis_le: string | null;
   valide_le: string | null;
   motif_renvoi: string | null;
-  candidat: { prenom: string | null; nom: string | null; email: string };
+  /**
+   * `telephone` : la clé n'arrive qu'au pilote du département, à la lecture du
+   * dossier d'un candidat (migration 0152) — jamais au candidat qui relit le
+   * sien, ni à qui dirige la commission. `null` : pas de numéro renseigné.
+   */
+  candidat: { prenom: string | null; nom: string | null; email: string; telephone?: string | null };
   champs: Record<string, string | null>;
   charte: { numero: number; texte: string };
   charte_signee: boolean;
