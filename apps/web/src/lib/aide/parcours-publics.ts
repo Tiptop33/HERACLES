@@ -370,7 +370,7 @@ const DES_ACCOMPAGNANTS: readonly Parcours[] = [
         ancre: 'accompagnants-parrains',
         ecran: ONGLET_PARRAINS,
         texte:
-          'Voici les parrains de la commission, rangés par département puis par nom : adresse, téléphone, date d’entrée et candidats suivis. Une invitation pas encore acceptée s’affiche « Invité le … », à la fin de son département. Qui dirige la commission les voit tous ; un pilote, ceux de son département.',
+          'Voici les parrains de la commission, rangés par département puis par nom : adresse, téléphone, date d’entrée et candidats suivis. Une invitation pas encore acceptée s’affiche « Invité le … », à la fin de son département, sans nom tant que le frère n’a pas ouvert son compte. Qui dirige la commission les voit tous ; un pilote, ceux de son département.',
         court: 'Les parrains, par département puis par nom. « Invité le … » : invitation pas encore acceptée.',
         siAbsent: LISTE_VIDE,
       },
@@ -397,9 +397,11 @@ const DES_ACCOMPAGNANTS: readonly Parcours[] = [
         // visite, et laisse la place à la saisie.
         ancre: 'accompagnants-invitation',
         ecran: ONGLET_PARRAINS,
+        // La fenêtre ne demande que l'adresse, le rôle et le département
+        // (14 décembre 2026) : un test tient ce texte accordé à ses champs.
         texte:
-          'Saisissez son prénom, son nom, son adresse e-mail et son département. Le téléphone est facultatif : prévenez-le que vous donnez son numéro. « Envoyer l’invitation » lui envoie un lien valable 7 jours ; d’ici là, il figure dans la liste avec « Invité le … ».',
-        court: 'Prénom, nom, adresse, département ; téléphone facultatif. Puis « Envoyer l’invitation ».',
+          'Saisissez son adresse e-mail et choisissez son département : cela suffit. « Envoyer l’invitation » lui envoie un lien valable 7 jours. En ouvrant son compte, il donne lui-même son prénom, son nom et son téléphone ; d’ici là, il figure dans la liste sous son adresse, avec « Invité le … ».',
+        court: 'Son adresse e-mail et son département suffisent. Puis « Envoyer l’invitation ».',
         siAbsent: FENETRE_FERMEE,
       },
     ],
@@ -415,7 +417,7 @@ const DES_ACCOMPAGNANTS: readonly Parcours[] = [
         ancre: 'accompagnants-telephone-du-parrain',
         ecran: ONGLET_PARRAINS,
         texte:
-          'Le téléphone de chaque parrain est ici, à côté de son adresse. Sur un téléphone, touchez le numéro pour l’appeler. Un tiret : aucun numéro n’a été donné — le parrain l’ajoute lui-même dans « Mon compte ».',
+          'Le téléphone de chaque parrain est ici, à côté de son adresse. Sur un téléphone, touchez le numéro pour l’appeler. Un tiret : pas encore de numéro — le parrain le donne en ouvrant son compte, et le corrige dans « Mon compte ».',
         court: 'Touchez le numéro pour appeler. Un tiret : pas de numéro — il l’ajoute dans « Mon compte ».',
         siAbsent: LISTE_VIDE,
       },

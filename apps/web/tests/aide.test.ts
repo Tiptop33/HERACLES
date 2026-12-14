@@ -1445,6 +1445,24 @@ describe('l’aide de la commission Accompagnants', () => {
     expect(parcours('accompagnants-supprimer-un-parrain').etapes[1].siAbsent).toMatch(/aucun parrain pour l’instant/);
   });
 
+  it('ne fait saisir dans la fenêtre d’invitation que ce qu’elle demande', () => {
+    // La fenêtre ne demande plus ni prénom, ni nom, ni téléphone (14 décembre
+    // 2026). Si un de ces champs revient, ou si un autre part, ce test casse :
+    // c'est le signal pour reprendre le texte de l'aide.
+    const champs = [...FENETRE.matchAll(/<(?:input|select)[^>]*?\bname="([a-z]+)"/g)].map(([, nom]) => nom);
+    expect(champs.sort()).toEqual(['departement', 'email', 'role']);
+
+    const fenetre = parcours('accompagnants-inviter-un-parrain').etapes[2];
+    for (const dit of [fenetre.texte, fenetre.court!]) {
+      expect(dit).toMatch(/adresse e-mail/);
+      expect(dit).toMatch(/département/);
+      expect(dit).not.toMatch(/Saisissez son prénom|[Pp]rénom, nom|facultatif/);
+    }
+    // Sans nom tant qu'il n'a pas ouvert son compte : la liste le dit aussi.
+    expect(fenetre.texte).toMatch(/sous son adresse/);
+    expect(parcours('accompagnants-liste-des-parrains').etapes[1].texte).toMatch(/sans nom tant que/);
+  });
+
   it('montre la corbeille sans jamais ouvrir sa fenêtre de confirmation', () => {
     const supprimer = parcours('accompagnants-supprimer-un-parrain');
     const corbeille = supprimer.etapes[supprimer.etapes.length - 1];
@@ -1485,11 +1503,9 @@ describe('l’aide de la commission Accompagnants', () => {
       .flatMap((p) => [p.titre, ...p.etapes.flatMap((e) => [e.texte, e.court ?? '', e.siAbsent ?? ''])])
       .join(' ');
     expect(textes).not.toMatch(/chercheur|demandeur d’emploi|utilisateur/i);
-    // Le numéro est donné par un tiers : le parrain doit en être prévenu (registre, 5 quater).
+    // Personne ne donne plus le numéro d'un autre : le frère se présente lui-même.
     const fenetre = parcours('accompagnants-inviter-un-parrain').etapes[2];
-    expect(fenetre.texte).toMatch(/facultatif/);
-    expect(fenetre.texte).toMatch(/prévenez-le/);
-    expect(fenetre.court).toMatch(/facultatif/);
+    expect(fenetre.texte).toMatch(/il donne lui-même son prénom, son nom et son téléphone/);
     // Qui voit la liste : celui qui dirige, et le pilote pour son département.
     expect(parcours('accompagnants-liste-des-parrains').etapes[1].texte).toMatch(/un pilote, ceux de son département/);
   });

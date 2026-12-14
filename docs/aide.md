@@ -309,9 +309,12 @@ l'annule. L'ancre est posée sur **chaque** corbeille : le personnage désigne
 la première, et cliquer celle qu'on veut clôt la visite.
 
 La dernière étape de l'invitation désigne la fenêtre entière : fenêtre fermée,
-l'aide dit de cliquer d'abord sur « Inviter un parrain ». Elle rappelle que le
-téléphone est facultatif et qu'il faut **prévenir le frère** dont on donne le
-numéro (registre des traitements, 5 quater).
+l'aide dit de cliquer d'abord sur « Inviter un parrain ». Depuis que la fenêtre
+ne demande plus que l'adresse, le rôle et le département (14 décembre 2026),
+l'aide dit que cela suffit et que le frère donne lui-même son prénom, son nom
+et son téléphone en ouvrant son compte. **Un test compare ce texte aux champs
+de la fenêtre** (`InviterUnFrere.tsx`) : un champ ajouté ou retiré le casse —
+c'est le signal pour reprendre le texte.
 
 Sur un téléphone le menu est un bandeau, en haut : la version courte de la
 première étape dit « dans le bandeau du haut, touchez « Parrains » », et les
