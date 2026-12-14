@@ -279,7 +279,7 @@ pose au-dessus du rond du chat.
 | Saisir un parrain : l'inviter | le menu, le bouton « Inviter un parrain », puis la fenêtre d'invitation |
 | Trouver le téléphone d'un parrain | le menu, puis le téléphone d'un parrain qui en a un |
 | Voir les candidats d'un parrain, et ceux sans échange depuis un mois | le menu, puis les candidats d'un parrain — celui qui a une alerte d'abord |
-| Supprimer un parrain, ou annuler son invitation | le menu, puis la corbeille d'une ligne |
+| Supprimer un parrain, ou annuler son invitation | le menu, puis la corbeille d'une ligne ou d'une carte |
 
 C'est le premier catalogue hors de l'espace de travail à marcher d'un écran à
 l'autre, avec « Emmène-moi ». Trois choses le permettent :
@@ -302,6 +302,15 @@ sur **une** ligne, choisie par `OngletParrains.tsx` : le premier parrain qui a
 un numéro ; un parrain dont un suivi est en alerte, sinon le premier qui a des
 candidats. À défaut, la première ligne. Liste vide : l'aide dit qu'il n'y a
 aucun parrain et renvoie à « Inviter un parrain ».
+
+**Liste ou petites cartes** (14 décembre 2026, migration 0151,
+`docs/commissions.md`) : les deux affichages de l'onglet portent les mêmes
+ancres, et le personnage désigne la même chose dans l'un et dans l'autre. En
+cartes, l'ancre des candidats est sur le pied de la carte — le compte et
+l'étiquette « N sans échange depuis un mois » : le détail, candidat par
+candidat, n'y est pas, et le texte de l'étape renvoie à la liste. Celui de la
+corbeille dit « au bout de sa ligne, ou dans le coin de sa carte ». Le choix
+de l'affichage n'a pas de parcours.
 
 **La corbeille** (parcours ajouté le 14 décembre 2026, après la migration
 0145) suit la règle des gestes qui retirent : l'aide s'arrête au bouton, et
