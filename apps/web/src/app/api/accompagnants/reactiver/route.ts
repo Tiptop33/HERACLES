@@ -61,8 +61,8 @@ export async function POST(requete: Request) {
 
       const issue = await inviterUnFrere(user.id, {
         email: ancienne.email,
-        prenom: ancienne.prenom ?? '',
-        nom: ancienne.nom ?? '',
+        prenom: ancienne.prenom,
+        nom: ancienne.nom,
         role: ancienne.role,
         departement: ancienne.departement,
         telephone: ancienne.telephone,

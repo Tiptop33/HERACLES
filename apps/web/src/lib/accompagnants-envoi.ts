@@ -5,8 +5,9 @@ import { LIBELLE_ROLE_ACCOMPAGNANTS, libelleDepartement, type RoleAccompagnants 
 
 /** Ce qu'il faut pour inviter un frère, déjà validé par la route. */
 export type DemandeDInvitation = {
-  prenom: string;
-  nom: string;
+  /** Plus demandés à l'invitation (14 décembre 2026) ; repris seulement d'une invitation annulée. */
+  prenom?: string | null;
+  nom?: string | null;
   email: string;
   role: RoleAccompagnants;
   departement: string | null;
@@ -34,7 +35,11 @@ export type IssueDInvitation =
  * invitation annulée.
  */
 export async function inviterUnFrere(emetteur: string, demande: DemandeDInvitation): Promise<IssueDInvitation> {
-  const { prenom, nom, email, role } = demande;
+  const { email, role } = demande;
+  const prenom = demande.prenom?.trim() || null;
+  const nom = demande.nom?.trim() || null;
+  // Comment le nommer dans les messages : son nom s'il est connu, sinon son adresse.
+  const designation = [prenom, nom].filter(Boolean).join(' ') || email;
   const departement = role === 'responsable' ? null : demande.departement;
 
   const jeton = fabriquerJeton();
@@ -68,15 +73,15 @@ export async function inviterUnFrere(emetteur: string, demande: DemandeDInvitati
     const envoi = await envoyerCourriel({
       a: email,
       sujet: 'Accès à la commission Accompagnants',
-      texte: `Bonjour ${prenom},\n\nVous avez désormais accès à la commission Accompagnants d'HERACLES (${quoi}).\n\nConnectez-vous comme d'habitude : ${racine}/connexion`,
+      texte: `Bonjour${prenom ? ` ${prenom}` : ''},\n\nVous avez désormais accès à la commission Accompagnants d'HERACLES (${quoi}).\n\nConnectez-vous comme d'habitude : ${racine}/connexion`,
       lienNomme: { url: `${racine}/connexion`, libelle: 'Se connecter' },
     });
     return {
       ok: true,
       dejaInscrit: true,
       message: envoi.envoye
-        ? `${prenom} ${nom} avait déjà un compte : il a maintenant accès à la commission, et en est prévenu par courriel.`
-        : `${prenom} ${nom} avait déjà un compte : il a maintenant accès à la commission. Le courriel de prévenance n'a pas pu partir, prévenez-le.`,
+        ? `${designation} avait déjà un compte : il a maintenant accès à la commission, et en est prévenu par courriel.`
+        : `${designation} avait déjà un compte : il a maintenant accès à la commission. Le courriel de prévenance n'a pas pu partir, prévenez-le.`,
     };
   }
 
@@ -84,7 +89,8 @@ export async function inviterUnFrere(emetteur: string, demande: DemandeDInvitati
   // compte s'il n'existe pas encore).
   const { error: souciEnvoi } = await admin.auth.admin.inviteUserByEmail(email, {
     redirectTo: `${racine}/invitation-accompagnants/${jeton}`,
-    data: { prenom, nom },
+    // Le prénom et le nom ne sont connus que pour une invitation reprise.
+    data: prenom || nom ? { prenom, nom } : {},
   });
   if (souciEnvoi) {
     // Personne ne recevrait ce lien : on le révoque.
@@ -96,6 +102,6 @@ export async function inviterUnFrere(emetteur: string, demande: DemandeDInvitati
   return {
     ok: true,
     dejaInscrit: false,
-    message: `Invitation envoyée à ${prenom} ${nom} (${email}). Le lien est valable 7 jours.`,
+    message: `Invitation envoyée à ${designation === email ? email : `${designation} (${email})`}. Le lien est valable 7 jours.`,
   };
 }

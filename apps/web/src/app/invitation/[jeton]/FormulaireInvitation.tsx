@@ -3,12 +3,19 @@
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import ChampMotDePasse from '@/components/ChampMotDePasse';
+import MaPhoto from '@/components/accompagnants/MaPhoto';
 import { REGLES, force, premiereFaute } from '@/lib/motdepasse';
 
 /**
  * Les écrans 5 et 6 de la maquette, à la suite : on accepte l'invitation, puis
  * on remplit son profil. Le rôle et la loge ne se choisissent pas — ils sont
  * portés par l'invitation. C'est tout le sens de « on n'entre qu'invité ».
+ *
+ * ACCOMPAGNANTS (`avecTelephone`, demande de Ludo du 14 décembre 2026) : la
+ * fenêtre d'invitation ne demande plus ni prénom, ni nom, ni téléphone ; le
+ * frère les donne ici, le téléphone compris. Si la route répond `photo`, une
+ * dernière étape lui propose sa photo (« Ma photo »), avant d'entrer. EMPLOI
+ * ne change pas.
  */
 export default function FormulaireInvitation({
   jeton,
@@ -17,7 +24,10 @@ export default function FormulaireInvitation({
   role,
   inviteur,
   adresseApi = '/api/invitations',
+  avecTelephone = false,
 }: {
+  /** Demander le téléphone, obligatoire (ACCOMPAGNANTS). */
+  avecTelephone?: boolean;
   /** La route qui reçoit la réponse : celle d'EMPLOI par défaut, ou celle d'ACCOMPAGNANTS. */
   adresseApi?: string;
   jeton: string;
@@ -27,7 +37,9 @@ export default function FormulaireInvitation({
   inviteur: string | null;
 }) {
   const router = useRouter();
-  const [etape, setEtape] = useState<'invitation' | 'profil'>('invitation');
+  const [etape, setEtape] = useState<'invitation' | 'profil' | 'photo'>('invitation');
+  /** Après l'étape de la photo : où aller, et le compte qui vient de naître. */
+  const [suite, setSuite] = useState<{ redirection: string; moi: string } | null>(null);
   const [motDePasse, setMotDePasse] = useState('');
   const [erreur, setErreur] = useState<{ champ: string | null; message: string } | null>(null);
   const [envoi, setEnvoi] = useState(false);
@@ -45,6 +57,11 @@ export default function FormulaireInvitation({
       if (!r.ok) {
         setErreur({ champ: resultat.champ ?? null, message: resultat.erreur ?? 'Échec.' });
         return false;
+      }
+      if (resultat.photo && typeof resultat.moi === 'string') {
+        setSuite({ redirection: resultat.redirection ?? '/connexion', moi: resultat.moi });
+        setEtape('photo');
+        return true;
       }
       router.push(resultat.redirection ?? '/connexion');
       router.refresh();
@@ -100,6 +117,31 @@ export default function FormulaireInvitation({
     );
   }
 
+  // ————— ACCOMPAGNANTS : la photo du frère, avant d'entrer —————
+  if (etape === 'photo' && suite) {
+    return (
+      <>
+        <h1 className="entree-titre">Votre photo</h1>
+        <p className="entree-chapo">
+          Les frères de la commission la voient sous le logo du menu. Vous pourrez la changer dans Paramètres › Ma
+          photo.
+        </p>
+        <MaPhoto moi={suite.moi} aPhotoAuDepart={false} />
+        <button
+          type="button"
+          className="bouton bouton--marque bouton--pleine-largeur"
+          style={{ marginTop: '0.8rem' }}
+          onClick={() => {
+            router.push(suite.redirection);
+            router.refresh();
+          }}
+        >
+          Continuer
+        </button>
+      </>
+    );
+  }
+
   // ————— Écran 6 : la création du compte —————
   const niveau = force(motDePasse);
 
@@ -120,6 +162,7 @@ export default function FormulaireInvitation({
     await repondre('accepter', {
       prenom: String(champs.get('prenom') ?? ''),
       nom: String(champs.get('nom') ?? ''),
+      ...(avecTelephone ? { telephone: String(champs.get('telephone') ?? '') } : {}),
       motDePasse,
     });
   }
@@ -151,6 +194,18 @@ export default function FormulaireInvitation({
           <input name="nom" placeholder="Nom" autoComplete="family-name" required />
         </label>
       </div>
+
+      {avecTelephone && (
+        // L'écart avec la ligne prénom-nom, qui n'a pas de marge sous elle.
+        <label
+          className={`champ${erreur?.champ === 'telephone' ? ' champ--faux' : ''}`}
+          style={{ marginTop: '0.7rem' }}
+        >
+          <span className="visuellement-cache">Téléphone</span>
+          <input name="telephone" type="tel" inputMode="tel" placeholder="Téléphone" autoComplete="tel" required />
+        </label>
+      )}
+      {avecTelephone && erreur?.champ === 'telephone' && <span className="erreur-champ">{erreur.message}</span>}
 
       <label className="champ champ--verrouille">
         <span className="visuellement-cache">Adresse e-mail</span>
