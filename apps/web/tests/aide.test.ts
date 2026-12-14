@@ -1347,7 +1347,18 @@ describe('l’aide de la commission Accompagnants', () => {
   const ACCUEIL = lire('AccueilAccompagnants.tsx');
   const ONGLET = lire('OngletParrains.tsx');
   const FENETRE = lire('InviterUnFrere.tsx');
+  // L'onglet « Guider un frère » (migration 0150, `docs/guidage.md`).
+  const GUIDER = lire(join('guidage', 'OngletGuider.tsx'));
   const ADRESSE = '/commission/accompagnants?onglet=parrains';
+  const ADRESSE_GUIDER = '/commission/accompagnants?onglet=guider';
+  const DE_GUIDER = [
+    'accompagnants-guider-un-frere',
+    'accompagnants-frere-absent-de-la-liste',
+    'accompagnants-accord-du-frere-guide',
+    'accompagnants-arreter-le-guidage',
+  ];
+  const desParrains = accompagnants.filter((p) => !DE_GUIDER.includes(p.id));
+  const deGuider = accompagnants.filter((p) => DE_GUIDER.includes(p.id));
 
   it('est montée dans la commission, pour ceux qui ont l’onglet « Parrains », et sans Claude', () => {
     // Le même test que l'onglet du menu : `peutInviter`.
@@ -1374,8 +1385,15 @@ describe('l’aide de la commission Accompagnants', () => {
     expect(ONGLET).toContain('ancre="accompagnants-inviter-un-parrain"');
     expect(FENETRE).toContain('data-aide={ancre}');
 
-    const posees = new Set<string>(['menu-accompagnants:parrains', 'accompagnants-inviter-un-parrain']);
-    for (const source of [ONGLET, FENETRE]) {
+    // L'onglet « Guider un frère » a son entrée, donc son ancre de menu.
+    expect(ACCUEIL).toContain("{ code: 'guider', libelle: 'Guider un frère' }");
+
+    const posees = new Set<string>([
+      'menu-accompagnants:parrains',
+      'menu-accompagnants:guider',
+      'accompagnants-inviter-un-parrain',
+    ]);
+    for (const source of [ONGLET, FENETRE, GUIDER]) {
       // Posée telle quelle, ou sur la seule ligne que l'aide désigne.
       for (const [, ancre] of source.matchAll(/data-aide="([^"]+)"/g)) posees.add(ancre);
       for (const [, ancre] of source.matchAll(/data-aide=\{[^}]*\? '([^']+)' : undefined\}/g)) posees.add(ancre);
@@ -1392,14 +1410,20 @@ describe('l’aide de la commission Accompagnants', () => {
       'accompagnants-telephone-d-un-parrain',
       'accompagnants-candidats-d-un-parrain',
       'accompagnants-supprimer-un-parrain',
+      ...DE_GUIDER,
     ]);
-    for (const p of accompagnants) {
-      expect(p.destination, p.id).toBe(ADRESSE);
-      expect(p.etapes[0].ancre, p.id).toBe('menu-accompagnants:parrains');
-      // L'entrée du menu est sur tous les écrans de la commission ; le reste
-      // n'est que dans l'onglet, et l'aide propose d'y aller.
-      expect(p.etapes[0].ecran, p.id).toBeUndefined();
-      for (const e of p.etapes.slice(1)) expect(e.ecran, p.id).toBe(ADRESSE);
+    for (const [liste, adresse, entree] of [
+      [desParrains, ADRESSE, 'menu-accompagnants:parrains'],
+      [deGuider, ADRESSE_GUIDER, 'menu-accompagnants:guider'],
+    ] as const) {
+      for (const p of liste) {
+        expect(p.destination, p.id).toBe(adresse);
+        expect(p.etapes[0].ancre, p.id).toBe(entree);
+        // L'entrée du menu est sur tous les écrans de la commission ; le reste
+        // n'est que dans l'onglet, et l'aide propose d'y aller.
+        expect(p.etapes[0].ecran, p.id).toBeUndefined();
+        for (const e of p.etapes.slice(1)) expect(e.ecran, p.id).toBe(adresse);
+      }
     }
     // « Emmène-moi » s'arrête au bouton : la suite est dans la fenêtre qu'il ouvre.
     const inviter = parcours('accompagnants-inviter-un-parrain');
@@ -1487,6 +1511,82 @@ describe('l’aide de la commission Accompagnants', () => {
     expect(corbeille.court).toMatch(/se réactive/);
   });
 
+  it('mène à « Guider un frère » ceux-là mêmes qui ont l’onglet', () => {
+    // L'aide est montée pour `peutInviter`, l'onglet pour `pilote` : qui dirige
+    // la commission et les pilotes, dans les deux cas. Si l'une des deux
+    // conditions change, un parcours désignerait une entrée de menu absente.
+    expect(ACCUEIL).toMatch(/\.\.\.\(pilote \? \[\{ code: 'guider', libelle: 'Guider un frère' \}\] : \[\]\)/);
+    expect(ACCUEIL).toContain("{pilote && onglet === 'guider' && <OngletGuider />}");
+    expect(ACCUEIL).toContain('const pilote = dirige || departementsPilotes.length > 0;');
+    expect(deGuider).toHaveLength(4);
+  });
+
+  it('désigne le bouton d’un seul frère, la carte dans ses deux états, et « Arrêter »', () => {
+    // Un seul « Voir son écran » porte l'ancre : celui du premier frère libre.
+    expect(GUIDER).toContain("data-aide={i === designe ? 'accompagnants-guidage-voir' : undefined}");
+    expect(GUIDER).toContain('freres.findIndex((f) => !f.occupe)');
+    // La carte : la liste, ou l'écran partagé — l'ancre est sur les deux.
+    expect(GUIDER.match(/className="carte accompagnants-guidage" data-aide="accompagnants-guidage"/g)).toHaveLength(2);
+    expect(GUIDER).toContain('data-aide="accompagnants-guidage-arreter"');
+
+    const derniere = (id: string) => parcours(id).etapes[parcours(id).etapes.length - 1];
+    expect(derniere('accompagnants-guider-un-frere').ancre).toBe('accompagnants-guidage-voir');
+    expect(derniere('accompagnants-frere-absent-de-la-liste').ancre).toBe('accompagnants-guidage');
+    expect(derniere('accompagnants-accord-du-frere-guide').ancre).toBe('accompagnants-guidage');
+    expect(derniere('accompagnants-arreter-le-guidage').ancre).toBe('accompagnants-guidage-arreter');
+  });
+
+  it('s’arrête au bouton : la demande de partage, c’est la personne qui l’envoie', () => {
+    // « Emmène-moi » ouvre l'onglet et désigne ; aucune adresse ne déclenche de demande.
+    for (const p of deGuider) {
+      expect(p.destination, p.id).toBe(ADRESSE_GUIDER);
+      expect(etapeDArrivee(p), p.id).toBe(p.etapes.length - 1);
+    }
+    // Sans bouton à désigner, l'aide dit pourquoi.
+    const voir = parcours('accompagnants-guider-un-frere').etapes[1];
+    expect(voir.siAbsent).toMatch(/aucun frère à guider n’est connecté/);
+    expect(voir.siAbsent).toMatch(/un partage est déjà en cours/);
+    const arreter = parcours('accompagnants-arreter-le-guidage').etapes[1];
+    expect(arreter.siAbsent).toMatch(/rien à arrêter/);
+    expect(arreter.siAbsent).toMatch(/« Retirer la demande »/);
+  });
+
+  it('dit du guidage ce que l’écran fait vraiment', () => {
+    // Ces textes répètent des règles tenues ailleurs : si l'une change, le
+    // test casse — c'est le signal pour reprendre le texte de l'aide.
+    const voir = parcours('accompagnants-guider-un-frere').etapes[1];
+    expect(voir.texte).toMatch(/accepter ou de refuser/);
+    expect(voir.texte).toMatch(/sans pouvoir cliquer à sa place/);
+    expect(voir.texte).toMatch(/au bout de deux minutes/);
+    const MIGRATION = readFileSync(
+      join(SRC, '..', '..', '..', 'supabase', 'migrations', '0150_guidage_des_accompagnants.sql'),
+      'utf8',
+    );
+    // La demande sans réponse : deux minutes ; le guide parti : 90 secondes.
+    expect(MIGRATION).toContain("g.demande_le < now() - interval '2 minutes'");
+    expect(MIGRATION).toContain("g.vu_guide_le < now() - interval '90 seconds'");
+    expect(parcours('accompagnants-arreter-le-guidage').etapes[1].texte).toMatch(/au bout de 90 secondes/);
+
+    // Qui figure dans la liste : la même règle que la base.
+    const liste = parcours('accompagnants-frere-absent-de-la-liste').etapes[1];
+    expect(liste.texte).toMatch(/un pilote, ceux de son département/);
+    expect(liste.texte).toMatch(/Un candidat n’y figure jamais/);
+    expect(liste.texte).toMatch(/« Déjà en partage d’écran »/);
+    expect(GUIDER).toContain('déjà en partage d’écran');
+
+    // Ce que le frère voit : les mots mêmes de son écran.
+    const PARTAGE = lire(join('guidage', 'EcranPartage.tsx'));
+    const accord = parcours('accompagnants-accord-du-frere-guide').etapes[1];
+    for (const mot of ['Accepter', 'Refuser', 'Arrêter', 'voit votre écran']) {
+      expect(PARTAGE, mot).toContain(mot);
+      expect(accord.texte, mot).toContain(mot);
+    }
+    expect(PARTAGE).toContain('maskInputOptions: { password: true }');
+    expect(accord.texte).toMatch(/ni ses mots de passe/);
+    expect(accord.texte).toMatch(/inscrit au journal/);
+    expect(accord.texte).toMatch(/n’est enregistré nulle part/);
+  });
+
   it('n’a aucun identifiant en commun avec les autres catalogues', () => {
     const ailleurs = new Set([
       ...PARCOURS.map((p) => p.id),
@@ -1525,6 +1625,18 @@ describe('l’aide de la commission Accompagnants', () => {
     ['retirer un parrain', 'accompagnants-supprimer-un-parrain'],
     ['où est la corbeille', 'accompagnants-supprimer-un-parrain'],
     ['annuler une invitation', 'accompagnants-supprimer-un-parrain'],
+    ['comment guider un frère', 'accompagnants-guider-un-frere'],
+    ['voir l’écran d’un frère', 'accompagnants-guider-un-frere'],
+    ['partage d’écran', 'accompagnants-guider-un-frere'],
+    ['aider un frère à distance', 'accompagnants-guider-un-frere'],
+    ['un frère n’apparaît pas dans la liste', 'accompagnants-frere-absent-de-la-liste'],
+    ['la liste des frères connectés est vide', 'accompagnants-frere-absent-de-la-liste'],
+    ['le frère sait-il que je vois son écran', 'accompagnants-accord-du-frere-guide'],
+    ['faut-il l’accord du frère', 'accompagnants-accord-du-frere-guide'],
+    ['est-ce que je vois ses mots de passe', 'accompagnants-accord-du-frere-guide'],
+    ['arrêter le partage', 'accompagnants-arreter-le-guidage'],
+    ['comment ne plus voir son écran', 'accompagnants-arreter-le-guidage'],
+    ['retirer la demande', 'accompagnants-arreter-le-guidage'],
   ])('« %s » mène à %s', (question, attendu) => {
     expect(chercherDesParcours(question, accompagnants)[0]?.id).toBe(attendu);
   });
@@ -1533,5 +1645,13 @@ describe('l’aide de la commission Accompagnants', () => {
     expect(chercherDesParcours(EXEMPLES.accompagnants, accompagnants)[0]?.id).toBe(
       'accompagnants-inviter-un-parrain',
     );
+  });
+
+  it('à « qui puis-je guider », propose le geste et la règle de la liste', () => {
+    // Un seul mot utile, « guider » : la recherche ne peut pas départager.
+    // Les deux réponses doivent être proposées, le geste d'abord.
+    const trouves = chercherDesParcours('qui puis-je guider', accompagnants).map((p) => p.id);
+    expect(trouves[0]).toBe('accompagnants-guider-un-frere');
+    expect(trouves).toContain('accompagnants-frere-absent-de-la-liste');
   });
 });
