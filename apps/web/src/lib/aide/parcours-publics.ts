@@ -482,7 +482,7 @@ const DES_ACCOMPAGNANTS: readonly Parcours[] = [
     // L'aide s'arrête au bouton : la demande, c'est la personne qui l'envoie.
     id: 'accompagnants-guider-un-frere',
     titre: 'Guider un frère : voir son écran',
-    motsCles: ['guider un frère', 'guider', 'voir son écran', 'voir l’écran', 'écran d’un frère', 'partage d’écran', 'partager l’écran', 'aider un frère', 'à distance', 'prendre la main', 'montrer comment faire'],
+    motsCles: ['guider un frère', 'guider', 'voir son écran', 'voir l’écran', 'écran d’un frère', 'partage d’écran', 'partager l’écran', 'aider un frère', 'à distance', 'prendre la main', 'montrer comment faire', 'montrer où cliquer', 'repère', 'désigner', 'pointer'],
     destination: ONGLET_GUIDER,
     etapes: [
       MENU_GUIDER,
@@ -490,7 +490,7 @@ const DES_ACCOMPAGNANTS: readonly Parcours[] = [
         ancre: 'accompagnants-guidage-voir',
         ecran: ONGLET_GUIDER,
         texte:
-          'Cliquez sur « Voir son écran », sur la ligne du frère à guider : il reçoit votre demande, et choisit d’accepter ou de refuser. Dès qu’il accepte, son écran de l’espace Accompagnants s’affiche ici, en direct. Vous regardez sans pouvoir cliquer à sa place : guidez-le de vive voix ou par le chat. Sans réponse, la demande s’annule au bout de deux minutes.',
+          'Cliquez sur « Voir son écran », sur la ligne du frère à guider : il reçoit votre demande, et choisit d’accepter ou de refuser. Dès qu’il accepte, son écran de l’espace Accompagnants s’affiche ici, en direct. Vous regardez sans pouvoir cliquer à sa place : un clic dans son écran y pose un repère, « … vous montre ici », pour lui montrer où cliquer. Sans réponse, la demande s’annule au bout de deux minutes.',
         court: 'Touchez « Voir son écran » : le frère accepte, puis son écran s’affiche ici.',
         siAbsent: SANS_FRERE_A_GUIDER,
       },
@@ -523,7 +523,7 @@ const DES_ACCOMPAGNANTS: readonly Parcours[] = [
         ancre: 'accompagnants-guidage',
         ecran: ONGLET_GUIDER,
         texte:
-          'Rien ne s’affiche sans son accord, demandé à chaque fois : une fenêtre lui dit qui veut voir son écran, avec « Accepter » et « Refuser ». Tant que le partage dure, un bandeau « … voit votre écran » reste chez lui, avec « Arrêter ». Vous ne voyez que son espace Accompagnants — ni ses autres onglets, ni ses mots de passe. Chaque partage accepté est inscrit au journal de la commission ; l’écran, lui, n’est enregistré nulle part.',
+          'Rien ne s’affiche sans son accord, demandé à chaque fois : une fenêtre lui dit qui veut voir son écran, avec « Accepter » et « Refuser ». Tant que le partage dure, un bandeau « … voit votre écran » reste chez lui, avec « Arrêter ». Un repère peut lui montrer où cliquer : personne ne clique à sa place. Vous ne voyez que son espace Accompagnants — ni ses autres onglets, ni ses mots de passe. Chaque partage accepté est inscrit au journal de la commission ; l’écran, lui, n’est enregistré nulle part.',
         court: 'Il accepte à chaque fois, garde un bandeau « … voit votre écran », et arrête quand il veut.',
       },
     ],

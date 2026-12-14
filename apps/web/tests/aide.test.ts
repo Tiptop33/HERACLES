@@ -1585,6 +1585,17 @@ describe('l’aide de la commission Accompagnants', () => {
     expect(accord.texte).toMatch(/ni ses mots de passe/);
     expect(accord.texte).toMatch(/inscrit au journal/);
     expect(accord.texte).toMatch(/n’est enregistré nulle part/);
+
+    // Montrer où cliquer (14 décembre 2026) : le guide désigne, le frère clique.
+    // Les mots de l'aide sont ceux de l'écran du frère.
+    expect(voir.texte).toMatch(/un clic dans son écran y pose un repère, « … vous montre ici »/);
+    expect(PARTAGE).toContain('vous montre ici');
+    expect(accord.texte).toMatch(/Un repère peut lui montrer où cliquer : personne ne clique à sa place\./);
+    expect(PARTAGE).toContain('Un repère pourra vous montrer où cliquer : personne ne clique à votre place.');
+    // Et rien, chez le guide, ne clique chez le frère : le miroir envoie un repère, pas un geste.
+    const MIROIR = lire(join('guidage', 'MiroirDEcran.tsx'));
+    expect(MIROIR).toContain("fetch('/api/accompagnants/guidage/repere'");
+    expect(MIROIR).not.toMatch(/enableInteract/);
   });
 
   it('n’a aucun identifiant en commun avec les autres catalogues', () => {
@@ -1629,6 +1640,9 @@ describe('l’aide de la commission Accompagnants', () => {
     ['voir l’écran d’un frère', 'accompagnants-guider-un-frere'],
     ['partage d’écran', 'accompagnants-guider-un-frere'],
     ['aider un frère à distance', 'accompagnants-guider-un-frere'],
+    ['montrer à un frère où cliquer', 'accompagnants-guider-un-frere'],
+    ['poser un repère sur son écran', 'accompagnants-guider-un-frere'],
+    ['prendre la main sur son écran', 'accompagnants-guider-un-frere'],
     ['un frère n’apparaît pas dans la liste', 'accompagnants-frere-absent-de-la-liste'],
     ['la liste des frères connectés est vide', 'accompagnants-frere-absent-de-la-liste'],
     ['le frère sait-il que je vois son écran', 'accompagnants-accord-du-frere-guide'],

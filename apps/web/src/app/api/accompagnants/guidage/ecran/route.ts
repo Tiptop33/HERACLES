@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { ENVOI_MAX_OCTETS, EnvoiDEcran, lireGuidage, lireLaSuite } from '@/lib/accompagnants-guidage';
-import { deposer, lire, oublier } from '@/lib/accompagnants-guidage-relais';
+import { deposer, lire, oublier, repereApres } from '@/lib/accompagnants-guidage-relais';
 import { supabaseServer } from '@/lib/supabase-server';
 
 /**
@@ -8,7 +8,8 @@ import { supabaseServer } from '@/lib/supabase-server';
  *
  *   * POST `{ id, evenements }` : le frère envoie ce qui a changé sur son
  *     écran (rien : un signe de vie). La réponse dit s'il doit renvoyer la
- *     page entière (`instantane`).
+ *     page entière (`instantane`), et porte le repère que le guide vient de
+ *     poser, s'il ne l'a pas encore affiché (`repere`).
  *   * GET `?id=&apres=&incarnation=` : le guide lit la suite. La réponse porte
  *     aussi l'état du guidage : un seul appel par seconde suffit à son écran.
  *
@@ -54,7 +55,8 @@ export async function POST(requete: Request) {
     }
 
     const { instantane } = deposer(guidage.id, lu.data.evenements, texte.length);
-    return NextResponse.json({ guidage, instantane }, SANS_CACHE);
+    const repere = repereApres(guidage.id, lu.data.repere_vu ?? 0);
+    return NextResponse.json({ guidage, instantane, repere }, SANS_CACHE);
   } catch (souci) {
     console.error('[accompagnants/guidage/ecran] envoi : échec inattendu', souci);
     return NextResponse.json({ erreur: 'Le service est momentanément indisponible.' }, { status: 503 });
