@@ -448,6 +448,18 @@ h3 {
   border-color: var(--alerte);
 }
 
+/* Pourquoi on demande ce champ : dit sous lui, avant la saisie ; l'erreur
+   vient se ranger dessous. Une encre qui se lit (le gris de `.aide`, à 12 px,
+   ne tient pas le contraste sur le blanc de la carte), et, sur un écran
+   étroit, deux lignes égales plutôt qu'un dernier mot seul. */
+.raison-champ {
+  display: block;
+  color: var(--encre-douce);
+  font-size: 0.8rem;
+  margin-top: 0.3rem;
+  text-wrap: balance;
+}
+
 /* L'œil qui montre le mot de passe.
  *
  * Le bouton se pose dans le champ plutôt qu'à côté : à côté, il rognerait la

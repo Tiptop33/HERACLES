@@ -23,6 +23,14 @@ export const LIBELLE_ROLE_ACCOMPAGNANTS: Record<RoleAccompagnants, string> = {
   candidat: 'Candidat',
 };
 
+/**
+ * Pourquoi le téléphone est demandé au frère qui ouvre son compte : la phrase
+ * se lit sous le champ, avant qu'il ne tape son numéro (demande de Ludo,
+ * 14 décembre 2026). Le registre des traitements (§ 5 quater) donne la même
+ * raison ; changer l'une, c'est changer l'autre.
+ */
+export const POURQUOI_LE_TELEPHONE = 'Pour que la commission puisse vous joindre.';
+
 export const DEPARTEMENTS_ACCOMPAGNANTS = {
   '33': 'Gironde',
   '40': 'Landes',
