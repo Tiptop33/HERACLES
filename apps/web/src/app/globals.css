@@ -9495,3 +9495,225 @@ button.fenetre-offre-fermer {
     height: min(32rem, calc(100dvh - 2 * var(--chat-bord) - var(--chat-taille) - 12px - env(safe-area-inset-top, 0px)));
   }
 }
+
+/* ---------------------------------------------------------------------------
+   ACCOMPAGNANTS — guider un frère en voyant son écran (0148)
+   --------------------------------------------------------------------------- */
+
+/* Chez le frère : la demande, puis le bandeau du partage. Flottant, non
+   modal : l'écran dessous reste lisible et cliquable. En bas à gauche du
+   contenu — le coin droit est celui du chat et de l'aide. */
+.accompagnants-partage {
+  position: fixed;
+  left: calc(13.5rem + var(--chat-bord) + env(safe-area-inset-left, 0px));
+  bottom: calc(var(--chat-bord) + env(safe-area-inset-bottom, 0px));
+  z-index: 80;
+  box-sizing: border-box;
+  max-width: min(26rem, calc(100vw - 13.5rem - 2 * var(--chat-bord) - var(--chat-taille) * 2 - 24px));
+  background: var(--surface);
+  border: 1px solid var(--bordure-nette);
+  border-radius: 12px;
+  box-shadow: 0 12px 32px rgb(0 0 0 / 0.18), 0 2px 6px rgb(0 0 0 / 0.08);
+  font-size: 0.88rem;
+}
+
+.accompagnants-partage--demande {
+  padding: 1rem 1.1rem 1.1rem;
+}
+
+.accompagnants-partage--demande h2 {
+  margin: 0 0 0.4rem;
+  font-size: 1rem;
+}
+
+.accompagnants-partage--demande p {
+  margin: 0 0 0.8rem;
+  color: var(--encre-douce);
+  line-height: 1.45;
+}
+
+.accompagnants-partage-gestes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+/* Une cible d'au moins 44 px au doigt. */
+.accompagnants-partage .bouton {
+  min-height: 2.75rem;
+}
+
+.accompagnants-partage--actif,
+.accompagnants-partage--fin {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.45rem 0.5rem 0.45rem 0.9rem;
+}
+
+.accompagnants-partage--actif {
+  border-color: var(--alerte);
+}
+
+.accompagnants-partage--fin {
+  padding: 0.7rem 0.9rem;
+}
+
+.accompagnants-partage-texte {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.accompagnants-partage-souci {
+  color: var(--alerte);
+}
+
+/* Le voyant du partage en cours : un point rouge, qui bat doucement. */
+.accompagnants-partage-voyant {
+  flex: none;
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 50%;
+  background: var(--alerte);
+  animation: accompagnants-partage-bat 1.6s ease-in-out infinite;
+}
+
+@keyframes accompagnants-partage-bat {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .accompagnants-partage-voyant {
+    animation: none;
+  }
+}
+
+/* Chez le guide : la liste des frères connectés. */
+.accompagnants-guidage h2 {
+  margin: 0 0 0.4rem;
+  font-size: 1.05rem;
+}
+
+.accompagnants-guidage-liste {
+  list-style: none;
+  margin: 0.8rem 0 0;
+  padding: 0;
+  border-top: 1px solid var(--bordure);
+}
+
+.accompagnants-guidage-liste li {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.6rem 0;
+  border-bottom: 1px solid var(--bordure);
+}
+
+.accompagnants-guidage-pastille {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--candidat-clair);
+  color: var(--encre);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.accompagnants-guidage-pastille img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.accompagnants-guidage-nom {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.accompagnants-guidage .bouton--petit {
+  min-height: 2.75rem;
+}
+
+.accompagnants-guidage-attente,
+.accompagnants-guidage-barre {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+}
+
+.accompagnants-guidage-attente {
+  margin-top: 0.6rem;
+  padding: 0.5rem 0.6rem 0.5rem 0.9rem;
+  border: 1px solid var(--bordure);
+  border-radius: 9px;
+  background: var(--surface-creuse);
+}
+
+.accompagnants-guidage-barre {
+  margin-bottom: 0.8rem;
+}
+
+.accompagnants-guidage-barre h2 {
+  margin: 0;
+}
+
+/* Le miroir : l'écran du frère, à sa taille, réduit par le script pour tenir
+   dans la largeur. Le cadre ne reçoit aucun clic : on regarde, on n'agit pas. */
+.accompagnants-miroir {
+  position: relative;
+  width: 100%;
+  min-height: 8rem;
+  overflow: hidden;
+  border: 1px solid var(--bordure-nette);
+  border-radius: 6px;
+  background: var(--surface-creuse);
+}
+
+.accompagnants-miroir-attente {
+  margin: 0;
+  padding: 3rem 1rem;
+  text-align: center;
+  color: var(--encre-douce);
+}
+
+.accompagnants-miroir-scene {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+  pointer-events: none;
+}
+
+.accompagnants-miroir-scene iframe {
+  display: block;
+  border: none;
+  background: #fff;
+}
+
+/* Téléphone : plus de menu à gauche ; la demande et le bandeau passent
+   au-dessus de la rangée des boutons ronds (chat, aide), sur toute la largeur. */
+@media (max-width: 46rem) {
+  .accompagnants-partage {
+    left: calc(8px + env(safe-area-inset-left, 0px));
+    right: calc(8px + env(safe-area-inset-right, 0px));
+    bottom: calc(var(--chat-bord) + var(--chat-taille) + 12px + env(safe-area-inset-bottom, 0px));
+    max-width: none;
+  }
+
+  .accompagnants-partage--actif .bouton {
+    margin-left: auto;
+  }
+
+  .accompagnants-guidage-liste li {
+    flex-wrap: wrap;
+  }
+}

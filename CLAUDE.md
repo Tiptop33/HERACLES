@@ -241,6 +241,10 @@ sert**, pas la liste des fichiers touchés.
 - **Commissions** — `docs/commissions.md` : les six commissions, les cases
   d'Admin › Comptes, l'aiguillage après la connexion, le portail, et ce qui
   reste à faire avant d'en ouvrir une deuxième.
+- **Guider un frère** — `docs/guidage.md` : dans ACCOMPAGNANTS, voir l'écran
+  d'un frère connecté pour le guider ; l'accord à chaque fois, qui guide qui,
+  le relais en mémoire, et ce que le miroir montre de plus que les droits du
+  guide.
 - **Aide intégrée** — `docs/aide.md` : le bouton « Aide », le catalogue des
   parcours, les ancres `data-aide` et le personnage qui désigne. Tout écran qui
   porte une ancre la garde, ou le test de l'aide casse.

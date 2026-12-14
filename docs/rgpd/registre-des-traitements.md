@@ -265,6 +265,21 @@ traitements.
 | **Durée de conservation** | Douze mois : un message plus ancien est supprimé à l'écriture du message suivant. Le repère de lecture : une seule valeur par frère, qui part avec son compte. ⚖️ *Durée retenue par défaut, à confirmer.* Les messages d'un compte supprimé partent avec lui. ⚠️ *Un frère ne peut pas supprimer lui-même un de ses messages : une demande d'effacement passe par l'administrateur, en base.* |
 | **Sécurité** | Table `accompagnants.message_du_chat` fermée (RLS sans policy, aucun droit pour `authenticated`) ; lue et écrite seulement par deux fonctions qui vérifient que l'appelant est un frère ; l'auteur est celui de la session, jamais une valeur envoyée par l'écran. Table `accompagnants.lecture_du_chat` fermée de même : chaque frère n'y écrit, par une fonction, que son propre repère, et n'en lit qu'un compte. |
 
+## 5 undecies. La commission Accompagnants : guider un frère en voyant son écran
+
+| | |
+| --- | --- |
+| **Finalité** | Permettre à qui dirige la commission, ou à un pilote, de voir l'écran d'un frère connecté pour le guider dans sa démarche (demande du 14 décembre 2026, migration 0148 ; `docs/guidage.md`). |
+| **Base légale** | ⚖️ *Consentement du frère, donné à chaque partage et retirable à tout instant (bouton « Arrêter ») : à confirmer. Pour les candidats dont les données s'affichent sur l'écran partagé : intérêt légitime de l'association (former et assister ses bénévoles), à confirmer.* |
+| **Personnes concernées** | Les frères de la commission (celui qui guide, celui qui est guidé). **Indirectement, les candidats** dont le frère affiche le dossier ou le livret pendant le partage. Un candidat ne guide personne et n'est jamais guidé. |
+| **Données** | En base : qui a demandé à voir l'écran de qui, la réponse, les instants de début et de fin, le dernier signe de vie de chacun. Au journal : « écran d'un frère regardé », le guide, le frère, l'instant. **En transit seulement** : la page que le frère a sous les yeux dans l'espace Accompagnants — texte affiché, saisie en cours, mouvements de la souris. Les mots de passe sont masqués. |
+| **Données sensibles** | ⚠️ *L'écran partagé montre ce que les droits du frère lui ouvrent, pas ceux du guide : le livret d'un candidat ouvert pendant le partage est vu par le guide. Un pilote ne guide que les frères de son département, dont il voit déjà les candidats ; qui dirige voit déjà tout. Une consigne aux guides est à prévoir (ne regarder que ce qui sert à guider).* |
+| **Destinataires** | Le guide, et lui seul, pendant le partage. Qui dirige la commission lit la ligne du journal. Ni les candidats, ni EMPLOI. |
+| **Sous-traitants** | Hostinger. La bibliothèque rrweb tourne dans le navigateur et n'envoie rien à un tiers. |
+| **Transferts hors UE** | Aucun. |
+| **Durée de conservation** | L'écran : **aucune** — il n'est écrit ni en base ni sur le disque ; il attend en mémoire du serveur que le guide le lise, et la quitte à la fin du partage (au plus tard cinq minutes après le dernier accès). Les lignes de la table : un jour après la fin, supprimées à la demande suivante. La ligne du journal : comme le journal (5 octies). ⚖️ *À confirmer.* |
+| **Sécurité** | Rien ne s'affiche sans l'accord du frère ; bandeau permanent pendant le partage ; extinction automatique si le guide ne regarde plus (90 s) ou si le frère ne donne plus signe (2 min). Table `accompagnants.guidage` fermée (RLS sans policy) ; fonctions qui vérifient qui guide qui (`accompagnants.peut_guider`). Les routes de l'écran vérifient la session puis l'état du guidage en base à chaque appel : le frère seul dépose, le guide seul lit. Chez le guide, l'écran est redessiné dans un cadre isolé, sans script. |
+
 ## 5 bis. Les documents de la commission : compte rendu, affiche, affichette, CV anonyme
 
 | | |
