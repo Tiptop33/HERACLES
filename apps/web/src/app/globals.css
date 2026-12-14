@@ -10141,3 +10141,848 @@ button.fenetre-offre-fermer {
     flex-wrap: wrap;
   }
 }
+
+/* ---------------------------------------------------------------------------
+   ACCOMPAGNANTS — la visio des frères (0152)
+   --------------------------------------------------------------------------- */
+
+/* Deux mesures de la fenêtre de la réunion, posées sur l'espace entier :
+   l'onglet « Visio » s'en sert pour lui faire de la place.
+
+   Sa largeur à la taille ordinaire suit l'écran — un gros tiers — entre deux
+   bornes : sur une tablette tenue debout, le contenu n'a que six cents pixels
+   à côté du menu. Sa hauteur de départ la pose sous la ligne du titre de
+   l'écran, dont le bouton (« Inviter un Frère », par exemple) reste à portée. */
+.accompagnants-atelier {
+  --visio-largeur: clamp(17rem, 36vw, 24rem);
+  --visio-haut: calc(var(--barre-h) + 4.15rem);
+  /* Ce que tient le chat à droite de la rangée du bas : la barre de la
+     réunion réduite, qui part de la gauche, s'arrête avant. */
+  --visio-rangee: calc(var(--chat-bord) + var(--chat-taille) + 8px);
+}
+
+/* … et l'aide, pour ceux qui l'ont (qui dirige, les pilotes) : son bouton a la
+   largeur de son mot, « Aide », et se tient à 12 px du chat. */
+.accompagnants-atelier:has(.aide-bouton) {
+  --visio-rangee: calc(var(--chat-bord) + var(--chat-taille) + 12px + 5.75rem + 8px);
+}
+
+/* L'onglet « Visio » : une ligne par salle — son nom, qui s'y trouve, et le
+   bouton qui y fait entrer. */
+.accompagnants-visio-salles h2 {
+  margin: 0 0 0.4rem;
+  font-size: 1.05rem;
+}
+
+.accompagnants-visio-salles > p {
+  margin: 0 0 0.6rem;
+}
+
+/* La liste se mesure elle-même (`container-type`) : la ligne d'une salle se
+   range selon la place qu'a la liste, et non selon la largeur de l'écran —
+   à côté de la fenêtre de la réunion, elle est étroite sur un grand écran. */
+.accompagnants-visio-liste {
+  list-style: none;
+  margin: 0.8rem 0 0;
+  padding: 0;
+  border-top: 1px solid var(--bordure);
+  container-type: inline-size;
+}
+
+/* Alignée par le haut : quand une salle est pleine de monde, sa ligne est
+   haute, et le nom comme le bouton doivent rester en face du premier nom. */
+.accompagnants-visio-salle {
+  display: grid;
+  grid-template-columns: minmax(9rem, 15rem) minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 0.5rem 1.2rem;
+  padding: 0.85rem 0.6rem;
+  border-bottom: 1px solid var(--bordure);
+}
+
+/* La salle où l'on est : un liseré, à la couleur de l'action. */
+.accompagnants-visio-salle--ici {
+  box-shadow: inset 3px 0 0 var(--marque);
+  background: var(--candidat-clair);
+}
+
+.accompagnants-visio-salle-titre h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.accompagnants-visio-salle-titre p,
+.accompagnants-visio-salle-presence p {
+  margin: 0;
+  font-size: 0.85rem;
+}
+
+.accompagnants-visio-presents {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1rem;
+  margin: 0.45rem 0 0;
+  padding: 0;
+  font-size: 0.85rem;
+}
+
+.accompagnants-visio-presents li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Le rond d'un frère, en petit : ses initiales, sa photo par-dessus. */
+.accompagnants-visio-pastille {
+  position: relative;
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--candidat-clair);
+  color: var(--encre);
+  font-size: 0.68rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.accompagnants-visio-salle--ici .accompagnants-visio-pastille {
+  background: var(--surface);
+}
+
+.accompagnants-visio-pastille img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* La fenêtre de la réunion. Flottante et non modale : aucun voile, l'écran
+   dessous reste lisible et cliquable. Elle passe devant les autres fenêtres
+   flottantes (70) quand on la touche, derrière dès qu'on touche autre chose ;
+   toujours sous le bandeau du guidage (80), qui dit qu'on est regardé. */
+.accompagnants-visio {
+  position: fixed;
+  z-index: 69;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--surface);
+  border: 1px solid var(--bordure-nette);
+  border-radius: 12px;
+  box-shadow: 0 12px 32px rgb(0 0 0 / 0.18), 0 2px 6px rgb(0 0 0 / 0.08);
+}
+
+.accompagnants-visio--devant {
+  z-index: 71;
+}
+
+/* Ordinaire : à droite, sous la ligne du titre de l'écran — le coin du bas est
+   celui du chat et de l'aide, et elle s'arrête au-dessus de leur rangée. */
+.accompagnants-visio--ordinaire {
+  top: var(--visio-haut);
+  right: calc(16px + env(safe-area-inset-right, 0px));
+  width: min(var(--visio-largeur), calc(100vw - 32px));
+  max-height: calc(
+    100dvh - var(--visio-haut) - var(--chat-bord) - var(--chat-taille) - 12px - env(safe-area-inset-bottom, 0px)
+  );
+}
+
+/* Déplacée : là où on l'a posée. */
+.accompagnants-visio--placee.accompagnants-visio--ordinaire {
+  left: var(--visio-x);
+  top: var(--visio-y);
+  right: auto;
+  max-height: calc(100dvh - 32px);
+}
+
+/* Réduite : une barre, rangée en bas à gauche du contenu. La rangée du bas
+   est celle de ce qui flotte — le chat, l'aide — et le bas de chaque écran
+   lui est réservé : la barre n'y cache rien, là où, en haut, elle couvrait le
+   bouton de l'en-tête. Elle se pose au-dessus du bandeau du guidage, s'il est
+   là (`--visio-bandeau`, mesuré), et reste sous les fenêtres comme les
+   boutons de sa rangée. */
+.accompagnants-visio--reduite {
+  left: calc(13.5rem + var(--chat-bord) + env(safe-area-inset-left, 0px));
+  bottom: calc(var(--chat-bord) + var(--visio-bandeau, 0px) + env(safe-area-inset-bottom, 0px));
+  z-index: 50;
+  /* Jamais jusqu'aux boutons de sa rangée (`--visio-rangee`). */
+  max-width: min(22rem, calc(100vw - 13.5rem - var(--chat-bord) - var(--visio-rangee)));
+  min-height: var(--chat-taille);
+  justify-content: center;
+  border-radius: 999px;
+}
+
+/* Agrandie : tout le contenu, à côté du menu et sous la barre. Elle s'arrête
+   au-dessus de la rangée du chat et de l'aide — et du bandeau du guidage,
+   s'il est plus haut qu'elle (`--visio-bandeau`, mesuré). */
+.accompagnants-visio--agrandie {
+  top: calc(var(--barre-h) + 8px);
+  left: calc(13.5rem + 12px);
+  right: calc(12px + env(safe-area-inset-right, 0px));
+  bottom: calc(
+    var(--chat-bord) + max(var(--chat-taille), var(--visio-bandeau, 0px)) + 12px + env(safe-area-inset-bottom, 0px)
+  );
+}
+
+.accompagnants-visio-barre {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.4rem 0.45rem 0.4rem 1rem;
+  border-bottom: 1px solid var(--bordure);
+  background: var(--surface-creuse);
+  user-select: none;
+}
+
+/* Seule la fenêtre ordinaire se déplace, par sa barre. `touch-action: none`
+   laisse le doigt la faire glisser sur une tablette au lieu de faire défiler
+   la page. */
+.accompagnants-visio--ordinaire .accompagnants-visio-barre {
+  cursor: move;
+  touch-action: none;
+}
+
+/* Le nom de la salle, et dessous ce qu'est la fenêtre et combien on y est :
+   sur deux lignes, pour tenir dans la plus étroite des fenêtres. */
+.accompagnants-visio-titre {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 0.05rem;
+}
+
+.accompagnants-visio-titre h2,
+.accompagnants-visio-titre span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.accompagnants-visio-titre h2 {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.25;
+}
+
+.accompagnants-visio-titre span {
+  color: var(--encre-douce);
+  font-size: 0.76rem;
+  line-height: 1.25;
+}
+
+/* Agrandir, réduire : les outils de la barre. */
+.accompagnants-visio-outil {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+  border: none;
+  border-radius: 0.5rem;
+  background: transparent;
+  color: var(--encre-douce);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.accompagnants-visio-outil:hover {
+  background: var(--bordure);
+  color: var(--encre);
+}
+
+.accompagnants-visio-outil svg {
+  width: 1.15rem;
+  height: 1.15rem;
+}
+
+.accompagnants-visio-barre .fenetre-offre-fermer {
+  border: none;
+  background: none;
+  font: inherit;
+}
+
+/* La scène : sombre dans les deux thèmes — c'est de l'image qu'on y regarde,
+   et un fond clair autour d'une vignette l'éteint. Ses couleurs sont donc
+   écrites ici, et non prises aux jetons du thème. */
+.accompagnants-visio-scene {
+  flex: 1 1 auto;
+  min-height: 7rem;
+  aspect-ratio: 4 / 3;
+  display: flex;
+  flex-direction: column;
+  background: #0b1118;
+  color: #e7eef6;
+}
+
+.accompagnants-visio--agrandie .accompagnants-visio-scene {
+  aspect-ratio: auto;
+}
+
+/* Les vignettes : autant de colonnes et de lignes que `grillePour` en a
+   calculé. Une dernière ligne incomplète se centre. */
+.accompagnants-visio-grille {
+  flex: 1;
+  min-height: 0;
+  list-style: none;
+  margin: 0;
+  padding: 3px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-content: center;
+}
+
+.accompagnants-visio-grille--en-attente {
+  visibility: hidden;
+}
+
+.accompagnants-visio-vignette {
+  box-sizing: border-box;
+  width: calc(100% / var(--colonnes, 1));
+  height: calc(100% / var(--lignes, 1));
+  padding: 3px;
+}
+
+.accompagnants-visio-cadre {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 10px;
+  background: #17212d;
+  container-type: size;
+}
+
+/* Qui parle : un liseré clair, visible sur l'image comme sur le fond. */
+.accompagnants-visio-vignette--parle .accompagnants-visio-cadre {
+  box-shadow: 0 0 0 3px #56b3d4;
+}
+
+.accompagnants-visio-cadre video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.accompagnants-visio-video--miroir {
+  transform: scaleX(-1);
+}
+
+/* Sans caméra : la photo du frère dans un rond — ses initiales, à défaut. Sa
+   taille suit celle de la vignette. Un peu au-dessus du centre : dans une
+   petite vignette (la bande, sous un écran partagé), le nom ne la coupe pas. */
+.accompagnants-visio-portrait {
+  position: relative;
+  display: grid;
+  place-items: center;
+  margin-bottom: 1.2rem;
+  width: 4rem;
+  width: clamp(1.75rem, 52cqmin, 6.5rem);
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 50%;
+  background: #2a3b4e;
+  color: #e7eef6;
+  font-size: 1.2rem;
+  font-size: clamp(0.7rem, 17cqmin, 2rem);
+  font-weight: 700;
+  line-height: 1;
+}
+
+.accompagnants-visio-portrait img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Le nom, en bas à gauche de la vignette, sur un fond qui le garde lisible
+   quelle que soit l'image. */
+.accompagnants-visio-nom {
+  position: absolute;
+  left: 6px;
+  bottom: 6px;
+  box-sizing: border-box;
+  max-width: calc(100% - 12px);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  margin: 0;
+  padding: 0.15rem 0.45rem;
+  border-radius: 6px;
+  background: rgb(8 13 19 / 0.74);
+  color: #f2f6fa;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.accompagnants-visio-nom > span:not(.visuellement-cache) {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.accompagnants-visio-nom svg {
+  flex: none;
+  width: 0.9rem;
+  height: 0.9rem;
+}
+
+/* Micro coupé : le pictogramme barré, en rouge pâle. */
+.accompagnants-visio-vignette .accompagnants-visio-nom svg {
+  color: #f2a39b;
+}
+
+/* Un écran partagé prend la scène ; les vignettes passent en bande dessous. */
+.accompagnants-visio-partage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  margin: 6px 6px 0;
+  overflow: hidden;
+  border-radius: 10px;
+  background: #05080c;
+}
+
+.accompagnants-visio-partage video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.accompagnants-visio-partage > p:not(.accompagnants-visio-nom) {
+  margin: 0;
+  padding: 1rem;
+  color: #c9d5e2;
+  font-size: 0.88rem;
+  text-align: center;
+}
+
+.accompagnants-visio-scene--partage .accompagnants-visio-grille {
+  flex: none;
+  height: 4.75rem;
+}
+
+.accompagnants-visio--agrandie .accompagnants-visio-scene--partage .accompagnants-visio-grille {
+  height: 7.5rem;
+}
+
+/* Les frères sans vignette, en petits ronds sous la scène. */
+.accompagnants-visio-marge {
+  flex: none;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0.45rem 0.6rem;
+  border-top: 1px solid var(--bordure);
+}
+
+.accompagnants-visio-marge li {
+  display: grid;
+  border-radius: 999px;
+}
+
+.accompagnants-visio-marge--parle {
+  box-shadow: 0 0 0 2px var(--marque);
+}
+
+.accompagnants-visio-marge-reste {
+  place-items: center;
+  min-width: 28px;
+  height: 28px;
+  box-sizing: border-box;
+  padding: 0 0.4rem;
+  background: var(--surface-creuse);
+  color: var(--encre-douce);
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.accompagnants-visio-messages {
+  flex: none;
+  display: grid;
+  gap: 0.4rem;
+  padding: 0.5rem 0.75rem;
+  border-top: 1px solid var(--bordure);
+  font-size: 0.82rem;
+}
+
+.accompagnants-visio-messages p,
+.accompagnants-visio-messages .erreur {
+  margin: 0;
+}
+
+.accompagnants-visio-messages .bouton {
+  margin-left: 0.3rem;
+}
+
+.accompagnants-visio-attente {
+  margin: 0;
+  padding: 2.4rem 1rem;
+  color: var(--encre-douce);
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+.accompagnants-visio--agrandie .accompagnants-visio-attente {
+  flex: 1;
+  display: grid;
+  place-items: center;
+}
+
+.accompagnants-visio-sortie {
+  display: grid;
+  gap: 0.9rem;
+  padding: 1.1rem 1rem 1rem;
+  font-size: 0.9rem;
+}
+
+.accompagnants-visio-sortie p {
+  margin: 0;
+}
+
+.accompagnants-visio-sortie-gestes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+/* Les gestes de la réunion : le pictogramme, son nom dessous. Enfoncé — à la
+   couleur de l'action —, l'appareil est allumé ; éteint, le pictogramme est
+   barré. */
+.accompagnants-visio-gestes {
+  flex: none;
+  display: flex;
+  align-items: stretch;
+  gap: 0.4rem;
+  padding: 0.5rem 0.6rem;
+  border-top: 1px solid var(--bordure);
+}
+
+.accompagnants-visio-geste {
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 6.5rem;
+  display: grid;
+  justify-items: center;
+  gap: 0.15rem;
+  padding: 0.4rem 0.3rem 0.35rem;
+  border: 1px solid var(--bordure-nette);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--encre);
+  font: inherit;
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.accompagnants-visio-geste svg {
+  width: 1.35rem;
+  height: 1.35rem;
+}
+
+.accompagnants-visio-geste:hover:not(:disabled) {
+  background: var(--surface-creuse);
+}
+
+.accompagnants-visio-geste--actif,
+.accompagnants-visio-geste--actif:hover:not(:disabled) {
+  background: var(--marque);
+  border-color: var(--marque);
+  color: var(--sur-marque);
+}
+
+.accompagnants-visio-geste:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.accompagnants-visio-geste[aria-busy='true'] {
+  cursor: progress;
+}
+
+/* Quitter, à l'écart des trois autres : on ne le touche pas par mégarde. */
+.accompagnants-visio-geste--quitter,
+.accompagnants-visio-geste--quitter:hover:not(:disabled) {
+  margin-left: auto;
+  border-color: var(--alerte-bordure);
+  background: var(--alerte-clair);
+  color: var(--alerte);
+}
+
+/* Réduite : rouvrir, puis ce qui part de soi — le micro toujours, la caméra
+   et l'écran quand ils sont allumés —, et quitter. */
+.accompagnants-visio-reduite {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  min-width: 0;
+  padding: 0.3rem;
+}
+
+.accompagnants-visio-rouvrir {
+  flex: 1;
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  height: 2.25rem;
+  padding: 0 0.7rem 0 0.5rem;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--encre);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.accompagnants-visio-rouvrir:hover {
+  background: var(--surface-creuse);
+}
+
+.accompagnants-visio-rouvrir svg {
+  flex: none;
+  width: 1.1rem;
+  height: 1.1rem;
+  color: var(--encre-douce);
+}
+
+.accompagnants-visio-rouvrir-texte {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Le nom de la salle peut se rogner ; le nombre de frères, non. */
+.accompagnants-visio-rouvrir-nombre {
+  flex: none;
+  white-space: nowrap;
+}
+
+.accompagnants-visio-rond {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+  border: 1px solid var(--bordure-nette);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--encre-douce);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.accompagnants-visio-rond svg {
+  width: 1.15rem;
+  height: 1.15rem;
+}
+
+.accompagnants-visio-rond--actif {
+  background: var(--marque);
+  border-color: var(--marque);
+  color: var(--sur-marque);
+}
+
+.accompagnants-visio-rond:disabled {
+  opacity: 0.55;
+  cursor: progress;
+}
+
+.accompagnants-visio-rond--quitter {
+  border-color: var(--alerte-bordure);
+  background: var(--alerte-clair);
+  color: var(--alerte);
+}
+
+.accompagnants-visio-geste:focus-visible,
+.accompagnants-visio-rond:focus-visible,
+.accompagnants-visio-outil:focus-visible,
+.accompagnants-visio-rouvrir:focus-visible {
+  outline: 2px solid var(--marque);
+  outline-offset: 2px;
+}
+
+/* La fenêtre elle-même reçoit le clavier quand on vient d'y entrer : elle le
+   montre à qui navigue au clavier, et à lui seul. */
+.accompagnants-visio:focus {
+  outline: none;
+}
+
+.accompagnants-visio:focus-visible {
+  outline: 2px solid var(--marque);
+  outline-offset: 2px;
+}
+
+/* Au doigt : des cibles plus larges. */
+@media (pointer: coarse) {
+  .accompagnants-visio-outil,
+  .accompagnants-visio-rond,
+  .accompagnants-visio-rouvrir {
+    width: auto;
+    min-width: 2.6rem;
+    height: 2.6rem;
+  }
+
+  /* « Activer le son », « Rejoindre de nouveau », « Fermer ». */
+  .accompagnants-visio-messages .bouton,
+  .accompagnants-visio-sortie-gestes .bouton {
+    min-height: 2.6rem;
+  }
+}
+
+/* L'onglet « Visio » fait de la place à la fenêtre tant qu'elle est là où
+   elle est née : sans cela, elle recouvrait les boutons « Rejoindre » de la
+   liste au moment même où l'on venait d'en toucher un. Déplacée, agrandie ou
+   réduite, l'onglet reprend toute sa largeur. Réservé aux navigateurs qui
+   savent ranger la liste devenue étroite (`@container`) ; sur un téléphone,
+   la fenêtre occupe l'écran et la question ne se pose pas. */
+@supports (container-type: inline-size) {
+  @media (min-width: 46.0625rem) {
+    /* La marge de droite est la place de la fenêtre — ou, sur un écran assez
+       large pour les deux, celle qui centrait déjà la page : rien ne bouge
+       quand rien ne se recouvre. La barre d'HERACLES, elle, ne bouge jamais. */
+    .accompagnants-atelier:has(.accompagnants-visio--ordinaire:not(.accompagnants-visio--placee))
+      .accompagnants-visio-onglet {
+      margin-left: auto;
+      margin-right: max(
+        calc(var(--visio-largeur) + 16px + env(safe-area-inset-right, 0px)),
+        calc((100% - var(--largeur)) / 2)
+      );
+    }
+  }
+}
+
+/* Téléphone : la fenêtre ne flotte plus, elle occupe l'écran jusqu'à la
+   rangée des boutons ronds (chat, aide) — et, s'il est là, jusqu'au bandeau
+   du guidage, qui se pose juste au-dessus d'eux. « Agrandir » n'a plus
+   d'objet. Réduite, elle se range dans cette rangée, à gauche des boutons. */
+@media (max-width: 46rem) {
+  .accompagnants-visio.accompagnants-visio--ordinaire,
+  .accompagnants-visio.accompagnants-visio--agrandie {
+    top: calc(8px + env(safe-area-inset-top, 0px));
+    left: calc(8px + env(safe-area-inset-left, 0px));
+    right: calc(8px + env(safe-area-inset-right, 0px));
+    bottom: calc(
+      var(--chat-bord) + var(--chat-taille) + 12px + var(--visio-bandeau, 0px) + env(safe-area-inset-bottom, 0px)
+    );
+    width: auto;
+    max-height: none;
+  }
+
+  /* Hors réunion — on entre, ou la réunion s'est arrêtée —, la fenêtre n'a
+     que la hauteur de ce qu'elle dit. */
+  .accompagnants-visio.accompagnants-visio--entree,
+  .accompagnants-visio.accompagnants-visio--sortie {
+    bottom: auto;
+  }
+
+  .accompagnants-visio--ordinaire .accompagnants-visio-barre {
+    cursor: default;
+    touch-action: auto;
+  }
+
+  .accompagnants-visio-outil--taille {
+    display: none;
+  }
+
+  .accompagnants-visio-scene {
+    aspect-ratio: auto;
+  }
+
+  /* Le bandeau du guidage s'y pose au-dessus de la rangée, pas dedans : la
+     barre n'a pas à lui céder la place. Sa largeur est ce qui reste à gauche
+     du chat — et de l'aide, pour ceux qui l'ont (`--visio-rangee`). */
+  .accompagnants-visio.accompagnants-visio--reduite {
+    left: calc(8px + env(safe-area-inset-left, 0px));
+    bottom: calc(var(--chat-bord) + env(safe-area-inset-bottom, 0px));
+    max-width: calc(
+      100vw - 8px - var(--visio-rangee) - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)
+    );
+  }
+
+  /* Dans la rangée du bas, pas de « Quitter » sous le pouce : on rouvre, puis on quitte. */
+  .accompagnants-visio--reduite .accompagnants-visio-rond--quitter {
+    display: none;
+  }
+
+  /* L'onglet : le bouton à côté du nom de la salle, qui s'y trouve dessous.
+     (Redit plus bas pour toute liste étroite ; ici pour les navigateurs qui
+     ne savent pas mesurer la liste.) */
+  .accompagnants-visio-salle {
+    grid-template-columns: minmax(0, 1fr) auto;
+    padding-left: 0.5rem;
+    padding-right: 0.3rem;
+  }
+
+  .accompagnants-visio-salle-presence {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}
+
+/* La liste des salles à l'étroit — sur un téléphone, ou à côté de la fenêtre
+   de la réunion : le bouton à côté du nom de la salle, qui s'y trouve dessous. */
+@container (max-width: 34rem) {
+  .accompagnants-visio-salle {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .accompagnants-visio-salle-presence {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}
+
+/* Plus étroite encore (une tablette tenue debout, la fenêtre ouverte) : tout
+   en colonne — le nom, qui s'y trouve, le bouton. */
+@container (max-width: 17rem) {
+  .accompagnants-visio-salle {
+    grid-template-columns: minmax(0, 1fr);
+    padding-left: 0.4rem;
+    padding-right: 0.2rem;
+  }
+
+  .accompagnants-visio-salle-presence {
+    grid-row: auto;
+  }
+
+  .accompagnants-visio-salle > .bouton {
+    justify-self: start;
+  }
+}

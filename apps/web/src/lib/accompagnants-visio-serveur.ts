@@ -73,8 +73,11 @@ export function signer(charge: Record<string, unknown>, secret: string): string 
   return `${aSigner}.${createHmac('sha256', secret).update(aSigner).digest('base64url')}`;
 }
 
-/** Ce qu'un frère publie en réunion : sa voix, son image, son écran. Rien d'autre. */
-const SOURCES = ['camera', 'microphone', 'screen_share', 'screen_share_audio'];
+/**
+ * Ce qu'un frère publie en réunion : sa voix, son image, son écran. Rien
+ * d'autre — pas le son de son ordinateur, que le partage d'écran ne porte pas.
+ */
+const SOURCES = ['camera', 'microphone', 'screen_share'];
 
 /**
  * Le laissez-passer d'un frère pour UNE salle. À n'appeler qu'après que la

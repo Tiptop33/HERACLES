@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import {
   EntrerEnVisio,
   estPleine,
+  estUnCompte,
   estUneSalle,
   grillePour,
   initialesDuNom,
@@ -14,12 +15,17 @@ import {
   lireMonEntree,
   nomDuFrere,
   nomSurLeServeurVideo,
+  phraseDEchecDEntree,
   phraseDePresence,
   phraseDeSortie,
   phraseDuSouciDAppareil,
   PLACES_PAR_SALLE,
+  presentsAvecMoi,
+  placesPour,
   publicDeLaSalle,
+  qualitePour,
   quiEstALEcran,
+  raisonDEchec,
   SALLES_DE_VISIO,
   VALIDITE_DU_LAISSEZ_PASSER_S,
   type AuTableau,
@@ -35,6 +41,13 @@ import {
   visioInstallee,
   type ReglagesDeVisio,
 } from '../src/lib/accompagnants-visio-serveur';
+import {
+  annoncerLaReunion,
+  demanderAEntrer,
+  reunionEnCours,
+  suivreLaReunion,
+  tenirLaPorte,
+} from '../src/lib/accompagnants-visio-reunion';
 import { DEPARTEMENTS_ACCOMPAGNANTS } from '../src/lib/accompagnants';
 
 const PAUL = 'aaaaaaaa-0000-4000-8000-000000000001';
@@ -87,8 +100,15 @@ describe('les salles de visio', () => {
       const lu = EntrerEnVisio.safeParse(corps);
       expect(lu.success).toBe(false);
     }
-    const refus = EntrerEnVisio.safeParse({ salle: 'ailleurs' });
-    expect(refus.success ? '' : refus.error.issues[0]?.message).toBe('Salle inconnue.');
+    // En français, quoi qu'on envoie : la phrase part telle quelle vers l'écran.
+    const message = (corps: unknown) => {
+      const lu = EntrerEnVisio.safeParse(corps);
+      return lu.success ? '' : lu.error.issues[0]?.message;
+    };
+    expect(message({ salle: 'ailleurs' })).toBe('Salle inconnue.');
+    expect(message({})).toBe('Salle inconnue.');
+    expect(message(null)).toBe('Demande invalide.');
+    expect(message('commission')).toBe('Demande invalide.');
   });
 });
 
@@ -115,6 +135,15 @@ describe('la lecture tolérante', () => {
     });
     for (const rien of [[], null, undefined, [{ prenom: 'Paul' }], [{ profil_id: 'pas-un-identifiant' }], 'x']) {
       expect(lireMonEntree(rien)).toBeNull();
+    }
+  });
+
+  it('ne prend pour un compte qu’un identifiant de compte', () => {
+    expect(estUnCompte(PAUL)).toBe(true);
+    expect(estUnCompte(PAUL.toUpperCase())).toBe(true);
+    // Rien d'autre ne doit entrer dans l'adresse d'une photo, ni compter parmi les frères.
+    for (const autre of ['', 'paul', `${PAUL}/../x`, ` ${PAUL}`, `${PAUL}?taille=2`, 'EG_enregistreur', null, undefined, 7, {}]) {
+      expect(estUnCompte(autre)).toBe(false);
     }
   });
 
@@ -194,6 +223,18 @@ describe('les phrases de l’écran', () => {
     expect(phraseDePresence(foule(PLACES_PAR_SALLE))).toBe(`Salle pleine : ${PLACES_PAR_SALLE} frères en réunion.`);
   });
 
+  it('comptent tout de suite parmi les présents le frère qui vient d’entrer', () => {
+    const [moi, lui] = foule(2);
+    expect(presentsAvecMoi([], moi)).toEqual([moi]);
+    expect(phraseDePresence(presentsAvecMoi([], moi))).toBe('1 frère en réunion.');
+    // Par nom, comme le reste de la liste ; et une fois seulement.
+    expect(presentsAvecMoi([lui], moi)).toEqual([moi, lui]);
+    expect(presentsAvecMoi([lui, moi], moi)).toEqual([lui, moi]);
+    // Sans savoir qui l'on est, ou sans présence connue, rien ne s'invente.
+    expect(presentsAvecMoi([lui], undefined)).toEqual([lui]);
+    expect(presentsAvecMoi(null, moi)).toBeNull();
+  });
+
   it('savent quand la salle est pleine', () => {
     expect(estPleine(null)).toBe(false);
     expect(estPleine(foule(PLACES_PAR_SALLE - 1))).toBe(false);
@@ -209,6 +250,49 @@ describe('les phrases de l’écran', () => {
     expect(phraseDeSortie('SIGNAL_CLOSE')).toBe('La connexion à la réunion est perdue.');
   });
 
+  it('expliquent une entrée qui échoue alors que le laissez-passer était délivré', () => {
+    expect(phraseDEchecDEntree('NotAllowed')).toMatch(/a refusé l’entrée/);
+    // Le serveur a répondu sans ouvrir (il redémarre, ou la salle vient de se
+    // remplir) : la connexion du frère n'y est pour rien, on ne l'en accuse pas.
+    for (const ferme of ['WebSocket', 'LeaveRequest']) {
+      expect(phraseDEchecDEntree(ferme)).toBe('Le serveur vidéo n’a pas ouvert la salle. Réessayez dans un instant.');
+    }
+    // Rien n'a répondu : là, c'est peut-être elle.
+    for (const muet of ['ServerUnreachable', 'ServiceNotFound', 'Timeout']) {
+      expect(phraseDEchecDEntree(muet)).toBe('Le serveur vidéo ne répond pas. Vérifiez votre connexion, puis réessayez.');
+    }
+    // La salle a répondu, la liaison vidéo ne s'établit pas : c'est le réseau du frère.
+    expect(phraseDEchecDEntree('InternalError', 'could not establish pc connection')).toMatch(/autre réseau/);
+    expect(phraseDEchecDEntree('InternalError', 'PeerConnection failed')).toMatch(/autre réseau/);
+    // Sans cet indice, on ne l'accuse pas.
+    const vague = 'L’entrée dans la salle a échoué. Réessayez dans un instant.';
+    expect(phraseDEchecDEntree('InternalError', 'autre chose')).toBe(vague);
+    expect(phraseDEchecDEntree('InternalError')).toBe(vague);
+    expect(phraseDEchecDEntree('Cancelled')).toBe(vague);
+    expect(phraseDEchecDEntree(undefined, 'could not establish pc connection')).toBe(vague);
+  });
+
+  it('lisent la cause d’une entrée refusée à son numéro, pas à son nom', () => {
+    // L'énumération de la bibliothèque vidéo, telle qu'elle se lit dans les deux sens.
+    const noms = { 0: 'NotAllowed', 1: 'ServerUnreachable', 4: 'LeaveRequest', 6: 'WebSocket' };
+    // Ce qu'elle rend quand la salle ne s'ouvre pas : le nom d'un serveur
+    // injoignable, le numéro de la vraie cause.
+    expect(raisonDEchec({ reason: 6, reasonName: 'ServerUnreachable' }, noms)).toBe('WebSocket');
+    expect(raisonDEchec({ reason: 0, reasonName: 'ServerUnreachable' }, noms)).toBe('NotAllowed');
+    expect(raisonDEchec({ reason: 1, reasonName: 'ServerUnreachable' }, noms)).toBe('ServerUnreachable');
+    // Un numéro que l'énumération ne connaît pas, ou pas d'énumération : le nom, faute de mieux.
+    expect(raisonDEchec({ reason: 42, reasonName: 'InternalError' }, noms)).toBe('InternalError');
+    expect(raisonDEchec({ reason: 6, reasonName: 'ServerUnreachable' })).toBe('ServerUnreachable');
+    // Une erreur qui n'est pas de la bibliothèque (le réseau, par exemple) n'a pas de cause à lire.
+    expect(raisonDEchec(new TypeError('Failed to fetch'), noms)).toBeUndefined();
+    expect(raisonDEchec(null, noms)).toBeUndefined();
+    expect(raisonDEchec('panne', noms)).toBeUndefined();
+    // De bout en bout : la salle pleine ne se lit plus « vérifiez votre connexion ».
+    expect(phraseDEchecDEntree(raisonDEchec({ reason: 6, reasonName: 'ServerUnreachable' }, noms)!)).toBe(
+      'Le serveur vidéo n’a pas ouvert la salle. Réessayez dans un instant.',
+    );
+  });
+
   it('expliquent un micro, une caméra ou un partage qui ne démarre pas', () => {
     expect(phraseDuSouciDAppareil('micro', 'NotAllowedError')).toMatch(/^Le micro est bloqué par le navigateur\. Autorisez-le/);
     expect(phraseDuSouciDAppareil('camera', 'NotAllowedError')).toMatch(
@@ -222,6 +306,36 @@ describe('les phrases de l’écran', () => {
     expect(phraseDuSouciDAppareil('ecran', 'NotAllowedError')).toBeNull();
     expect(phraseDuSouciDAppareil('ecran', 'AbortError')).toBe('Le partage d’écran n’a pas démarré.');
     expect(phraseDuSouciDAppareil('ecran', 'Autre')).toBe('Le partage d’écran n’a pas démarré. Réessayez.');
+  });
+});
+
+describe('la taille de la fenêtre', () => {
+  it('donne quatre vignettes à la fenêtre ordinaire, neuf à la fenêtre agrandie, aucune à la barre', () => {
+    expect(placesPour('ordinaire', false)).toBe(4);
+    expect(placesPour('agrandie', false)).toBe(9);
+    expect(placesPour('reduite', false)).toBe(0);
+    expect(placesPour('reduite', true)).toBe(0);
+  });
+
+  it('ne garde qu’une bande de quatre vignettes quand un écran partagé tient la scène', () => {
+    expect(placesPour('ordinaire', true)).toBe(4);
+    expect(placesPour('agrandie', true)).toBe(4);
+  });
+
+  it('demande d’autant moins d’image que les vignettes sont nombreuses', () => {
+    expect(qualitePour(1, 'agrandie', false)).toBe('haute');
+    expect(qualitePour(2, 'agrandie', false)).toBe('moyenne');
+    expect(qualitePour(4, 'agrandie', false)).toBe('moyenne');
+    expect(qualitePour(5, 'agrandie', false)).toBe('basse');
+    expect(qualitePour(9, 'agrandie', false)).toBe('basse');
+    expect(qualitePour(1, 'ordinaire', false)).toBe('moyenne');
+    expect(qualitePour(2, 'ordinaire', false)).toBe('basse');
+    expect(qualitePour(4, 'ordinaire', false)).toBe('basse');
+  });
+
+  it('demande l’image la plus légère aux caméras quand un écran partagé tient la scène', () => {
+    expect(qualitePour(1, 'agrandie', true)).toBe('basse');
+    expect(qualitePour(4, 'ordinaire', true)).toBe('basse');
   });
 });
 
@@ -420,7 +534,7 @@ describe('le laissez-passer', () => {
       roomJoin: true,
       canPublish: true,
       canSubscribe: true,
-      canPublishSources: ['camera', 'microphone', 'screen_share', 'screen_share_audio'],
+      canPublishSources: ['camera', 'microphone', 'screen_share'],
       canPublishData: false,
       canUpdateOwnMetadata: false,
     });
@@ -546,5 +660,47 @@ describe('la présence dans les salles', () => {
     const { appels, lire } = serveur(() => liste());
     expect((await presenceDansLesSalles(reglages, [], { maintenant: INSTANT, lire })).size).toBe(0);
     expect(appels).toHaveLength(0);
+  });
+});
+
+describe('ce que l’onglet et la fenêtre se disent', () => {
+  beforeEach(() => annoncerLaReunion(null));
+
+  it('n’annonce aucune réunion au départ', () => {
+    expect(reunionEnCours()).toBeNull();
+  });
+
+  it('prévient les abonnés quand la réunion change, et seulement alors', () => {
+    let fois = 0;
+    const fin = suivreLaReunion(() => fois++);
+    annoncerLaReunion({ salle: '33', etat: 'entree' });
+    expect(reunionEnCours()).toEqual({ salle: '33', etat: 'entree' });
+    const meme = reunionEnCours();
+    // La même annonce ne réveille personne, et rend le même objet.
+    annoncerLaReunion({ salle: '33', etat: 'entree' });
+    expect(reunionEnCours()).toBe(meme);
+    expect(fois).toBe(1);
+    annoncerLaReunion({ salle: '33', etat: 'reunion' });
+    annoncerLaReunion(null);
+    expect(fois).toBe(3);
+    fin();
+    annoncerLaReunion({ salle: '40', etat: 'reunion' });
+    expect(fois).toBe(3);
+  });
+
+  it('fait entrer par la porte que tient la fenêtre, et dit quand il n’y en a pas', () => {
+    expect(demanderAEntrer('33')).toBe(false);
+    const entrees: string[] = [];
+    const lacher = tenirLaPorte((salle) => entrees.push(salle));
+    expect(demanderAEntrer('64b')).toBe(true);
+    expect(entrees).toEqual(['64b']);
+    // Une fenêtre remplacée par une autre ne retire pas la porte de la nouvelle.
+    const autres: string[] = [];
+    const lacherLAutre = tenirLaPorte((salle) => autres.push(salle));
+    lacher();
+    expect(demanderAEntrer('40')).toBe(true);
+    expect(autres).toEqual(['40']);
+    lacherLAutre();
+    expect(demanderAEntrer('40')).toBe(false);
   });
 });

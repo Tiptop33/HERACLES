@@ -54,7 +54,7 @@ export const nomSurLeServeurVideo = (code: SalleDeVisio): string => `${PREFIXE}$
 // ---------------------------------------------------------------------------
 
 /** POST /api/accompagnants/visio/jeton : demander le laissez-passer d'une salle. */
-export const EntrerEnVisio = z.object({ salle: z.enum(SALLES_DE_VISIO, 'Salle inconnue.') });
+export const EntrerEnVisio = z.object({ salle: z.enum(SALLES_DE_VISIO, 'Salle inconnue.') }, 'Demande invalide.');
 
 // ---------------------------------------------------------------------------
 // Ce qui revient — lu sans rien supposer
@@ -62,6 +62,13 @@ export const EntrerEnVisio = z.object({ salle: z.enum(SALLES_DE_VISIO, 'Salle in
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const estUnObjet = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null;
+
+/**
+ * Vrai si cette identité est celle d'un compte. En réunion, l'identité d'un
+ * frère est l'identifiant de son compte, posé par le laissez-passer : sa photo
+ * s'en déduit, et rien d'autre ne doit entrer dans l'adresse d'une photo.
+ */
+export const estUnCompte = (id: unknown): id is string => typeof id === 'string' && UUID.test(id);
 
 /** Un frère en réunion. Son identifiant est celui de son compte : sa photo s'en déduit. */
 export type PresentEnVisio = { id: string; nom: string; a_photo: boolean };
@@ -163,6 +170,21 @@ export function lireLeLaissezPasser(donnee: unknown): LaissezPasser | null {
   };
 }
 
+/**
+ * Les présents de la salle où le frère vient d'entrer, lui compris. Le serveur
+ * vidéo met quelques secondes à le dire à l'onglet (sa réponse est gardée, et
+ * relue toutes les dix secondes) : sans cela, l'onglet affichait « Personne
+ * pour l'instant. » à côté de « Vous y êtes ». On n'ajoute que soi, là où l'on
+ * est ; une présence indisponible le reste.
+ */
+export function presentsAvecMoi(
+  presents: PresentEnVisio[] | null,
+  moi: PresentEnVisio | null | undefined,
+): PresentEnVisio[] | null {
+  if (!moi || presents === null || presents.some((p) => p.id === moi.id)) return presents;
+  return [...presents, moi].sort(parNom);
+}
+
 // ---------------------------------------------------------------------------
 // Les phrases de l'écran
 // ---------------------------------------------------------------------------
@@ -181,6 +203,8 @@ export function phraseDePresence(presents: PresentEnVisio[] | null): string {
 /**
  * Ce que le frère lit quand la réunion s'arrête sans qu'il l'ait quittée. La
  * raison est celle que le serveur vidéo donne (`DisconnectReason`, par son nom).
+ * Ne sert qu'une fois entré : une entrée qui échoue a sa propre phrase
+ * (`phraseDEchecDEntree`), plus précise que la raison donnée ici.
  */
 export function phraseDeSortie(raison: string | undefined): string {
   switch (raison) {
@@ -194,6 +218,62 @@ export function phraseDeSortie(raison: string | undefined): string {
       return 'La réunion a été interrompue : le serveur vidéo redémarre. Rejoignez-la de nouveau dans un instant.';
     default:
       return 'La connexion à la réunion est perdue.';
+  }
+}
+
+/**
+ * La raison d'une entrée qui échoue, lue dans l'erreur de la bibliothèque
+ * vidéo (`ConnectionError`). `noms` est son énumération `ConnectionErrorReason`.
+ *
+ * On lit le numéro (`reason`), pas le nom (`reasonName`) : quand la salle ne
+ * s'ouvre pas, la bibliothèque (2.26) fabrique une erreur « ServerUnreachable »
+ * puis y recopie le numéro de la vraie cause — sans en corriger le nom. À s'en
+ * tenir au nom, un refus ou une salle pleine se lisaient « serveur injoignable ».
+ */
+export function raisonDEchec(erreur: unknown, noms?: { readonly [numero: number]: string }): string | undefined {
+  if (typeof erreur !== 'object' || erreur === null) return undefined;
+  const { reason, reasonName } = erreur as { reason?: unknown; reasonName?: unknown };
+  const nom = typeof reason === 'number' ? noms?.[reason] : undefined;
+  if (typeof nom === 'string') return nom;
+  return typeof reasonName === 'string' ? reasonName : undefined;
+}
+
+/**
+ * Ce que le frère lit quand il n'a pas pu entrer dans la salle alors que son
+ * laissez-passer était délivré : c'est le serveur vidéo, ou le chemin jusqu'à
+ * lui, qui a manqué. `raison` est celle que donne la bibliothèque vidéo
+ * (`ConnectionError.reasonName`), `message` le sien.
+ *
+ * Trois familles, qu'il ne faut pas confondre :
+ *  - le serveur a répondu, et n'a pas ouvert (`WebSocket`, `LeaveRequest`) :
+ *    il redémarre, ou la salle vient de se remplir — deux frères ont pris la
+ *    dernière place au même instant. La connexion du frère n'y est pour rien,
+ *    on ne lui demande pas de la vérifier ; « Rejoindre de nouveau » repasse
+ *    par HERACLES, qui dira « salle pleine » si elle l'est ;
+ *  - rien n'a répondu (`ServerUnreachable`, `Timeout`) : là, c'est peut-être
+ *    sa connexion ;
+ *  - la salle répond mais la liaison vidéo ne s'établit pas : un réseau qui
+ *    laisse passer la page et pas la vidéo (pare-feu d'entreprise, certains
+ *    Wi-Fi publics). Le dire évite de faire recommencer dix fois.
+ */
+export function phraseDEchecDEntree(raison: string | undefined, message?: string): string {
+  switch (raison) {
+    case 'NotAllowed':
+      return 'Le serveur vidéo a refusé l’entrée dans la salle. Réessayez dans un instant.';
+    case 'WebSocket':
+    case 'LeaveRequest':
+      return 'Le serveur vidéo n’a pas ouvert la salle. Réessayez dans un instant.';
+    case 'ServerUnreachable':
+    case 'ServiceNotFound':
+    case 'Timeout':
+      return 'Le serveur vidéo ne répond pas. Vérifiez votre connexion, puis réessayez.';
+    case 'InternalError':
+      if (/pc connection|peer ?connection/i.test(message ?? '')) {
+        return 'La liaison vidéo n’a pas pu s’établir : le réseau où vous êtes bloque peut-être la visio (réseau d’entreprise, Wi-Fi public). Essayez depuis un autre réseau.';
+      }
+      return 'L’entrée dans la salle a échoué. Réessayez dans un instant.';
+    default:
+      return 'L’entrée dans la salle a échoué. Réessayez dans un instant.';
   }
 }
 
@@ -223,6 +303,41 @@ export function phraseDuSouciDAppareil(quoi: 'micro' | 'camera' | 'ecran', nom: 
     default:
       return `${le} n’a pas démarré. Réessayez.`;
   }
+}
+
+// ---------------------------------------------------------------------------
+// La fenêtre de la réunion : sa taille, et ce qu'elle demande au serveur vidéo
+// ---------------------------------------------------------------------------
+
+/**
+ * Les trois tailles de la fenêtre : « ordinaire » à son ouverture, flottante ;
+ * « agrandie » pour ne suivre que la réunion ; « réduite » à une barre — on
+ * entend, on ne voit plus, et l'on consulte un dossier.
+ */
+export type TailleDeFenetre = 'ordinaire' | 'agrandie' | 'reduite';
+
+/** Combien de frères ont une vignette, selon la taille de la fenêtre et la scène. */
+export function placesPour(taille: TailleDeFenetre, ecranPartage: boolean): number {
+  if (taille === 'reduite') return 0;
+  if (ecranPartage) return VIGNETTES_EN_BANDE;
+  return taille === 'agrandie' ? VIGNETTES_EN_GRAND : VIGNETTES_EN_PETIT;
+}
+
+/** La finesse d'image demandée pour une caméra : le serveur vidéo en diffuse trois. */
+export type QualiteVideo = 'basse' | 'moyenne' | 'haute';
+
+/**
+ * La finesse demandée pour chaque caméra, selon le nombre de vignettes : plus
+ * elles sont nombreuses, plus elles sont petites, et moins il faut d'image.
+ * C'est ce qui borne le débit du serveur — à neuf vignettes, chacune arrive en
+ * « basse » (320 × 180), quelle que soit la taille de l'écran. La règle est
+ * écrite ici, et non laissée au navigateur, pour que ce débit soit prévisible :
+ * le VPS est partagé.
+ */
+export function qualitePour(vignettes: number, taille: TailleDeFenetre, ecranPartage: boolean): QualiteVideo {
+  if (ecranPartage) return 'basse';
+  if (taille === 'agrandie') return vignettes <= 1 ? 'haute' : vignettes <= 4 ? 'moyenne' : 'basse';
+  return vignettes <= 1 ? 'moyenne' : 'basse';
 }
 
 // ---------------------------------------------------------------------------
