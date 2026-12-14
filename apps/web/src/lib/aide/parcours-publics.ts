@@ -438,6 +438,25 @@ const DES_ACCOMPAGNANTS: readonly Parcours[] = [
       },
     ],
   },
+  {
+    // Comme tous les gestes qui retirent (`docs/aide.md`) : l'aide s'arrête à
+    // la corbeille. La fenêtre de confirmation, c'est la personne qui l'ouvre.
+    id: 'accompagnants-supprimer-un-parrain',
+    titre: 'Supprimer un parrain, ou annuler son invitation',
+    motsCles: ['supprimer un parrain', 'retirer un parrain', 'enlever un parrain', 'effacer un parrain', 'corbeille', 'parrain parti', 'annuler une invitation', 'annuler l’invitation', 'frères retirés'],
+    destination: ONGLET_PARRAINS,
+    etapes: [
+      MENU_PARRAINS,
+      {
+        ancre: 'accompagnants-corbeille-du-parrain',
+        ecran: ONGLET_PARRAINS,
+        texte:
+          'La corbeille, au bout de chaque ligne, ouvre une fenêtre de confirmation : rien ne part avant. Supprimer un parrain lui retire ce rôle : il passe dans les frères retirés, onglet « Inviter un Frère », d’où il se réactive — cela se défait. Son compte et ses autres rôles restent. S’il suit encore un candidat, il ne part pas : la fenêtre nomme ses candidats, désignez-leur d’abord un autre parrain. Sur une invitation en attente, la corbeille l’annule.',
+        court: 'La corbeille ouvre une confirmation. Il passe dans les frères retirés, d’où il se réactive.',
+        siAbsent: 'Aucune corbeille : la liste est vide, il n’y a aucun parrain pour l’instant.',
+      },
+    ],
+  },
 ];
 
 const PAR_CATALOGUE: Record<Catalogue, readonly Parcours[]> = {

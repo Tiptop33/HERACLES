@@ -1391,6 +1391,7 @@ describe('l’aide de la commission Accompagnants', () => {
       'accompagnants-inviter-un-parrain',
       'accompagnants-telephone-d-un-parrain',
       'accompagnants-candidats-d-un-parrain',
+      'accompagnants-supprimer-un-parrain',
     ]);
     for (const p of accompagnants) {
       expect(p.destination, p.id).toBe(ADRESSE);
@@ -1441,6 +1442,31 @@ describe('l’aide de la commission Accompagnants', () => {
       expect(parcours(id).etapes[1].siAbsent, id).toMatch(/aucun parrain pour l’instant/);
     }
     expect(parcours('accompagnants-inviter-un-parrain').etapes[2].siAbsent).toMatch(/n’est pas ouverte/);
+    expect(parcours('accompagnants-supprimer-un-parrain').etapes[1].siAbsent).toMatch(/aucun parrain pour l’instant/);
+  });
+
+  it('montre la corbeille sans jamais ouvrir sa fenêtre de confirmation', () => {
+    const supprimer = parcours('accompagnants-supprimer-un-parrain');
+    const corbeille = supprimer.etapes[supprimer.etapes.length - 1];
+    // L'aide s'arrête à la corbeille : la confirmation, c'est la personne qui l'ouvre.
+    expect(corbeille.ancre).toBe('accompagnants-corbeille-du-parrain');
+    expect(supprimer.destination).not.toMatch(/retirer=/);
+    for (const e of supprimer.etapes) expect(e.ecran ?? '', supprimer.id).not.toMatch(/retirer=/);
+    // L'ancre est sur chaque corbeille : cliquer celle qu'on veut clôt la visite.
+    expect(ONGLET).toContain('data-aide="accompagnants-corbeille-du-parrain"');
+    expect(ONGLET).not.toMatch(/data-aide=\{[^}]*accompagnants-corbeille-du-parrain/);
+
+    // Ce que le geste fait, et ce qu'il ne fait pas, dit avant d'aller au bouton.
+    expect(corbeille.texte).toMatch(/fenêtre de confirmation/);
+    expect(corbeille.texte).toMatch(/rien ne part avant/);
+    expect(corbeille.texte).toMatch(/frères retirés/);
+    expect(corbeille.texte).toMatch(/cela se défait/);
+    expect(corbeille.texte).toMatch(/Son compte et ses autres rôles restent/);
+    // Le parrain qui suit encore un candidat ne part pas (0145).
+    expect(corbeille.texte).toMatch(/S’il suit encore un candidat, il ne part pas/);
+    expect(corbeille.texte).toMatch(/invitation en attente/);
+    expect(corbeille.court).toMatch(/confirmation/);
+    expect(corbeille.court).toMatch(/se réactive/);
   });
 
   it('n’a aucun identifiant en commun avec les autres catalogues', () => {
@@ -1479,6 +1505,10 @@ describe('l’aide de la commission Accompagnants', () => {
     ['les candidats d’un parrain', 'accompagnants-candidats-d-un-parrain'],
     ['pas d’échange depuis un mois', 'accompagnants-candidats-d-un-parrain'],
     ['qui relancer', 'accompagnants-candidats-d-un-parrain'],
+    ['comment supprimer un parrain', 'accompagnants-supprimer-un-parrain'],
+    ['retirer un parrain', 'accompagnants-supprimer-un-parrain'],
+    ['où est la corbeille', 'accompagnants-supprimer-un-parrain'],
+    ['annuler une invitation', 'accompagnants-supprimer-un-parrain'],
   ])('« %s » mène à %s', (question, attendu) => {
     expect(chercherDesParcours(question, accompagnants)[0]?.id).toBe(attendu);
   });
