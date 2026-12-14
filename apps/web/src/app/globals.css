@@ -8742,6 +8742,275 @@ button.fenetre-offre-fermer {
   gap: 0.15rem 0.4rem;
 }
 
+/* ————— ACCOMPAGNANTS : les parrains en liste ou en petites cartes (0151) —————
+   Demande de Ludo, 14 décembre 2026. Le titre « Les parrains » à gauche, le
+   choix de l'affichage à droite ; il passe dessous quand la place manque. */
+
+.parrains-entete {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  margin-bottom: 0.9rem;
+}
+
+.parrains-entete h2 {
+  margin: 0;
+}
+
+/* « Liste | Cartes » : deux boutons dans une même gélule, celui qui est
+   choisi à la couleur de la marque. */
+.parrains-vues {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--bordure-nette);
+  border-radius: 999px;
+  background: var(--surface);
+}
+
+.parrains-vue {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2.25rem;
+  padding: 0.3rem 0.85rem;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--encre-douce);
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.parrains-vue:hover {
+  color: var(--encre);
+}
+
+.parrains-vue[aria-pressed='true'] {
+  background: var(--marque);
+  color: var(--sur-marque);
+}
+
+.parrains-vue:focus-visible {
+  outline: 2px solid var(--encre);
+  outline-offset: 2px;
+}
+
+/* Au doigt, une cible de 44 px. */
+@media (pointer: coarse) {
+  .parrains-vue {
+    min-height: 2.75rem;
+    padding-inline: 1rem;
+  }
+}
+
+/* La photo du parrain dans un rond, comme celles des frères connectés ; sans
+   photo, ses initiales. Les initiales sont toujours dessous : une image qui
+   ne se charge pas les laisse voir. */
+.parrains-portrait {
+  position: relative;
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 2.25rem;
+  height: 2.25rem;
+  overflow: hidden;
+  border: 2px solid var(--referent);
+  border-radius: 50%;
+  background: var(--candidat-clair);
+  color: var(--encre);
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.parrains-portrait img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.parrains-portrait--grand {
+  width: 3.5rem;
+  height: 3.5rem;
+  font-size: 1.1rem;
+}
+
+/* En liste : la photo devant le nom, sur la même ligne. */
+.parrains-nom {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+/* Les petites cartes : autant de colonnes que l'écran en offre — quatre sur
+   un ordinateur, deux sur une tablette, une seule sur un téléphone. Toutes de
+   la même hauteur dans une rangée ; le pied se cale en bas. */
+.parrains-cartes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(15.5rem, 100%), 1fr));
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.parrains-carte {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  min-width: 0;
+  padding: 0.85rem 0.9rem;
+  border: 1px solid var(--bordure);
+  border-radius: 12px;
+  background: var(--fond);
+}
+
+/* Le haut de la carte : la photo et le nom, puis les coordonnées. */
+.parrains-carte-haut {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  min-width: 0;
+}
+
+.parrains-carte-tete {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7rem;
+}
+
+/* Le nom et le département prennent toute la largeur à côté de la photo — la
+   corbeille est au pied de la carte —, centrés sur elle tant qu'ils tiennent
+   à sa hauteur ; un nom long descend dessous sans la déplacer. */
+.parrains-carte-qui {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-self: center;
+  gap: 0.1rem;
+  min-width: 0;
+  font-size: 0.9rem;
+}
+
+.parrains-carte-nom {
+  font-size: 1rem;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+/* Le téléphone, l'adresse, puis la date d'entrée : une ligne chacun, sur
+   toute la largeur de la carte. */
+.parrains-carte-contact {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-width: 0;
+  font-size: 0.9rem;
+}
+
+.parrains-carte-adresse {
+  overflow-wrap: anywhere;
+}
+
+.parrains-carte-etat {
+  color: var(--encre-douce);
+  font-size: 0.85rem;
+}
+
+/* Le pied : le compte des candidats et, dessous, l'étiquette des suivis à
+   relancer, sur toute la largeur ; les gestes dans le coin, en face du
+   compte — la corbeille pour qui gère, le stylo sur sa propre carte. Ils sont
+   posés par-dessus la première ligne, que le compte leur laisse : l'étiquette
+   ne passe jamais dessous. */
+.parrains-carte-pied {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  margin-top: auto;
+  padding-top: 0.45rem;
+  border-top: 1px solid var(--bordure);
+}
+
+.parrains-carte-candidats {
+  grid-column: 1 / -1;
+  grid-row: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.25rem;
+  min-width: 0;
+  font-size: 0.9rem;
+}
+
+.parrains-carte-candidats > :first-child {
+  display: flex;
+  align-items: center;
+  min-height: 2rem;
+  margin-right: 2.5rem;
+}
+
+/* Qui gère et se voit dans la liste a deux gestes sur sa carte, le stylo et
+   la corbeille : le compte leur laisse la place des deux. */
+.parrains-carte-pied--deux-gestes .parrains-carte-candidats > :first-child {
+  margin-right: 4.75rem;
+}
+
+.parrains-carte-pied .gestes {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+/* Dans une rangée, les pieds s'alignent — même trait, même ligne pour le
+   compte et la corbeille — même quand une carte a un nom ou une adresse plus
+   longs que ses voisines : la carte prend ses deux rangées (le haut, le pied)
+   à la grille. Sans « subgrid », chaque pied reste calé en bas de sa carte. */
+@supports (grid-template-rows: subgrid) {
+  .parrains-carte {
+    display: grid;
+    grid-template-rows: subgrid;
+    grid-row: span 2;
+    row-gap: 0.6rem;
+  }
+
+  .parrains-carte-pied {
+    margin-top: 0;
+  }
+}
+
+/* Au doigt, un geste garde son dessin de 32 px mais se touche sur 44 ; deux
+   gestes voisins s'écartent d'autant, pour que leurs zones ne se recouvrent
+   pas. */
+@media (pointer: coarse) {
+  .parrains-carte-pied .gestes {
+    gap: 12px;
+  }
+
+  .parrains-carte-pied .geste {
+    position: relative;
+  }
+
+  .parrains-carte-pied .geste::after {
+    content: '';
+    position: absolute;
+    inset: -6px;
+  }
+
+  .parrains-carte-pied--deux-gestes .parrains-carte-candidats > :first-child {
+    margin-right: 5.4rem;
+  }
+}
+
 .pilotage-gestes {
   display: flex;
   flex-wrap: wrap;

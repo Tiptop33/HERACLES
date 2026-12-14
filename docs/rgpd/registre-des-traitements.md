@@ -244,7 +244,7 @@ traitements.
 | **Base légale** | ⚖️ *Intérêt légitime de l'association (coordination entre bénévoles) ; la photo est déposée volontairement par le frère, qui peut la retirer : à confirmer.* |
 | **Personnes concernées** | Les frères de la commission Accompagnants (responsable, pilote, parrain, coach, expert, administrateur qui a la case). **Pas les candidats.** |
 | **Données** | Instant du dernier signe de vie dans l'espace de la commission (une ligne par frère, écrasée à chaque minute) ; photo facultative. Prénom et nom affichés au survol. |
-| **Destinataires** | Les autres frères de la commission. Ni les candidats, ni EMPLOI. |
+| **Destinataires** | Les autres frères de la commission. Ni les candidats, ni EMPLOI. Depuis la migration 0151 (14 décembre 2026), la photo d'un parrain est aussi montrée dans l'onglet « Parrains » (§ 5), dans ses deux affichages — en liste ou en petites cartes —, à ceux qui ont cet onglet : qui dirige la commission et les pilotes, des frères qui la voyaient déjà parmi les frères connectés, et le parrain lui-même, sur sa propre ligne (0148). La base applique la même règle, d'un frère à un frère : aucun destinataire ne s'ajoute. Le choix de l'affichage est retenu dans le navigateur par un cookie (`heracles-vue-des-parrains`, « liste » ou « cartes », un an) qui ne dit rien de la personne. |
 | **Sous-traitants** | Hostinger. |
 | **Transferts hors UE** | Aucun. |
 | **Durée de conservation** | La présence : une seule valeur par frère, remplacée à chaque visite ; ⚠️ *elle reste en base après la dernière visite (elle part avec le compte)*. La photo : jusqu'à ce que le frère la retire ou que son compte soit supprimé. |
