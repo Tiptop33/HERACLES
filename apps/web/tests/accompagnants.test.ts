@@ -1,11 +1,14 @@
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { join, relative } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
   ceQueJePeuxInviter,
   InvitationAccompagnants,
   libelleDepartement,
   POURQUOI_LE_TELEPHONE,
+  quiVoitLeTelephone,
+  ROLES_ACCOMPAGNANTS,
+  ROLES_AU_TELEPHONE_LISTE,
 } from '../src/lib/accompagnants';
 
 describe('qui invite qui dans la commission Accompagnants', () => {
@@ -103,5 +106,62 @@ describe('l’écran où le frère ouvre son compte', () => {
       'utf8',
     );
     expect(registre).toContain(`« ${POURQUOI_LE_TELEPHONE} »`);
+    // … et les deux phrases qui disent qui voit le numéro.
+    expect(registre).toContain(`« ${quiVoitLeTelephone('parrain')} »`);
+    expect(registre).toContain(`« ${quiVoitLeTelephone('candidat')} »`);
+  });
+
+  it('dit qui voit le téléphone, selon le rôle de l’invitation (14 décembre 2026)', () => {
+    const vu = 'Seuls le voient ceux qui dirigent la commission et le pilote de votre département.';
+    const personne = 'Personne d’autre ne le voit dans l’application.';
+    expect(ROLES_AU_TELEPHONE_LISTE).toEqual(['parrain', 'coach', 'expert']);
+    for (const role of ROLES_ACCOMPAGNANTS) {
+      expect(quiVoitLeTelephone(role)).toBe(ROLES_AU_TELEPHONE_LISTE.includes(role) ? vu : personne);
+    }
+    // La page donne la phrase du rôle que porte l'invitation, et l'écran la
+    // range avec la raison : un lecteur d'écran lit les deux avec le champ.
+    expect(source('app/invitation-accompagnants/[jeton]/page.tsx')).toContain(
+      'quiVoitLeTelephone={quiVoitLeTelephone(invitation.role)}',
+    );
+    const decrit = /<span className="raison-champ" id="[a-z-]+">([\s\S]*?)\n {10}<\/span>/.exec(ecran)?.[1] ?? '';
+    expect(decrit).toContain('{POURQUOI_LE_TELEPHONE}');
+    expect(decrit).toContain('{quiVoitLeTelephone}');
+    expect(decrit.indexOf('{quiVoitLeTelephone}')).toBeGreaterThan(decrit.indexOf('{POURQUOI_LE_TELEPHONE}'));
+  });
+
+  it('ne promet que ce que la commission montre : qui lit un téléphone est connu', () => {
+    const aRevoir =
+      'Un écran ou une fonction de plus lit un téléphone dans la commission : revoir ROLES_AU_TELEPHONE_LISTE, ' +
+      'la phrase de quiVoitLeTelephone() et le registre des traitements (§ 5 quater).';
+
+    // Les écrans : les trois listes, et la fenêtre où chacun corrige SA fiche.
+    const dossier = join(__dirname, '..', 'src', 'components', 'accompagnants');
+    const fichiers = (ou: string): string[] =>
+      readdirSync(ou).flatMap((nom) => {
+        const chemin = join(ou, nom);
+        return statSync(chemin).isDirectory() ? fichiers(chemin) : [chemin];
+      });
+    const ecrans = fichiers(dossier)
+      .filter((f) => /telephone/i.test(readFileSync(f, 'utf8')))
+      .map((f) => relative(dossier, f))
+      .sort();
+    expect(ecrans, aRevoir).toEqual([
+      'FenetreMaFiche.tsx',
+      'FormulaireMaFiche.tsx',
+      'OngletCoachsOuExperts.tsx',
+      'OngletParrains.tsx',
+    ]);
+
+    // La base : seules ces migrations de la commission rendent un téléphone
+    // (parrains en 0144 et 0148, coachs et experts en 0149).
+    const migrations = join(__dirname, '..', '..', '..', 'supabase', 'migrations');
+    const lisent = readdirSync(migrations)
+      .filter((nom) => nom.endsWith('.sql') && nom >= '0133')
+      .filter((nom) => {
+        const sql = readFileSync(join(migrations, nom), 'utf8');
+        return /\baccompagnants[._]/.test(sql) && /telephone/i.test(sql);
+      })
+      .map((nom) => nom.slice(0, 4));
+    expect(lisent, aRevoir).toEqual(['0144', '0148', '0149']);
   });
 });

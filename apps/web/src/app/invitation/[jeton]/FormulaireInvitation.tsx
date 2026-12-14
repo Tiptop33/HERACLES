@@ -15,8 +15,9 @@ import { REGLES, force, premiereFaute } from '@/lib/motdepasse';
  * ACCOMPAGNANTS (`avecTelephone`, demande de Ludo du 14 décembre 2026) : la
  * fenêtre d'invitation ne demande plus ni prénom, ni nom, ni téléphone ; le
  * frère les donne ici, le téléphone compris — et l'écran dit, sous le champ,
- * pourquoi on le lui demande. Si la route répond `photo`, une dernière étape
- * lui propose sa photo (« Ma photo »), avant d'entrer. EMPLOI ne change pas.
+ * pourquoi on le lui demande et qui le verra. Si la route répond `photo`, une
+ * dernière étape lui propose sa photo (« Ma photo »), avant d'entrer. EMPLOI
+ * ne change pas.
  */
 export default function FormulaireInvitation({
   jeton,
@@ -26,9 +27,12 @@ export default function FormulaireInvitation({
   inviteur,
   adresseApi = '/api/invitations',
   avecTelephone = false,
+  quiVoitLeTelephone,
 }: {
   /** Demander le téléphone, obligatoire (ACCOMPAGNANTS). */
   avecTelephone?: boolean;
+  /** Qui verra ce téléphone : dit sous le champ, à la suite de la raison. */
+  quiVoitLeTelephone?: string;
   /** La route qui reçoit la réponse : celle d'EMPLOI par défaut, ou celle d'ACCOMPAGNANTS. */
   adresseApi?: string;
   jeton: string;
@@ -212,10 +216,11 @@ export default function FormulaireInvitation({
             required
             aria-describedby="invitation-telephone-pourquoi"
           />
-          {/* Pourquoi on le demande : dit ici, avant qu'il ne le tape, et lu
-              avec le champ par un lecteur d'écran. */}
+          {/* Pourquoi on le demande, et qui le verra : dit ici, avant qu'il ne
+              le tape, et lu avec le champ par un lecteur d'écran. */}
           <span className="raison-champ" id="invitation-telephone-pourquoi">
-            {POURQUOI_LE_TELEPHONE}
+            <span>{POURQUOI_LE_TELEPHONE}</span>
+            {quiVoitLeTelephone && <span> {quiVoitLeTelephone}</span>}
           </span>
           {/* L'erreur reste collée à son champ, sous la raison. */}
           {erreur?.champ === 'telephone' && <span className="erreur-champ">{erreur.message}</span>}

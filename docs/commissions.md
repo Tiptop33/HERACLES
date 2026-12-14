@@ -300,8 +300,16 @@ saisie. L'onglet en donne la liste.
   le champ, avant la saisie, « Pour que la commission puisse vous joindre. »
   (`POURQUOI_LE_TELEPHONE`, `lib/accompagnants.ts`). La phrase est liée au champ
   (`aria-describedby`) ; l'erreur du champ se range dessous, collée à lui. Le registre des
-  traitements (§ 5 quater) donne la même raison, mot pour mot : un test le vérifie. L'écran ne
-  dit pas encore qui voit le numéro ; l'invitation d'EMPLOI, qui ne le demande pas, ne change pas.
+  traitements (§ 5 quater) donne la même raison, mot pour mot : un test le vérifie.
+  L'invitation d'EMPLOI, qui ne demande pas le téléphone, ne change pas.
+- **L'écran dit aussi qui voit le téléphone** (demande de Ludo, 14 décembre 2026), sur la ligne
+  suivante, selon le rôle de l'invitation (`quiVoitLeTelephone()`, `lib/accompagnants.ts`) : à un
+  parrain, un coach ou un expert, « Seuls le voient ceux qui dirigent la commission et le pilote
+  de votre département. » — ce que rendent les onglets « Parrains », « Coachs » et « Experts » ;
+  à un candidat, un pilote ou un responsable, « Personne d’autre ne le voit dans l’application. »
+  — aucune fonction ne rend leur numéro. **La phrase suit ce que la base rend** : un test liste
+  les écrans et les migrations de la commission qui lisent un téléphone, et casse dès qu'il s'en
+  ajoute un ; il faut alors revoir `ROLES_AU_TELEPHONE_LISTE`, la phrase et le registre.
 - **Le stylo de sa propre ligne** (décision de Ludo, 14 décembre 2026, migration 0148) : un
   frère connecté modifie SA fiche, jamais celle d'un autre. Le stylo est juste avant la
   corbeille, sur sa ligne dans « Parrains » et dans « Inviter un Frère ». Un parrain a désormais
