@@ -102,3 +102,37 @@ export function horodatage(iso: string, maintenant: Date = new Date()): string {
   if (p.year === n.year) return `${p.day}/${p.month} à ${heure}`;
   return `${p.day}/${p.month}/${p.year} à ${heure}`;
 }
+
+// ————— Les messages non lus (migration 0145) —————
+
+/** Le compte que la base rend s'arrête là : au-delà, l'écran affiche « 99+ ». */
+export const PLAFOND_NON_LUS = 100;
+
+/** Ce qu'on envoie pour signaler jusqu'où l'on a lu. */
+export const SignalerLaLecture = z.object({
+  jusqu_a: z
+    .number('Repère invalide.')
+    .int('Repère invalide.')
+    .min(0, 'Repère invalide.')
+    .max(Number.MAX_SAFE_INTEGER, 'Repère invalide.'),
+});
+
+/** Ce que la base a rendu, ramené à un compte sûr : un entier de 0 à 100. */
+export function compteNonLus(valeur: unknown): number {
+  const n = typeof valeur === 'number' ? Math.trunc(valeur) : 0;
+  if (!Number.isFinite(n) || n <= 0) return 0;
+  return Math.min(n, PLAFOND_NON_LUS);
+}
+
+/** Le chiffre de la pastille : « 3 », « 99+ » ; rien quand tout est lu. */
+export function pastilleNonLus(n: number): string {
+  if (n <= 0) return '';
+  return n >= PLAFOND_NON_LUS ? '99+' : String(n);
+}
+
+/** Le même compte, dit en toutes lettres pour un lecteur d'écran. */
+export function libelleNonLus(n: number): string {
+  if (n <= 0) return '';
+  if (n >= PLAFOND_NON_LUS) return 'plus de 99 messages non lus';
+  return n === 1 ? '1 message non lu' : `${n} messages non lus`;
+}

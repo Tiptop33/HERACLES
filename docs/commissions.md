@@ -285,7 +285,8 @@ et non modale, l'écran dessous reste lisible et cliquable.
   la ligne, Échap ferme. Un envoi refusé laisse le texte dans la zone.
 - **Lire** : les cent derniers messages à l'ouverture, puis seulement la
   suite, toutes les cinq secondes tant que le chat est ouvert et l'onglet
-  visible. Fermé, le chat n'interroge pas le serveur.
+  visible. Fermé, le chat ne lit aucun message : il demande seulement le
+  compte des non lus (ci-dessous).
 - **Conservation** : douze mois. Un message plus ancien est supprimé au
   message suivant (dans `accompagnants_ecrire_au_chat`, sans tâche planifiée).
   Les messages d'un compte supprimé partent avec lui.
@@ -298,6 +299,32 @@ et `accompagnants_ecrire_au_chat` ; route `api/accompagnants/chat` ; écran
 `ChatDesFreres.tsx` ; ce que l'écran et la route partagent dans
 `lib/accompagnants-chat.ts`.
 
-**Ce qui n'existe pas** (rien n'a été ajouté sans demande) : pas de pastille
-de messages non lus sur le bouton, pas de suppression ni de modification d'un
-message, pas de modération, pas de remontée au-delà des cent derniers messages.
+### La pastille des messages non lus (migration 0145)
+
+Demande du 14 décembre 2026. Sur le coin haut droit du bouton, une pastille
+rouge donne le nombre de messages que le frère n'a pas encore lus.
+
+- **Ce qui compte** : les messages des **autres** frères écrits après le
+  dernier qu'il a eu sous les yeux. Ses propres messages ne comptent jamais.
+- **« 99+ »** au-delà de 99 : la base arrête de compter à 100. Un frère qui
+  n'a jamais ouvert le chat voit donc tout le fil comme non lu, plafonné.
+- **Lu** : dès que le chat est ouvert et l'onglet visible, tout ce qui
+  s'affiche est signalé lu — y compris ce qui précède les cent messages
+  montrés. La pastille disparaît à l'ouverture.
+- **Sur tous ses appareils** : le repère est tenu en base
+  (`accompagnants.lecture_du_chat`, une ligne par frère, le numéro du dernier
+  message lu et rien d'autre). Un message lu sur l'ordinateur n'est plus « non
+  lu » sur la tablette.
+- **Fraîcheur** : chat fermé, l'écran redemande le compte toutes les trente
+  secondes tant que l'onglet est visible, et au retour sur l'onglet. La
+  pastille peut donc avoir trente secondes de retard.
+- Le libellé du bouton dit le compte en toutes lettres (« 3 messages non
+  lus ») pour les lecteurs d'écran. Toucher la pastille ouvre le chat.
+
+Fonctions `accompagnants_chat_non_lus` et `accompagnants_chat_lu` ; route
+`api/accompagnants/chat/lecture`.
+
+**Ce qui n'existe pas** (rien n'a été ajouté sans demande) : pas de
+notification hors de l'espace Accompagnants (ni courriel, ni titre de
+l'onglet, ni son), pas de suppression ni de modification d'un message, pas de
+modération, pas de remontée au-delà des cent derniers messages.

@@ -257,13 +257,13 @@ traitements.
 | **Finalité** | Permettre aux frères de la commission d'échanger entre eux dans un fil commun (demande du 14 décembre 2026, migration 0144). |
 | **Base légale** | ⚖️ *Intérêt légitime de l'association (coordination entre bénévoles) : à confirmer.* |
 | **Personnes concernées** | Les frères de la commission Accompagnants (responsable, pilote, parrain, coach, expert, administrateur qui a la case). **Pas les candidats**, qui ne lisent ni n'écrivent. ⚠️ *Un frère peut toutefois y nommer un candidat : voir « Données sensibles ».* |
-| **Données** | Le texte du message (2 000 caractères au plus), son auteur, l'instant. À l'écran : prénom, nom, photo ou initiales de l'auteur. |
+| **Données** | Le texte du message (2 000 caractères au plus), son auteur, l'instant. À l'écran : prénom, nom, photo ou initiales de l'auteur. Depuis la migration 0145, pour la pastille des messages non lus : le numéro du dernier message que chaque frère a eu sous les yeux (une ligne par frère, écrasée à chaque lecture ; **ni l'instant de la lecture, ni l'historique**). |
 | **Données sensibles** | ⚠️ *Texte libre, lu par tous les frères de tous les départements : rien n'empêche d'y écrire le nom d'un candidat ou sa situation, alors que le livret, lui, n'est ouvert qu'à sa Team et à son pilote. Une consigne aux frères est à prévoir (ne pas y nommer de candidat), par exemple dans le règlement intérieur des accompagnants.* |
-| **Destinataires** | Les frères de la commission. Ni les candidats, ni EMPLOI. |
+| **Destinataires** | Les frères de la commission. Ni les candidats, ni EMPLOI. Le repère de lecture d'un frère n'est rendu à personne : il ne sert qu'à calculer son propre compte de non lus ; ni les autres frères ni le responsable ne voient qui a lu quoi. |
 | **Sous-traitants** | Hostinger. |
 | **Transferts hors UE** | Aucun. |
-| **Durée de conservation** | Douze mois : un message plus ancien est supprimé à l'écriture du message suivant. ⚖️ *Durée retenue par défaut, à confirmer.* Les messages d'un compte supprimé partent avec lui. ⚠️ *Un frère ne peut pas supprimer lui-même un de ses messages : une demande d'effacement passe par l'administrateur, en base.* |
-| **Sécurité** | Table `accompagnants.message_du_chat` fermée (RLS sans policy, aucun droit pour `authenticated`) ; lue et écrite seulement par deux fonctions qui vérifient que l'appelant est un frère ; l'auteur est celui de la session, jamais une valeur envoyée par l'écran. |
+| **Durée de conservation** | Douze mois : un message plus ancien est supprimé à l'écriture du message suivant. Le repère de lecture : une seule valeur par frère, qui part avec son compte. ⚖️ *Durée retenue par défaut, à confirmer.* Les messages d'un compte supprimé partent avec lui. ⚠️ *Un frère ne peut pas supprimer lui-même un de ses messages : une demande d'effacement passe par l'administrateur, en base.* |
+| **Sécurité** | Table `accompagnants.message_du_chat` fermée (RLS sans policy, aucun droit pour `authenticated`) ; lue et écrite seulement par deux fonctions qui vérifient que l'appelant est un frère ; l'auteur est celui de la session, jamais une valeur envoyée par l'écran. Table `accompagnants.lecture_du_chat` fermée de même : chaque frère n'y écrit, par une fonction, que son propre repère, et n'en lit qu'un compte. |
 
 ## 5 bis. Les documents de la commission : compte rendu, affiche, affichette, CV anonyme
 

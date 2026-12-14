@@ -1,12 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import {
+  compteNonLus,
   EcrireAuChat,
   fusionner,
   horodatage,
   initialesDeLAuteur,
+  libelleNonLus,
   lireApres,
   LONGUEUR_MAX,
   nomDeLAuteur,
+  pastilleNonLus,
+  PLAFOND_NON_LUS,
+  SignalerLaLecture,
   type MessageDuChat,
 } from '../src/lib/accompagnants-chat';
 
@@ -91,5 +96,50 @@ describe('chat des frères', () => {
     expect(horodatage('2026-12-13T23:30:00Z', maintenant)).toBe('00 h 30');
     // L'été, Paris est à deux heures du temps universel.
     expect(horodatage('2026-07-01T10:00:00Z', new Date('2026-07-01T12:00:00Z'))).toBe('12 h 00');
+  });
+});
+
+describe('messages non lus du chat', () => {
+  it('ramène ce que la base rend à un compte sûr', () => {
+    expect(compteNonLus(0)).toBe(0);
+    expect(compteNonLus(3)).toBe(3);
+    expect(compteNonLus(3.9)).toBe(3);
+    expect(compteNonLus(-2)).toBe(0);
+    expect(compteNonLus(250)).toBe(PLAFOND_NON_LUS);
+    expect(compteNonLus('3')).toBe(0);
+    expect(compteNonLus(null)).toBe(0);
+    expect(compteNonLus(undefined)).toBe(0);
+    expect(compteNonLus(Number.NaN)).toBe(0);
+    expect(compteNonLus(Number.POSITIVE_INFINITY)).toBe(0);
+  });
+
+  it('écrit la pastille : rien, le nombre, ou « 99+ »', () => {
+    expect(pastilleNonLus(0)).toBe('');
+    expect(pastilleNonLus(-1)).toBe('');
+    expect(pastilleNonLus(1)).toBe('1');
+    expect(pastilleNonLus(99)).toBe('99');
+    expect(pastilleNonLus(100)).toBe('99+');
+  });
+
+  it('dit le compte en toutes lettres, au singulier comme au pluriel', () => {
+    expect(libelleNonLus(0)).toBe('');
+    expect(libelleNonLus(1)).toBe('1 message non lu');
+    expect(libelleNonLus(2)).toBe('2 messages non lus');
+    expect(libelleNonLus(99)).toBe('99 messages non lus');
+    expect(libelleNonLus(100)).toBe('plus de 99 messages non lus');
+  });
+
+  it('n’accepte pour repère de lecture qu’un entier positif', () => {
+    expect(SignalerLaLecture.safeParse({ jusqu_a: 42 }).success).toBe(true);
+    expect(SignalerLaLecture.safeParse({ jusqu_a: 0 }).success).toBe(true);
+    expect(SignalerLaLecture.safeParse({ jusqu_a: -1 }).success).toBe(false);
+    expect(SignalerLaLecture.safeParse({ jusqu_a: 4.2 }).success).toBe(false);
+    expect(SignalerLaLecture.safeParse({ jusqu_a: '42' }).success).toBe(false);
+    expect(SignalerLaLecture.safeParse({ jusqu_a: Number.NaN }).success).toBe(false);
+    expect(SignalerLaLecture.safeParse({ jusqu_a: Number.MAX_SAFE_INTEGER + 2 }).success).toBe(false);
+    expect(SignalerLaLecture.safeParse({}).success).toBe(false);
+    expect(SignalerLaLecture.safeParse(null).success).toBe(false);
+    const refus = SignalerLaLecture.safeParse({ jusqu_a: 'x' });
+    expect(refus.success ? '' : refus.error.issues[0].message).toBe('Repère invalide.');
   });
 });

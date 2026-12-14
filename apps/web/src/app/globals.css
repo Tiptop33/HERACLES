@@ -9233,6 +9233,31 @@ button.fenetre-offre-fermer {
   outline-offset: 3px;
 }
 
+/* La pastille des messages non lus (0145), sur le coin haut droit du bouton.
+   `--fond` pour le chiffre et le liseré : clair sur le rouge du thème clair,
+   sombre sur le rouge pâle du thème sombre — lisible dans les deux. Elle
+   dépasse du rond et reçoit le clic, qui remonte au bouton : toucher la
+   pastille ouvre le chat, au lieu de tomber sur la page dessous. */
+.accompagnants-chat-non-lus {
+  position: absolute;
+  top: -0.3rem;
+  right: -0.3rem;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  min-width: 1.45rem;
+  height: 1.45rem;
+  padding: 0 0.3rem;
+  border: 2px solid var(--fond);
+  border-radius: 999px;
+  background: var(--alerte);
+  color: var(--fond);
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
 .accompagnants-chat {
   --chat-bord: 20px;
   --chat-taille: 3.25rem;
