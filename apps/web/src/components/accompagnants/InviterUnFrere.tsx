@@ -31,10 +31,12 @@ import {
  * donner ; la base refait le contrôle de toute façon (0133).
  *
  * Ni prénom, ni nom, ni téléphone (demande de Ludo, 14 décembre 2026) :
- * l'adresse, le rôle et le département suffisent. Le frère donne son prénom
- * et son nom en acceptant l'invitation, son téléphone dans « Mon compte ».
- * L'onglet « Parrains » ouvre la même fenêtre avec le rôle « Parrain » déjà choisi (`roleInitial`) et son
- * propre libellé de bouton.
+ * l'adresse, le rôle et le département suffisent. Le frère donne lui-même
+ * son prénom, son nom et son téléphone (obligatoire) en ouvrant son compte,
+ * sur l'écran du lien d'invitation (`FormulaireInvitation`). Celui qui avait
+ * déjà un compte entre sans cet écran : rien ne lui est demandé.
+ * L'onglet « Parrains » ouvre la même fenêtre avec le rôle « Parrain » déjà
+ * choisi (`roleInitial`) et son propre libellé de bouton.
  */
 
 type Position = { x: number; y: number };
