@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import AuBoutDeLaPage from '@/components/AuBoutDeLaPage';
 import FenetreDeLOffre from '@/components/FenetreDeLOffre';
-import { Corbeille } from '@/components/Icones';
+import { Corbeille, Stylo } from '@/components/Icones';
 import { libelleDepartement, type DepartementAccompagnants, type RoleAccompagnants } from '@/lib/accompagnants';
 import { compteDeCandidats, type ParrainVisible } from '@/lib/accompagnants-parrains';
 import { parrainsDeLaCommission } from '@/lib/accompagnants-serveur';
@@ -60,6 +60,7 @@ export default async function OngletParrains({
   departements,
   retirer,
   resultat,
+  monEmail,
 }: {
   /** Les rôles et départements que la personne connectée peut donner. */
   roles: RoleAccompagnants[];
@@ -68,9 +69,13 @@ export default async function OngletParrains({
   retirer?: string;
   /** Ce que l'écran dit après une suppression (`?retrait=`). */
   resultat?: { ok: boolean; texte: string };
+  /** L'adresse de la personne connectée : sa propre ligne porte le stylo. */
+  monEmail: string;
 }) {
+  // Qui peut inviter (et retirer) ; un parrain, lui, ne voit que sa ligne (0148).
+  const gere = roles.length > 0;
   const parrains = await parrainsDeLaCommission();
-  const aSupprimer = retirer ? parrains.find((p) => p.id === retirer) : undefined;
+  const aSupprimer = gere && retirer ? parrains.find((p) => p.id === retirer) : undefined;
 
   // Les lignes que l'aide désigne (`docs/aide.md`) : pour le téléphone, le
   // premier parrain qui en a un ; pour les candidats, d'abord un parrain dont
@@ -87,13 +92,15 @@ export default async function OngletParrains({
     <main className="corps">
       <div className="accompagnants-entete">
         <h1>Parrains</h1>
-        <InviterUnFrere
-          roles={roles}
-          departements={departements}
-          roleInitial="parrain"
-          libelle="Inviter un parrain"
-          ancre="accompagnants-inviter-un-parrain"
-        />
+        {gere && (
+          <InviterUnFrere
+            roles={roles}
+            departements={departements}
+            roleInitial="parrain"
+            libelle="Inviter un parrain"
+            ancre="accompagnants-inviter-un-parrain"
+          />
+        )}
       </div>
 
       <section className="carte">
@@ -124,6 +131,7 @@ export default async function OngletParrains({
               <tbody>
                 {parrains.map((p) => {
                   const tel = telephone(p.telephone);
+                  const aMoi = p.nature === 'membre' && monEmail !== '' && p.email.toLowerCase() === monEmail;
                   return (
                     <tr key={p.id}>
                       <td>{nomDe(p)}</td>
@@ -170,22 +178,35 @@ export default async function OngletParrains({
                       </td>
                       <td>
                         <span className="gestes">
-                          <Link
-                            href={`${ONGLET}&retirer=${p.id}`}
-                            className="geste geste--retirer"
-                            aria-label={
-                              p.nature === 'membre'
-                                ? `Supprimer ${nomDe(p)} des parrains`
-                                : `Annuler l’invitation de ${nomDe(p)}`
-                            }
-                            title={p.nature === 'membre' ? 'Supprimer le parrain' : 'Annuler l’invitation'}
-                            scroll={false}
-                            // Sur chaque corbeille : l'aide désigne la première, et
-                            // cliquer n'importe laquelle clôt sa visite.
-                            data-aide="accompagnants-corbeille-du-parrain"
-                          >
-                            <Corbeille />
-                          </Link>
+                          {aMoi && (
+                            <Link
+                              href={`${ONGLET}&modifier=moi`}
+                              className="geste geste--corriger"
+                              aria-label="Modifier ma fiche"
+                              title="Modifier ma fiche"
+                              scroll={false}
+                            >
+                              <Stylo />
+                            </Link>
+                          )}
+                          {gere && (
+                            <Link
+                              href={`${ONGLET}&retirer=${p.id}`}
+                              className="geste geste--retirer"
+                              aria-label={
+                                p.nature === 'membre'
+                                  ? `Supprimer ${nomDe(p)} des parrains`
+                                  : `Annuler l’invitation de ${nomDe(p)}`
+                              }
+                              title={p.nature === 'membre' ? 'Supprimer le parrain' : 'Annuler l’invitation'}
+                              scroll={false}
+                              // Sur chaque corbeille : l'aide désigne la première, et
+                              // cliquer n'importe laquelle clôt sa visite.
+                              data-aide="accompagnants-corbeille-du-parrain"
+                            >
+                              <Corbeille />
+                            </Link>
+                          )}
                         </span>
                       </td>
                     </tr>

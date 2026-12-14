@@ -15,6 +15,8 @@ import { exigerProfil } from '@/lib/profil';
 type Parametres = Promise<{ code: string }>;
 type Recherche = Promise<{
   onglet?: string;
+  /** `moi` : la fenêtre du stylo, sa propre fiche (ACCOMPAGNANTS). */
+  modifier?: string;
   retirer?: string;
   effacer?: string;
   retrait?: string;
@@ -50,7 +52,8 @@ export default async function AccueilDeCommission({
   searchParams: Recherche;
 }) {
   const { code } = await params;
-  const { onglet, retirer, effacer, retrait, dossier, decision, acc, resultat, exclure, decider } = await searchParams;
+  const { onglet, retirer, effacer, retrait, dossier, decision, acc, resultat, exclure, decider, modifier } =
+    await searchParams;
   if (!estCommission(code)) notFound();
   // EMPLOI a son propre espace, là où il a toujours été.
   if (code === 'emploi') redirect(cheminDeCommission('emploi'));
@@ -86,6 +89,7 @@ export default async function AccueilDeCommission({
         resultat={resultat}
         exclure={exclure}
         decider={decider}
+        modifier={modifier}
       />
     );
   }
