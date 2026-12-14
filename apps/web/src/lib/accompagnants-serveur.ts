@@ -215,10 +215,14 @@ export async function tableauDeBord(): Promise<LigneDeBord[]> {
  * parrain en attente que la base accepte de montrer — tout pour qui dirige la
  * commission, son département pour un pilote, rien pour les autres — avec
  * leurs candidats en suivi. Déjà rangés dans l'ordre de l'écran.
+ *
+ * Depuis la migration 0151, la fonction appelée rend aussi le compte du
+ * parrain et dit s'il a une photo que la route des photos servira à celui qui
+ * regarde : l'écran pose la photo, ou les initiales.
  */
 export async function parrainsDeLaCommission(): Promise<ParrainVisible[]> {
   const supabase = await supabaseServer();
-  const { data, error } = await supabase.rpc('accompagnants_parrains');
+  const { data, error } = await supabase.rpc('accompagnants_parrains_avec_photo');
   if (error) {
     console.error('[accompagnants] parrains illisibles', error);
     return [];
