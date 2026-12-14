@@ -63,3 +63,64 @@ export function force(motDePasse: string): number {
 
   return Math.max(1, Math.min(points, 4));
 }
+
+// ————————————————————————————————————————————————————————————————————————————
+// Le lien « Mot de passe oublié »
+// ————————————————————————————————————————————————————————————————————————————
+//
+// Le lien n'est plus celui que GoTrue envoyait lui-même. Celui-là passait par
+// `/auth/callback` et un échange PKCE : il ne s'ouvrait que dans le navigateur
+// qui l'avait demandé, celui qui gardait le « vérificateur » en cookie. Demandé
+// sur l'ordinateur, ouvert sur le téléphone qui lit le courriel, il échouait
+// toujours — et l'on retombait sur la connexion sans pouvoir rien changer.
+//
+// HERACLES fabrique désormais le jeton (`generateLink`), l'envoie lui-même, et
+// le lien mène droit au formulaire. Le jeton n'est consommé qu'à
+// l'enregistrement : les messageries qui ouvrent les liens pour les vérifier
+// ne remplissent pas de formulaire.
+
+/**
+ * Un jeton qui a la forme de ceux que fabrique GoTrue. Ce contrôle ne dit pas
+ * qu'il vaut — seul GoTrue le sait, en le consommant —, il écarte un lien
+ * tronqué au copier-coller avant d'afficher un formulaire qui ne mènerait à
+ * rien.
+ */
+export function jetonPlausible(jeton: unknown): jeton is string {
+  return typeof jeton === 'string' && /^[A-Za-z0-9_-]{20,200}$/.test(jeton);
+}
+
+/** L'adresse du lien envoyé : l'écran « Choisissez un mot de passe », jeton compris. */
+export function lienDeReinitialisation(racine: string, jeton: string): string {
+  return `${racine.replace(/\/+$/, '')}/nouveau-mot-de-passe?jeton=${encodeURIComponent(jeton)}`;
+}
+
+/** Le courriel qui porte le lien. */
+export function courrielDeReinitialisation(lien: string): {
+  sujet: string;
+  texte: string;
+  lienNomme: { url: string; libelle: string };
+} {
+  return {
+    sujet: 'Choisir un nouveau mot de passe',
+    texte: [
+      'Bonjour,',
+      `Vous avez demandé à changer le mot de passe de votre compte HERACLES. Pour en choisir un nouveau :\n${lien}`,
+      'Ce lien ne sert qu’une fois, et pour peu de temps : s’il a expiré, demandez-en un autre depuis l’écran de connexion, « Mot de passe oublié ? ».',
+      'Vous n’avez rien demandé ? Ignorez ce message : votre mot de passe ne change pas.',
+    ].join('\n\n'),
+    lienNomme: { url: lien, libelle: 'Choisir mon nouveau mot de passe' },
+  };
+}
+
+/**
+ * Le refus de GoTrue à l'enregistrement, ramené à l'un des codes de l'écran.
+ *
+ * GoTrue refuse de reposer le mot de passe actuel (`same_password`) : la
+ * personne qui a « oublié » le sien retape souvent le même. Ce refus disait
+ * « L'enregistrement a échoué. Réessayez. », et réessayer échouait toujours.
+ */
+export function refusDeGoTrue(code: string | undefined): 'reutilise' | 'regles' | 'echec' {
+  if (code === 'same_password') return 'reutilise';
+  if (code === 'weak_password') return 'regles';
+  return 'echec';
+}
