@@ -180,6 +180,9 @@ export default async function OngletParrains({
                             }
                             title={p.nature === 'membre' ? 'Supprimer le parrain' : 'Annuler l’invitation'}
                             scroll={false}
+                            // Sur chaque corbeille : l'aide désigne la première, et
+                            // cliquer n'importe laquelle clôt sa visite.
+                            data-aide="accompagnants-corbeille-du-parrain"
                           >
                             <Corbeille />
                           </Link>
