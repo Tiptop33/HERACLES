@@ -37,7 +37,7 @@ référent : « Inviter Inès à sa page »          candidature complétée
                                          ▼
                                  /espace/chercheur
                                          ▲
-   visites suivantes : /connexion/lien → courriel → /connexion/lien/ouvrir (une fois, peu de temps)
+   visites suivantes : /connexion/lien → courriel → /connexion/lien/ouvrir (une fois, 30 minutes)
 ```
 
 - **C'est l'adresse à laquelle l'invitation est partie qui désigne le compte**, jamais une
@@ -182,8 +182,7 @@ son référent et son parrain.
 - **Le plafond des liens** vit en mémoire : un redémarrage de l'application le remet à zéro.
 - **La durée du lien de connexion** est réglée depuis le 14 décembre 2026 : 30 minutes
   (`GOTRUE_MAILER_OTP_EXP`). Elle était jusque-là de 24 heures, la valeur par défaut de
-  GoTrue. Le courriel et l'écran du candidat disent encore « pour peu de temps » : y écrire
-  « 30 minutes » reste à décider.
+  GoTrue. Le courriel et l'écran du candidat l'écrivent.
 - **Le consentement** des fiches reprises de Bubble : l'invitation pourrait le recueillir
   (registre, § 4 bis).
 - **Les secteurs ajoutés par le candidat** n'envoient rien au référent : il les voit « à
