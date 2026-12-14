@@ -3,7 +3,7 @@ import { EcrireAuChat, lireApres, type MessageDuChat } from '@/lib/accompagnants
 import { supabaseServer } from '@/lib/supabase-server';
 
 /**
- * Le chat des frères de la commission ACCOMPAGNANTS (migration 0144).
+ * Le chat des frères de la commission ACCOMPAGNANTS (migration 0145).
  *
  *   * GET `?apres=<id>` : les messages qui suivent ce repère ; sans repère, les
  *     cent derniers. L'écran l'appelle toutes les cinq secondes tant que le

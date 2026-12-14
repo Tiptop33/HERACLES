@@ -22,7 +22,7 @@ const PRES_DU_BAS_PX = 80;
 
 /**
  * Le chat des frères de la commission ACCOMPAGNANTS (demande du 14 décembre
- * 2026, migration 0144) : un bouton rond en bas à droite de l'espace, qui
+ * 2026, migration 0145) : un bouton rond en bas à droite de l'espace, qui
  * ouvre au-dessus de lui une fenêtre flottante et non modale — l'écran
  * dessous reste lisible et cliquable.
  *
@@ -37,7 +37,7 @@ const PRES_DU_BAS_PX = 80;
  * Fermé, il ne lit aucun message : il demande seulement, toutes les trente
  * secondes, combien de messages des autres frères restent à lire, et pose ce
  * nombre en pastille sur le bouton (demande du 14 décembre 2026, migration
- * 0145). Le repère de lecture est tenu en base : un message lu sur un
+ * 0146). Le repère de lecture est tenu en base : un message lu sur un
  * appareil ne reste pas « non lu » sur un autre.
  */
 export default function ChatDesFreres() {
