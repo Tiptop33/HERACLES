@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import {
+  anneauArrive,
   boiteDuRepere,
   dansLEcran,
   DIAMETRE_DU_REPERE,
@@ -14,6 +15,7 @@ import {
   lireLaSuite,
   lireRepere,
   MARGE_DU_REPERE,
+  MARQUE_MS,
   NOEUD_MAX,
   nomDe,
   phraseDeFinPourLeFrere,
@@ -425,6 +427,22 @@ describe('guidage : le repère que le guide pose', () => {
     // Une étiquette plus large que l'écran ne part pas à gauche du bord.
     expect(placeDeLEtiquette({ left: 100, top: 100, width: 120, height: 50 }, { width: 500, height: 28 }, ecran).left).toBe(8);
   });
+
+  it('chez le guide, ôte la marque du clic quand l’anneau de CE repère paraît dans le miroir', () => {
+    // Pas d'anneau au clic, puis un : c'est le sien.
+    expect(anneauArrive(0, 412)).toBe(true);
+    // Toujours rien : la marque reste.
+    expect(anneauArrive(0, 0)).toBe(false);
+    // L'anneau du repère précédent est encore là : ce n'est pas le sien.
+    expect(anneauArrive(412, 412)).toBe(false);
+    // Il s'efface avant que le nouveau n'arrive : la marque reste encore.
+    expect(anneauArrive(412, 0)).toBe(false);
+    // Le nouvel anneau porte un numéro neuf.
+    expect(anneauArrive(412, 431)).toBe(true);
+    // Sans anneau, la marque ne dure pas plus qu'un repère chez le frère, et couvre le retour du miroir.
+    expect(MARQUE_MS).toBeGreaterThanOrEqual(3_000);
+    expect(MARQUE_MS).toBeLessThanOrEqual(6_000);
+  });
 });
 
 describe('guidage : désigner n’est pas agir', () => {
@@ -477,5 +495,29 @@ describe('guidage : désigner n’est pas agir', () => {
     expect(MIROIR).toContain("fetch('/api/accompagnants/guidage/repere'");
     expect(MIROIR).not.toMatch(/enableInteract|\.click\(\)|dispatchEvent/);
     expect(MIROIR).toContain('UNSAFE_replayCanvas: false');
+  });
+
+  it('chez le guide, une ligne dit ce que fait un clic dans le miroir', () => {
+    const ONGLET = source('src/components/accompagnants/guidage/OngletGuider.tsx');
+    const consigne = ONGLET.indexOf('Cliquez dans son écran pour lui montrer où cliquer.');
+    // Sous le titre du miroir, avant le miroir.
+    expect(consigne).toBeGreaterThan(ONGLET.indexOf('<h2>Écran de {nomDe(partage)}</h2>'));
+    expect(consigne).toBeLessThan(ONGLET.indexOf('<MiroirDEcran'));
+  });
+
+  it('chez le guide, la marque du clic est dans sa page : elle ne prend aucun clic et n’envoie rien de plus', () => {
+    const regle = STYLES.slice(STYLES.indexOf('.accompagnants-miroir-marque {'));
+    expect(regle.slice(0, regle.indexOf('}'))).toContain('pointer-events: none');
+    // Posée au clic, hors du cadre rejoué : rrweb ne la connaît pas.
+    expect(MIROIR.indexOf('className="accompagnants-miroir-marque"')).toBeGreaterThan(
+      MIROIR.indexOf('className="accompagnants-miroir-scene"'),
+    );
+    // Un seul envoi par clic : le repère. La marque n'en ajoute pas.
+    expect(MIROIR.match(/fetch\(/g)?.length).toBe(2);
+    // Ôtée quand l'anneau du frère paraît, seule sinon, et si le repère n'est pas parti.
+    expect(MIROIR).toContain('if (anneauArrive(avant, anneauDuMiroir())) oter(laMienne)');
+    expect(MIROIR).toContain('setTimeout(() => oter(laMienne), MARQUE_MS)');
+    expect(MIROIR).toContain('if (!r.ok || resultat.pose !== true) perdu()');
+    expect(MIROIR).toContain('.catch(perdu)');
   });
 });

@@ -19,7 +19,8 @@ dont l'écran s'affiche.
    du frère. Si le frère quitte l'espace, masque son onglet ou perd sa
    connexion, une ligne le dit ; l'écran reprend à son retour ;
 4. un clic (ou un toucher) dans cet écran **montre l'endroit au frère** : voir
-   « Montrer où cliquer », plus bas.
+   « Montrer où cliquer », plus bas. Une ligne le dit sous le titre :
+   « Cliquez dans son écran pour lui montrer où cliquer. »
 
 **Le frère** — sur tous les écrans de l'espace :
 
@@ -51,7 +52,15 @@ clique.
   de la vue quand le repère arrive, l'écran défile jusqu'à lui.
 - **Chez le guide** : l'anneau fait partie de la page du frère, il revient donc
   dans le miroir — c'est la preuve qu'il est arrivé. Un nouveau clic remplace
-  le repère précédent.
+  le repère précédent. En attendant ce retour, **une marque** se pose tout de
+  suite à l'endroit du clic (demande de Ludo, 14 décembre 2026) : un petit
+  rond rouge, plus léger que l'anneau. Elle dit « envoyé » ; l'anneau dira
+  « arrivé ». Elle s'efface dès que l'anneau de ce repère paraît dans le
+  miroir. Si le repère n'est pas parti (connexion coupée), elle s'en va
+  aussitôt ; s'il est parti mais qu'aucun anneau ne revient (frère absent,
+  élément disparu), elle s'efface seule au bout de quatre secondes. La marque
+  vit dans la page du guide : elle n'envoie rien de plus, et le frère ne la
+  voit pas.
 
 Pourquoi pas la prise en main : les clics du guide s'exécuteraient **avec les
 droits du frère** — tout ce qu'il peut modifier ou supprimer, y compris ce que
@@ -76,7 +85,13 @@ quatre secondes à une.
 
 **Délais mesurés** (essai local, deux navigateurs) : l'anneau apparaît chez le
 frère entre 0,1 et 0,8 seconde après le clic du guide ; il revient dans le
-miroir en 2 à 3 secondes — le retard du miroir lui-même.
+miroir en 2 à 3 secondes — le retard du miroir lui-même. La marque du guide,
+elle, paraît en moins de 20 millisecondes.
+
+Reconnaître l'anneau de CE repère : chaque repère dessine chez le frère un
+anneau neuf, qui porte un numéro rrweb neuf. Le miroir note le numéro de
+l'anneau présent au moment du clic (celui du repère précédent, s'il n'est pas
+encore effacé) et attend un numéro différent (`anneauArrive`).
 
 ## Qui guide qui
 
@@ -186,11 +201,12 @@ incluse) ; la suite, quelques centaines d'octets par geste.
   guide les a choisis.
 - **Le guide ne prend pas la main** : il désigne, le frère clique (« Montrer
   où cliquer », plus haut).
-- **Le guide attend deux à trois secondes** avant de voir son repère revenir
-  dans le miroir, et rien ne lui répond à l'instant du clic. Un repère local,
-  immédiat, serait un ajout à l'écran : à demander.
-- **Rien ne dit au guide que le miroir se clique**, hormis le curseur et
-  l'aide. Une ligne d'explication sur l'écran serait un ajout : à demander.
+- **L'anneau met deux à trois secondes à revenir dans le miroir.** La marque
+  du guide comble l'attente, mais elle montre l'endroit du clic, pas l'élément
+  retenu : c'est l'anneau qui dit quel bouton le frère voit entouré.
+- **Sur un téléphone, la marque est grande** devant un écran d'ordinateur
+  réduit : elle garde sa taille (28 px) quand le miroir rétrécit, et peut
+  couvrir un petit bouton le temps que l'anneau revienne.
 - **Désigner se fait à la souris ou au doigt**, pas au clavier : le miroir est
   une image de la page, on n'y circule pas avec la touche de tabulation.
 - **Sur un téléphone, viser est difficile** quand l'écran du frère est grand :
@@ -218,6 +234,8 @@ l'une d'elles demande de reprendre le texte (`docs/aide.md`, « L'onglet
   le relais (page entière, suite, reprise, silence, oubli, cloisonnement), et
   le repère — sa validation, son passage par le relais (rendu une fois,
   périmé, cloisonné), sa place à l'écran, et les garde-fous : la route vérifie
-  la session puis le droit, rien ne clique chez le frère.
+  la session puis le droit, rien ne clique chez le frère ; chez le guide, la
+  ligne sous le titre du miroir, et la marque du clic (ôtée à l'arrivée de
+  l'anneau de ce repère, seule sinon, sans envoi de plus).
 - `apps/web/tests/aide.test.ts` : les ancres de l'onglet, et les textes de
   l'aide comparés à l'écran et à la migration.

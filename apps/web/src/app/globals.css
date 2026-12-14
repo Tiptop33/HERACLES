@@ -9989,6 +9989,11 @@ button.fenetre-offre-fermer {
   margin: 0;
 }
 
+/* Sous le titre du miroir : ce que le guide peut y faire. */
+.accompagnants-guidage-consigne {
+  margin: -0.4rem 0 0.8rem;
+}
+
 /* Le miroir : l'écran du frère, à sa taille, réduit par le script pour tenir
    dans la largeur. Le cadre ne reçoit aucun clic : on regarde, on n'agit pas.
    Un clic sur le miroir montre l'endroit au frère, sans rien cliquer chez lui. */
@@ -10027,6 +10032,34 @@ button.fenetre-offre-fermer {
   display: block;
   border: none;
   background: #fff;
+}
+
+/* Chez le guide : la marque de son clic, tout de suite, le temps que l'anneau
+   du frère revienne dans le miroir. Plus légère que l'anneau : elle dit
+   « envoyé », l'anneau dira « arrivé ». La place est posée par le script, en
+   pourcentage du cadre. */
+.accompagnants-miroir-marque {
+  position: absolute;
+  z-index: 1;
+  box-sizing: border-box;
+  width: 28px;
+  height: 28px;
+  margin: -14px 0 0 -14px;
+  border: 2px solid var(--alerte);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--alerte) 18%, transparent);
+  pointer-events: none;
+  animation: accompagnants-miroir-marque-onde 1s ease-out infinite;
+}
+
+@keyframes accompagnants-miroir-marque-onde {
+  from {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--alerte) 40%, transparent);
+  }
+
+  to {
+    box-shadow: 0 0 0 12px color-mix(in srgb, var(--alerte) 0%, transparent);
+  }
 }
 
 /* Chez le frère : le repère du guide. Un anneau sur l'élément désigné, aux
@@ -10076,14 +10109,16 @@ button.fenetre-offre-fermer {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .accompagnants-repere {
+  .accompagnants-repere,
+  .accompagnants-miroir-marque {
     animation: none;
   }
 }
 
 @media print {
   .accompagnants-repere,
-  .accompagnants-repere-mot {
+  .accompagnants-repere-mot,
+  .accompagnants-miroir-marque {
     display: none;
   }
 }

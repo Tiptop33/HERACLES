@@ -234,6 +234,23 @@ export function positionDans(point: { x: number; y: number }, boite: Boite): { f
   };
 }
 
+/**
+ * Chez le guide, la marque de son clic attend l'anneau du frère. S'il ne
+ * revient pas dans le miroir — repère perdu, frère absent —, elle s'efface
+ * seule au bout de ce délai.
+ */
+export const MARQUE_MS = 4_000;
+
+/**
+ * L'anneau que le miroir affiche est-il celui du repère qu'on vient de poser ?
+ * Chaque repère dessine chez le frère un anneau neuf, qui porte un numéro
+ * neuf : un anneau déjà là au moment du clic est celui du repère précédent.
+ * `avant` et `maintenant` : le numéro de l'anneau du miroir, 0 s'il n'y en a pas.
+ */
+export function anneauArrive(avant: number, maintenant: number): boolean {
+  return maintenant > 0 && maintenant !== avant;
+}
+
 /** L'anneau déborde l'élément de cette marge, pour ne pas mordre sur son bord. */
 export const MARGE_DU_REPERE = 6;
 /** Le diamètre du rond posé là où rien ne se clique. */
