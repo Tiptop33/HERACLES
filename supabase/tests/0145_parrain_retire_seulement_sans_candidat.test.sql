@@ -6,7 +6,7 @@
 --   * un candidat exclu ne le retient pas ;
 --   * une fois remplacé dans la Team, il se retire comme avant ;
 --   * un parrain sans candidat se retire tout de suite ;
---   * un coach désigné dans une Team n'est pas concerné ;
+--   * un coach désigné dans une Team est retenu lui aussi (0149) ;
 --   * l'annulation d'une invitation de parrain marche toujours.
 
 \set ON_ERROR_STOP on
@@ -88,11 +88,15 @@ select public.verifier(
     (select id from accompagnants.membre where profil_id = :'libre' and role = 'parrain')) = 'membre',
   'un parrain sans candidat se retire');
 
-\echo '— le coach n est pas concerné'
-select public.verifier(
-  public.accompagnants_retirer(:'pilote',
-    (select id from accompagnants.membre where profil_id = :'coach' and role = 'coach')) = 'membre',
-  'un coach désigné dans une Team se retire comme avant');
+\echo '— le coach est retenu lui aussi (depuis 0149)'
+do $$
+begin
+  perform public.accompagnants_retirer('cccccccc-0145-0000-0000-00000000000b',
+    (select id from accompagnants.membre where profil_id = 'cccccccc-0145-0000-0000-00000000000f' and role = 'coach'));
+  raise exception 'ÉCHEC — un coach dans une Team en suivi a été retiré';
+exception when object_not_in_prerequisite_state then null;
+end
+$$;
 
 \echo '— remplacé dans la Team, le parrain se retire'
 delete from accompagnants.team_membre where profil_id = :'parrain' and role_team = 'parrain';
