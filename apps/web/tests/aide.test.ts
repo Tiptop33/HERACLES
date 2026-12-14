@@ -7,6 +7,7 @@ import {
   cheminDe,
   etapeDArrivee,
   parcoursDuRole,
+  surLEcran,
   texteDeLEtape,
 } from '../src/lib/aide/parcours';
 import { PAS_MINIMAL, marcheEntre } from '../src/lib/aide/marche';
@@ -1335,5 +1336,156 @@ describe('l’aide de la page du candidat', () => {
 
   it('propose un exemple que sa propre recherche sait résoudre', () => {
     expect(chercherDesParcours(EXEMPLES.candidat, candidat)[0]?.id).toBe('candidat-messages');
+  });
+});
+
+describe('l’aide de la commission Accompagnants', () => {
+  const accompagnants = parcoursDuCatalogue('accompagnants');
+  const parcours = (id: string) => accompagnants.find((p) => p.id === id)!;
+  const DOSSIER = join(SRC, 'components', 'accompagnants');
+  const lire = (nom: string) => readFileSync(join(DOSSIER, nom), 'utf8');
+  const ACCUEIL = lire('AccueilAccompagnants.tsx');
+  const ONGLET = lire('OngletParrains.tsx');
+  const FENETRE = lire('InviterUnFrere.tsx');
+  const ADRESSE = '/commission/accompagnants?onglet=parrains';
+
+  it('est montée dans la commission, pour ceux qui ont l’onglet « Parrains », et sans Claude', () => {
+    // Le même test que l'onglet du menu : `peutInviter`.
+    expect(ACCUEIL).toContain('{peutInviter && <Aide catalogue="accompagnants"');
+    expect(ACCUEIL).toMatch(/\.\.\.\(peutInviter\s*\?\s*\[[^\]]*code: 'parrains'/);
+    expect(ACCUEIL).not.toContain('renfort');
+    // La page donne son adresse entière : ses onglets tiennent à la même adresse.
+    expect(ACCUEIL).toContain('adresse={onglet ? `${ACCUEIL}?onglet=${onglet}` : ACCUEIL}');
+  });
+
+  it('reste hors du corps de la page, pour passer au-dessus du menu', () => {
+    // `.accompagnants-corps` clôt son empilement (`isolation: isolate`) : un
+    // halo posé dedans passerait sous le menu qu'il doit désigner.
+    const aide = ACCUEIL.indexOf('<Aide catalogue="accompagnants"');
+    expect(aide).toBeGreaterThan(ACCUEIL.indexOf('</nav>'));
+    expect(aide).toBeLessThan(ACCUEIL.indexOf('<div className="accompagnants-corps">'));
+  });
+
+  it('ne cite que des ancres posées dans la commission', () => {
+    // L'entrée du menu : une ancre par onglet, et l'onglet « Parrains » existe.
+    expect(ACCUEIL).toContain('data-aide={`menu-accompagnants:${o.code}`}');
+    expect(ACCUEIL).toContain("{ code: 'parrains', libelle: 'Parrains' }");
+    // Le bouton de l'onglet reçoit la sienne de l'onglet, et la pose.
+    expect(ONGLET).toContain('ancre="accompagnants-inviter-un-parrain"');
+    expect(FENETRE).toContain('data-aide={ancre}');
+
+    const posees = new Set<string>(['menu-accompagnants:parrains', 'accompagnants-inviter-un-parrain']);
+    for (const source of [ONGLET, FENETRE]) {
+      // Posée telle quelle, ou sur la seule ligne que l'aide désigne.
+      for (const [, ancre] of source.matchAll(/data-aide="([^"]+)"/g)) posees.add(ancre);
+      for (const [, ancre] of source.matchAll(/data-aide=\{[^}]*\? '([^']+)' : undefined\}/g)) posees.add(ancre);
+    }
+    for (const p of accompagnants) {
+      for (const e of p.etapes) expect(posees.has(e.ancre ?? ''), `${p.id} : ${e.ancre}`).toBe(true);
+    }
+  });
+
+  it('part du menu, mène à l’onglet, et sait y emmener', () => {
+    expect(accompagnants.map((p) => p.id)).toEqual([
+      'accompagnants-liste-des-parrains',
+      'accompagnants-inviter-un-parrain',
+      'accompagnants-telephone-d-un-parrain',
+      'accompagnants-candidats-d-un-parrain',
+    ]);
+    for (const p of accompagnants) {
+      expect(p.destination, p.id).toBe(ADRESSE);
+      expect(p.etapes[0].ancre, p.id).toBe('menu-accompagnants:parrains');
+      // L'entrée du menu est sur tous les écrans de la commission ; le reste
+      // n'est que dans l'onglet, et l'aide propose d'y aller.
+      expect(p.etapes[0].ecran, p.id).toBeUndefined();
+      for (const e of p.etapes.slice(1)) expect(e.ecran, p.id).toBe(ADRESSE);
+    }
+    // « Emmène-moi » s'arrête au bouton : la suite est dans la fenêtre qu'il ouvre.
+    const inviter = parcours('accompagnants-inviter-un-parrain');
+    expect(inviter.etapes[etapeDArrivee(inviter)].ancre).toBe('accompagnants-inviter-un-parrain');
+  });
+
+  it('reconnaît l’onglet à l’adresse entière, et les autres écrans à leur chemin', () => {
+    const chemin = '/commission/accompagnants';
+    // Même chemin, autre onglet : ce n'est pas le bon écran.
+    expect(surLEcran(ADRESSE, chemin, `${chemin}?onglet=inviter`)).toBe(false);
+    expect(surLEcran(ADRESSE, chemin, chemin)).toBe(false);
+    expect(surLEcran(ADRESSE, chemin, ADRESSE)).toBe(true);
+    // Sans adresse donnée par la page, ou pour un écran sans paramètre : le chemin, comme avant.
+    expect(surLEcran(ADRESSE, chemin)).toBe(true);
+    expect(surLEcran('/espace/candidats', '/espace/candidats')).toBe(true);
+    expect(surLEcran('/espace/candidats?vue=en-cours', '/espace/candidats')).toBe(true);
+    expect(surLEcran('/espace/candidats', '/espace/reunion', '/espace/reunion')).toBe(false);
+  });
+
+  it('donne à chaque étape une version courte, pour le bandeau du téléphone', () => {
+    for (const p of accompagnants) {
+      for (const e of p.etapes) {
+        expect(e.court, p.id).toBeTruthy();
+        expect(e.court!.length, p.id).toBeLessThanOrEqual(100);
+        expect(e.court!.length, p.id).toBeLessThan(e.texte.length);
+        // Sur un téléphone le menu est un bandeau, en haut : pas de « gauche ».
+        expect(texteDeLEtape(e, 390), p.id).not.toMatch(/menu de gauche|cliquez/);
+      }
+    }
+    expect(texteDeLEtape(accompagnants[0].etapes[0], 390)).toMatch(/bandeau du haut/);
+    expect(texteDeLEtape(accompagnants[0].etapes[0], 820)).toMatch(/menu de gauche/);
+  });
+
+  it('dit quoi faire quand la liste est vide ou la fenêtre fermée', () => {
+    for (const id of [
+      'accompagnants-liste-des-parrains',
+      'accompagnants-telephone-d-un-parrain',
+      'accompagnants-candidats-d-un-parrain',
+    ]) {
+      expect(parcours(id).etapes[1].siAbsent, id).toMatch(/aucun parrain pour l’instant/);
+    }
+    expect(parcours('accompagnants-inviter-un-parrain').etapes[2].siAbsent).toMatch(/n’est pas ouverte/);
+  });
+
+  it('n’a aucun identifiant en commun avec les autres catalogues', () => {
+    const ailleurs = new Set([
+      ...PARCOURS.map((p) => p.id),
+      ...[...CATALOGUES, 'compte' as const, 'candidat' as const].flatMap((c) =>
+        parcoursDuCatalogue(c).map((p) => p.id),
+      ),
+    ]);
+    for (const p of accompagnants) expect(ailleurs.has(p.id), p.id).toBe(false);
+    expect(new Set(accompagnants.map((p) => p.id)).size).toBe(accompagnants.length);
+  });
+
+  it('parle avec les mots du produit, ne nomme personne, et dit ce qui protège le parrain', () => {
+    const textes = accompagnants
+      .flatMap((p) => [p.titre, ...p.etapes.flatMap((e) => [e.texte, e.court ?? '', e.siAbsent ?? ''])])
+      .join(' ');
+    expect(textes).not.toMatch(/chercheur|demandeur d’emploi|utilisateur/i);
+    // Le numéro est donné par un tiers : le parrain doit en être prévenu (registre, 5 quater).
+    const fenetre = parcours('accompagnants-inviter-un-parrain').etapes[2];
+    expect(fenetre.texte).toMatch(/facultatif/);
+    expect(fenetre.texte).toMatch(/prévenez-le/);
+    expect(fenetre.court).toMatch(/facultatif/);
+    // Qui voit la liste : celui qui dirige, et le pilote pour son département.
+    expect(parcours('accompagnants-liste-des-parrains').etapes[1].texte).toMatch(/un pilote, ceux de son département/);
+  });
+
+  it.each([
+    ['comment saisir un parrain', 'accompagnants-inviter-un-parrain'],
+    ['ajouter un nouveau parrain', 'accompagnants-inviter-un-parrain'],
+    ['inviter un parrain', 'accompagnants-inviter-un-parrain'],
+    ['voir la liste des parrains', 'accompagnants-liste-des-parrains'],
+    ['qui sont les parrains', 'accompagnants-liste-des-parrains'],
+    ['le numéro de téléphone d’un parrain', 'accompagnants-telephone-d-un-parrain'],
+    ['appeler un parrain', 'accompagnants-telephone-d-un-parrain'],
+    ['les candidats d’un parrain', 'accompagnants-candidats-d-un-parrain'],
+    ['pas d’échange depuis un mois', 'accompagnants-candidats-d-un-parrain'],
+    ['qui relancer', 'accompagnants-candidats-d-un-parrain'],
+  ])('« %s » mène à %s', (question, attendu) => {
+    expect(chercherDesParcours(question, accompagnants)[0]?.id).toBe(attendu);
+  });
+
+  it('propose un exemple que sa propre recherche sait résoudre', () => {
+    expect(chercherDesParcours(EXEMPLES.accompagnants, accompagnants)[0]?.id).toBe(
+      'accompagnants-inviter-un-parrain',
+    );
   });
 });

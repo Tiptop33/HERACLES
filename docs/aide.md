@@ -252,6 +252,72 @@ Vu dans Chromium, ordinateur et téléphone, sur une page d'essai aux données
 inventées (sans base) : les onze ancres trouvées, le guide placé, la version
 courte sur téléphone, et la visite reprise après un rechargement de la page.
 
+## Dans la commission Accompagnants
+
+Demandée le 14 décembre 2026, avec l'onglet « Parrains » (migration 0144). La
+commission a son propre menu, hors de la coquille des espaces : l'aide y a son
+catalogue (`accompagnants`, dans `parcours-publics.ts`), **sans Claude** — la
+question tapée ne quitte pas le navigateur.
+
+**Qui la voit.** Le bouton « Aide » est monté dans `AccueilAccompagnants.tsx`,
+sur tous les écrans de la commission, pour ceux qui ont l'onglet « Parrains »
+seulement (`peutInviter` : qui dirige la commission, et les pilotes). Les
+parrains, coachs, experts et candidats ne l'ont pas : aucun parcours ne les
+concerne encore. Il flotte en bas à droite à toutes les largeurs, comme sur la
+page du candidat.
+
+**Quatre parcours**, tous vers l'onglet « Parrains » :
+
+| Parcours | Étapes |
+| --- | --- |
+| Voir la liste des parrains | l'entrée « Parrains » du menu, puis la liste |
+| Saisir un parrain : l'inviter | le menu, le bouton « Inviter un parrain », puis la fenêtre d'invitation |
+| Trouver le téléphone d'un parrain | le menu, puis le téléphone d'un parrain qui en a un |
+| Voir les candidats d'un parrain, et ceux sans échange depuis un mois | le menu, puis les candidats d'un parrain — celui qui a une alerte d'abord |
+
+C'est le premier catalogue hors de l'espace de travail à marcher d'un écran à
+l'autre, avec « Emmène-moi ». Trois choses le permettent :
+
+- **L'entrée du menu a son ancre** : `menu-accompagnants:<onglet>`, posée sur
+  chaque entrée. Le préfixe n'est pas `menu:` — celui-là parle à la colonne de
+  l'espace de travail, qui se déploie à son signal.
+- **L'onglet se reconnaît à l'adresse entière.** Tous les onglets de la
+  commission tiennent au même chemin (`?onglet=`) : la page donne son adresse
+  à l'aide (`adresse`), et `surLEcran()` (`parcours.ts`) la compare à l'écran
+  de l'étape. Sans cela, « Cet élément est sur un autre écran — M'y emmener »
+  ne s'afficherait jamais d'un onglet à l'autre. Partout ailleurs, rien ne
+  change : un écran reste un chemin.
+- **L'aide est montée hors de `.accompagnants-corps`**, dont l'empilement est
+  clos (`isolation: isolate`) : dedans, le halo passerait sous le menu qu'il
+  doit désigner.
+
+Dans la liste, l'ancre du téléphone et celle des candidats ne sont posées que
+sur **une** ligne, choisie par `OngletParrains.tsx` : le premier parrain qui a
+un numéro ; un parrain dont un suivi est en alerte, sinon le premier qui a des
+candidats. À défaut, la première ligne. Liste vide : l'aide dit qu'il n'y a
+aucun parrain et renvoie à « Inviter un parrain ».
+
+La dernière étape de l'invitation désigne la fenêtre entière : fenêtre fermée,
+l'aide dit de cliquer d'abord sur « Inviter un parrain ». Elle rappelle que le
+téléphone est facultatif et qu'il faut **prévenir le frère** dont on donne le
+numéro (registre des traitements, 5 quater).
+
+Sur un téléphone le menu est un bandeau, en haut : la version courte de la
+première étape dit « dans le bandeau du haut, touchez « Parrains » », et les
+tests refusent qu'elle parle de « menu de gauche ».
+
+Vu dans Chromium à 375, 820 et 1280 px, sur une base locale aux données
+inventées : le bouton sur tous les onglets, les quatre parcours, « Montre-moi »
+depuis l'arrivée, « Emmène-moi » depuis un autre onglet, « M'y emmener », la
+fenêtre fermée, la reprise après un rechargement ; le bouton présent pour un
+pilote, absent pour un parrain.
+
+**Pour ajouter un parcours à la commission** : une ancre sur l'élément, le
+parcours dans `DES_ACCOMPAGNANTS` avec sa version courte, et `ecran` sur toute
+étape qui n'est que dans un onglet. Un parcours destiné à d'autres rôles que
+ceux de l'onglet « Parrains » demandera d'élargir la condition de montage, et
+de filtrer le catalogue par rôle.
+
 ## Ajouter un parcours
 
 1. Poser une **ancre** sur l'élément à désigner : `data-aide="mon-element"`.
@@ -457,6 +523,7 @@ dit où l'on en est et ce qui reste à éprouver.
 | Présentation du parrain (formulaire public) | 5 | Idem |
 | Mon compte | 4 | Idem |
 | Page du candidat (ajoutée le 27 novembre) | 12 | Idem |
+| Commission Accompagnants (ajoutée le 14 décembre) | 4 | Pour qui a l'onglet « Parrains » ; d'un écran à l'autre, sans Claude, bulles courtes sur téléphone |
 
 ### Ce que couvrent les 60 parcours de l'espace de travail
 
