@@ -264,7 +264,11 @@ sur tous les écrans de la commission, pour ceux qui ont l'onglet « Parrains »
 seulement (`peutInviter` : qui dirige la commission, et les pilotes). Les
 parrains, coachs, experts et candidats ne l'ont pas : aucun parcours ne les
 concerne encore. Il flotte en bas à droite à toutes les largeurs, comme sur la
-page du candidat.
+page du candidat — **juste à gauche du bouton du chat des frères**, qui garde
+le coin (décision du 14 décembre 2026, `docs/commissions.md`). Sa fenêtre
+s'ouvre au même endroit que celle du chat : ouvrir l'une referme l'autre. Le
+personnage qui attend dans le coin, quand l'étape est sur un autre écran, se
+pose au-dessus du rond du chat.
 
 **Cinq parcours**, tous vers l'onglet « Parrains » :
 

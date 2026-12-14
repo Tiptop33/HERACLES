@@ -3,7 +3,7 @@
 import dynamic from 'next/dynamic';
 import { usePathname, useRouter } from 'next/navigation';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { SIGNAL_MENU, SIGNAL_OUVRIR_L_AIDE, ancreDuMenu } from '@/lib/aide/signaux';
+import { SIGNAL_FENETRE_FLOTTANTE, SIGNAL_MENU, SIGNAL_OUVRIR_L_AIDE, ancreDuMenu } from '@/lib/aide/signaux';
 import {
   etapeDArrivee,
   parcoursDuRole,
@@ -297,6 +297,9 @@ export default function Aide({
 
   const ouvrir = useCallback(() => {
     setOuverte(true);
+    // À qui occupe la même place — le chat des frères, dans la commission
+    // Accompagnants — de se refermer.
+    window.dispatchEvent(new CustomEvent(SIGNAL_FENETRE_FLOTTANTE, { detail: 'aide' }));
     requestAnimationFrame(() => champ.current?.focus());
   }, []);
 
@@ -312,6 +315,16 @@ export default function Aide({
     window.addEventListener(SIGNAL_OUVRIR_L_AIDE, ouvrir);
     return () => window.removeEventListener(SIGNAL_OUVRIR_L_AIDE, ouvrir);
   }, [ouvrir]);
+
+  // Une autre fenêtre flottante s'ouvre à la même place : celle de l'aide se
+  // referme, sans reprendre le clavier — il est parti dans l'autre.
+  useEffect(() => {
+    const entendre = (e: Event) => {
+      if ((e as CustomEvent<unknown>).detail !== 'aide') setOuverte(false);
+    };
+    window.addEventListener(SIGNAL_FENETRE_FLOTTANTE, entendre);
+    return () => window.removeEventListener(SIGNAL_FENETRE_FLOTTANTE, entendre);
+  }, []);
 
   // Demander à Claude : seulement sur un clic, jamais en tapant. La question
   // quitte alors le navigateur — c'est dit à côté du bouton.

@@ -322,3 +322,72 @@ des frères connectés, 0139) ; elle se prolonge tant qu'un signe arrive moins
 de trois minutes après le précédent. La durée est donc le temps passé
 l'espace ouvert et visible, à la minute près. Les candidats ne sont pas
 comptés.
+
+## Le chat des frères (migration 0146)
+
+Demande du 14 décembre 2026. En bas à droite de l'espace Accompagnants, un
+bouton rond ouvre au-dessus de lui la fenêtre « Chat des frères » : flottante
+et non modale, l'écran dessous reste lisible et cliquable.
+
+- **Qui** : les frères seulement (responsable, pilote, parrain, coach, expert,
+  administrateur qui a la case) — la même règle que pour les frères connectés
+  (`accompagnants.est_frere`). Un candidat ne voit pas le bouton, et la base
+  ne lui rend rien. Un frère retiré perd l'accès ; ses messages restent sous
+  son nom.
+- **Un seul fil**, commun à tous les départements. Pas de message privé.
+- **Écrire** : 2 000 caractères au plus. Entrée envoie, Maj + Entrée passe à
+  la ligne, Échap ferme. Un envoi refusé laisse le texte dans la zone.
+- **Lire** : les cent derniers messages à l'ouverture, puis seulement la
+  suite, toutes les cinq secondes tant que le chat est ouvert et l'onglet
+  visible. Fermé, le chat ne lit aucun message : il demande seulement le
+  compte des non lus (ci-dessous).
+- **Conservation** : douze mois. Un message plus ancien est supprimé au
+  message suivant (dans `accompagnants_ecrire_au_chat`, sans tâche planifiée).
+  Les messages d'un compte supprimé partent avec lui.
+- **Sur tous les écrans** : à 20 px du coin sur ordinateur et tablette ; sur
+  téléphone, à 12 px, et la fenêtre prend la largeur de l'écran. La zone de
+  saisie est à 16 px, pour que Safari ne zoome pas dessus.
+- **À côté du bouton « Aide »** (décision du 14 décembre 2026) : le chat garde
+  le coin, à la même place pour tous les frères. Qui dirige la commission et
+  les pilotes ont aussi le bouton « Aide » (`docs/aide.md`) : il se tient juste
+  à gauche du rond, à 12 px, dans cette commission seulement. Les deux
+  fenêtres s'ouvrent au même endroit, au-dessus des deux boutons : **ouvrir
+  l'une referme l'autre** (`SIGNAL_FENETRE_FLOTTANTE`, dans
+  `lib/aide/signaux.ts`). Pendant une visite de l'aide, le personnage qui
+  attend dans le coin se pose au-dessus du rond ; Échap, le curseur dans le
+  chat, ne ferme que le chat et laisse la visite continuer.
+
+Table `accompagnants.message_du_chat`, fermée ; fonctions `accompagnants_chat`
+et `accompagnants_ecrire_au_chat` ; route `api/accompagnants/chat` ; écran
+`ChatDesFreres.tsx` ; ce que l'écran et la route partagent dans
+`lib/accompagnants-chat.ts`.
+
+### La pastille des messages non lus (migration 0147)
+
+Demande du 14 décembre 2026. Sur le coin haut droit du bouton, une pastille
+rouge donne le nombre de messages que le frère n'a pas encore lus.
+
+- **Ce qui compte** : les messages des **autres** frères écrits après le
+  dernier qu'il a eu sous les yeux. Ses propres messages ne comptent jamais.
+- **« 99+ »** au-delà de 99 : la base arrête de compter à 100. Un frère qui
+  n'a jamais ouvert le chat voit donc tout le fil comme non lu, plafonné.
+- **Lu** : dès que le chat est ouvert et l'onglet visible, tout ce qui
+  s'affiche est signalé lu — y compris ce qui précède les cent messages
+  montrés. La pastille disparaît à l'ouverture.
+- **Sur tous ses appareils** : le repère est tenu en base
+  (`accompagnants.lecture_du_chat`, une ligne par frère, le numéro du dernier
+  message lu et rien d'autre). Un message lu sur l'ordinateur n'est plus « non
+  lu » sur la tablette.
+- **Fraîcheur** : chat fermé, l'écran redemande le compte toutes les trente
+  secondes tant que l'onglet est visible, et au retour sur l'onglet. La
+  pastille peut donc avoir trente secondes de retard.
+- Le libellé du bouton dit le compte en toutes lettres (« 3 messages non
+  lus ») pour les lecteurs d'écran. Toucher la pastille ouvre le chat.
+
+Fonctions `accompagnants_chat_non_lus` et `accompagnants_chat_lu` ; route
+`api/accompagnants/chat/lecture`.
+
+**Ce qui n'existe pas** (rien n'a été ajouté sans demande) : pas de
+notification hors de l'espace Accompagnants (ni courriel, ni titre de
+l'onglet, ni son), pas de suppression ni de modification d'un message, pas de
+modération, pas de remontée au-delà des cent derniers messages.
