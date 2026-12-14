@@ -24,6 +24,8 @@ import OngletDossiers from './dossier/OngletDossiers';
 import OngletMonDossier from './dossier/OngletMonDossier';
 import OngletAccompagnements from './suivi/OngletAccompagnements';
 import OngletMaTeam from './suivi/OngletMaTeam';
+import EcranPartage from './guidage/EcranPartage';
+import OngletGuider from './guidage/OngletGuider';
 import OngletJournal from './pilotage/OngletJournal';
 import OngletTableauDeBord from './pilotage/OngletTableauDeBord';
 
@@ -189,6 +191,8 @@ export default async function AccueilAccompagnants({
     // Les candidats que le frère suit : sa Team, son département, ses sollicitations d'expert (0140).
     ...(estFrere ? [{ code: 'accompagnements', libelle: 'Accompagnements' }] : []),
     ...(pilote ? [{ code: 'tableau', libelle: 'Tableau de bord' }] : []),
+    // Voir l'écran d'un frère connecté pour le guider (0150) : qui dirige, et les pilotes.
+    ...(pilote ? [{ code: 'guider', libelle: 'Guider un frère' }] : []),
     ...(dirige ? [{ code: 'journal', libelle: 'Journal' }] : []),
   ];
   const inviter = peutInviter && onglet === 'inviter';
@@ -295,6 +299,7 @@ export default async function AccueilAccompagnants({
             dirige={dirige}
           />
         )}
+        {pilote && onglet === 'guider' && <OngletGuider />}
         {dirige && onglet === 'journal' && <OngletJournal />}
         {/* À l'arrivée, aucun onglet n'est ouvert : le titre et le cadre
             n'apparaissent qu'après un clic sur « Inviter un Frère » (demande
@@ -341,6 +346,10 @@ export default async function AccueilAccompagnants({
       {/* Le chat des frères, en bas à droite de l'espace (demande du
           14 décembre 2026, 0146). Un candidat ne le voit pas. */}
       {estFrere && <ChatDesFreres />}
+      {/* Le côté du frère dans un guidage (demande du 14 décembre 2026,
+          0150) : la demande de partage d'écran, puis le bandeau tant qu'il
+          dure. Rien ne s'affiche tant que personne ne demande rien. */}
+      {estFrere && <EcranPartage />}
     </div>
   );
 }

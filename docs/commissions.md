@@ -340,6 +340,13 @@ de trois minutes après le précédent. La durée est donc le temps passé
 l'espace ouvert et visible, à la minute près. Les candidats ne sont pas
 comptés.
 
+## Guider un frère (migration 0150)
+
+Demande du 14 décembre 2026. Qui dirige la commission et les pilotes ont un
+onglet « Guider un frère » : la liste des frères connectés, « Voir son
+écran », et — après l'accord du frère — son écran en direct. Tout est décrit
+dans `docs/guidage.md`.
+
 ## Le chat des frères (migration 0146)
 
 Demande du 14 décembre 2026. En bas à droite de l'espace Accompagnants, un
