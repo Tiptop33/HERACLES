@@ -54,6 +54,22 @@ describe('le formulaire d’invitation', () => {
     expect(InvitationAccompagnants.safeParse({ ...base, departement: '75' }).success).toBe(false);
   });
 
+  it('accepte un téléphone français, facultatif', () => {
+    expect(InvitationAccompagnants.parse(base).telephone).toBeUndefined();
+    expect(InvitationAccompagnants.parse({ ...base, telephone: '' }).telephone).toBeUndefined();
+    expect(InvitationAccompagnants.parse({ ...base, telephone: ' 06 12 34 56 78 ' }).telephone).toBe('06 12 34 56 78');
+    expect(InvitationAccompagnants.parse({ ...base, telephone: '+33612345678' }).telephone).toBe('+33612345678');
+  });
+
+  it('désigne le champ téléphone quand le numéro n’en est pas un', () => {
+    const lu = InvitationAccompagnants.safeParse({ ...base, telephone: '06 12 34' });
+    expect(lu.success).toBe(false);
+    if (!lu.success) {
+      expect(lu.error.issues[0].path[0]).toBe('telephone');
+      expect(lu.error.issues[0].message).toContain('numérotation française');
+    }
+  });
+
   it('nomme la province quand il n’y a pas de département', () => {
     expect(libelleDepartement(null)).toBe('Toute la province');
     expect(libelleDepartement('64pb')).toBe('Pays Basque');

@@ -10,6 +10,8 @@ export type DemandeDInvitation = {
   email: string;
   role: RoleAccompagnants;
   departement: string | null;
+  /** Facultatif. Gardé sur l'invitation, puis recopié sur la fiche si elle n'en a pas. */
+  telephone?: string | null;
 };
 
 export type IssueDInvitation =
@@ -46,6 +48,7 @@ export async function inviterUnFrere(emetteur: string, demande: DemandeDInvitati
       role_vise: role,
       dep: departement,
       empreinte: empreinte(jeton),
+      telephone_donne: demande.telephone ?? null,
     })
     .single<{ invitation_id: string; compte: string | null }>();
 

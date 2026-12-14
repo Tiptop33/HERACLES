@@ -5,6 +5,7 @@ import type { MonRole, RoleAccompagnants } from './accompagnants';
 import type { DossierComplet, EtatDossier, Parcours } from './accompagnants-dossier';
 import type { AccompagnementALaListe, Designable, Suivi } from './accompagnants-suivi';
 import type { LigneDeBord, LigneDeJournal } from './accompagnants-pilotage';
+import { lireParrains, rangerLesParrains, type ParrainVisible } from './accompagnants-parrains';
 
 export type InvitationAccompagnants = {
   id: string;
@@ -207,6 +208,22 @@ export async function tableauDeBord(): Promise<LigneDeBord[]> {
     return [];
   }
   return (data ?? []) as LigneDeBord[];
+}
+
+/**
+ * L'onglet « Parrains » (migration 0144) : les parrains et les invitations de
+ * parrain en attente que la base accepte de montrer — tout pour qui dirige la
+ * commission, son département pour un pilote, rien pour les autres — avec
+ * leurs candidats en suivi. Déjà rangés dans l'ordre de l'écran.
+ */
+export async function parrainsDeLaCommission(): Promise<ParrainVisible[]> {
+  const supabase = await supabaseServer();
+  const { data, error } = await supabase.rpc('accompagnants_parrains');
+  if (error) {
+    console.error('[accompagnants] parrains illisibles', error);
+    return [];
+  }
+  return rangerLesParrains(lireParrains(data));
 }
 
 /** Le journal, pour qui dirige la commission ; vide pour les autres. */

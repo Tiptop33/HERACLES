@@ -48,13 +48,14 @@ export async function POST(requete: Request) {
     if (lu.data.nature === 'invitee') {
       // La base ne rend l'invitation qu'à qui aurait pu l'annuler.
       const { data: ancienne, error } = await admin
-        .rpc('accompagnants_invitation_annulee', { emetteur: user.id, cible: lu.data.id })
+        .rpc('accompagnants_invitation_a_reprendre', { emetteur: user.id, cible: lu.data.id })
         .single<{
           email: string;
           prenom: string | null;
           nom: string | null;
           role: RoleAccompagnants;
           departement: string | null;
+          telephone: string | null;
         }>();
       if (error || !ancienne) return vers(CODES[error?.code ?? ''] ?? 'echec');
 
@@ -64,6 +65,7 @@ export async function POST(requete: Request) {
         nom: ancienne.nom ?? '',
         role: ancienne.role,
         departement: ancienne.departement,
+        telephone: ancienne.telephone,
       });
       if (!issue.ok) return vers(issue.status === 403 ? 'droit' : 'echec');
 

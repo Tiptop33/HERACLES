@@ -14,6 +14,7 @@ import FenetreDEffacement from './FenetreDEffacement';
 import FenetreDeRetrait from './FenetreDeRetrait';
 import InviterUnFrere from './InviterUnFrere';
 import FreresConnectes from './FreresConnectes';
+import OngletParrains from './OngletParrains';
 import ParametresAccompagnants from './ParametresAccompagnants';
 import OngletDossiers from './dossier/OngletDossiers';
 import OngletMonDossier from './dossier/OngletMonDossier';
@@ -69,6 +70,8 @@ const nomDe = (f: { prenom: string | null; nom: string | null; email: string }) 
  *     le titre, le bouton « Inviter » qui ouvre la fenêtre, puis le cadre des
  *     membres en quatre parties : les frères (responsable, pilote, parrain,
  *     coach, expert), les frères retirés, les candidats, les candidats retirés ;
+ *     et l'onglet « Parrains » (0144), la liste des parrains avec leurs
+ *     candidats en suivi ;
  *   * les autres : l'annonce de l'ouverture prochaine, comme avant.
  *
  * Le menu a ses propres classes, sans rien emprunter à la colonne d'EMPLOI :
@@ -150,6 +153,9 @@ export default async function AccueilAccompagnants({
     ...(peutInviter
       ? [
           { code: 'inviter', libelle: 'Inviter un Frère' },
+          // La liste des parrains, juste sous « Inviter un Frère » (demande de
+          // Ludo, 14 décembre 2026) : mêmes yeux que la liste des membres.
+          { code: 'parrains', libelle: 'Parrains' },
           { code: 'dossiers', libelle: 'Dossiers des candidats' },
         ]
       : []),
@@ -205,6 +211,7 @@ export default async function AccueilAccompagnants({
         )}
         {barre}
         {estCandidat && onglet === 'dossier' && <OngletMonDossier />}
+        {peutInviter && onglet === 'parrains' && <OngletParrains roles={roles} departements={departements} />}
         {peutInviter && onglet === 'dossiers' && <OngletDossiers dossier={dossier} decision={decision} />}
         {estCandidat && onglet === 'team' && moi && <OngletMaTeam moi={moi} />}
         {estFrere && onglet === 'accompagnements' && moi && <OngletAccompagnements acc={acc} moi={moi} />}
