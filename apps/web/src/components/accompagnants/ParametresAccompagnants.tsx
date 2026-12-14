@@ -2,8 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { appliquerLeFond } from '@/lib/fond-d-ecran';
-import { EVENEMENT_PHOTO } from './FreresConnectes';
 import HistoriqueDesConnexions from './HistoriqueDesConnexions';
+import MaPhoto from './MaPhoto';
 
 /**
  * L'onglet « Paramètres », tout en bas du menu de la commission ACCOMPAGNANTS,
@@ -60,11 +60,6 @@ export default function ParametresAccompagnants({
 }) {
   const [ouverte, setOuverte] = useState(false);
   const [rubrique, setRubrique] = useState<Rubrique>('fond');
-  const [aPhoto, setAPhoto] = useState(true);
-  const [version, setVersion] = useState(0);
-  const [photoEnCours, setPhotoEnCours] = useState(false);
-  const [erreurPhoto, setErreurPhoto] = useState<string | null>(null);
-  const selecteur = useRef<HTMLInputElement>(null);
   const [position, setPosition] = useState<Position>({ x: MARGE, y: 80 });
   const [theme, setTheme] = useState<Theme>('clair');
 
@@ -133,45 +128,6 @@ export default function ParametresAccompagnants({
   function choisir(nouveau: Theme) {
     setTheme(nouveau);
     appliquerLeFond(nouveau);
-  }
-
-  // La photo : déposée dès qu'elle est choisie, sans bouton « Enregistrer ».
-  async function changerPhoto(requete: Promise<Response>) {
-    setPhotoEnCours(true);
-    setErreurPhoto(null);
-    try {
-      const r = await requete;
-      const resultat = await r.json().catch(() => ({}));
-      if (!r.ok) {
-        setErreurPhoto(resultat.erreur ?? 'L’opération a échoué. Réessayez.');
-        return false;
-      }
-      setVersion(Date.now());
-      window.dispatchEvent(new Event(EVENEMENT_PHOTO));
-      return true;
-    } catch {
-      setErreurPhoto('La connexion au serveur a échoué. Réessayez.');
-      return false;
-    } finally {
-      setPhotoEnCours(false);
-    }
-  }
-
-  function deposerPhoto(fichier: File | undefined) {
-    if (!fichier) return;
-    if (fichier.size > 2 * 1024 * 1024) {
-      setErreurPhoto('La photo dépasse 2 Mo.');
-      return;
-    }
-    const corps = new FormData();
-    corps.set('photo', fichier);
-    changerPhoto(fetch('/api/accompagnants/photo', { method: 'POST', body: corps })).then(
-      (ok) => ok && setAPhoto(true),
-    );
-  }
-
-  function retirerPhoto() {
-    changerPhoto(fetch('/api/accompagnants/photo', { method: 'DELETE' })).then((ok) => ok && setAPhoto(false));
   }
 
   const rubriques: { code: Rubrique; libelle: string }[] = [
@@ -266,60 +222,7 @@ export default function ParametresAccompagnants({
                 ))}
               </fieldset>
             ) : (
-              <div className="fenetre-parametres-reglage">
-                <div className="fenetre-parametres-photo">
-                  {aPhoto ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={`/api/accompagnants/photo/${moi}?v=${version}`}
-                      alt="Votre photo"
-                      width={72}
-                      height={72}
-                      onError={() => setAPhoto(false)}
-                    />
-                  ) : (
-                    <span className="maigre">Pas de photo : les frères voient vos initiales.</span>
-                  )}
-                </div>
-                <input
-                  ref={selecteur}
-                  type="file"
-                  accept="image/jpeg,image/png,image/webp"
-                  className="visuellement-cache"
-                  tabIndex={-1}
-                  aria-hidden="true"
-                  onChange={(e) => {
-                    deposerPhoto(e.target.files?.[0]);
-                    e.target.value = '';
-                  }}
-                />
-                <span className="accompagnants-gestes">
-                  <button
-                    type="button"
-                    className="bouton bouton--petit"
-                    onClick={() => selecteur.current?.click()}
-                    disabled={photoEnCours}
-                  >
-                    {photoEnCours ? 'Envoi…' : aPhoto ? 'Changer' : 'Choisir une photo'}
-                  </button>
-                  {aPhoto && (
-                    <button
-                      type="button"
-                      className="bouton bouton--petit bouton--danger"
-                      onClick={retirerPhoto}
-                      disabled={photoEnCours}
-                    >
-                      Retirer
-                    </button>
-                  )}
-                </span>
-                <p className="aide">JPEG, PNG ou WebP, 2 Mo au plus. Seuls les frères de la commission la voient.</p>
-                {erreurPhoto && (
-                  <p className="erreur" role="alert">
-                    {erreurPhoto}
-                  </p>
-                )}
-              </div>
+              moi && <MaPhoto moi={moi} />
             )}
           </div>
         </div>

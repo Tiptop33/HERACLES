@@ -1,5 +1,4 @@
 import { z } from 'zod';
-import { telephoneFacultatif } from './parrainage';
 
 /**
  * La commission ACCOMPAGNANTS (migration 0133).
@@ -68,21 +67,12 @@ export function ceQueJePeuxInviter(mesRoles: MonRole[]): {
   return { roles: ['parrain', 'coach', 'expert', 'candidat'], departements };
 }
 
-const nomPropre = (champ: string) =>
-  z
-    .string({ error: `Le ${champ} est requis.` })
-    .trim()
-    .min(1, `Le ${champ} est requis.`)
-    .max(80, `Le ${champ} ne doit pas dépasser 80 caractères.`);
-
 export const InvitationAccompagnants = z
   .object({
-    prenom: nomPropre('prénom'),
-    nom: nomPropre('nom'),
+    // Plus de prénom, de nom ni de téléphone (demande de Ludo, 14 décembre
+    // 2026) : le frère donne son prénom et son nom en acceptant l'invitation,
+    // et son téléphone dans « Mon compte ».
     email: z.string().trim().toLowerCase().pipe(z.email("L'adresse e-mail n'est pas valide.")),
-    // Facultatif (14 décembre 2026) : il passe sur la fiche du frère, qui le
-    // corrige ensuite dans « Mon compte ». Même règle que le parrainage d'EMPLOI.
-    telephone: telephoneFacultatif(40),
     role: z.enum(ROLES_ACCOMPAGNANTS, { error: 'Choisissez un rôle.' }),
     departement: z
       .enum(Object.keys(DEPARTEMENTS_ACCOMPAGNANTS) as [DepartementAccompagnants, ...DepartementAccompagnants[]], {
