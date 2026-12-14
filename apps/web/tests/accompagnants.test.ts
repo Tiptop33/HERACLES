@@ -153,7 +153,9 @@ describe('l’écran où le frère ouvre son compte', () => {
     ]);
 
     // La base : seules ces migrations de la commission rendent un téléphone
-    // (parrains en 0144 et 0148, coachs et experts en 0149).
+    // (parrains en 0144 et 0148, coachs et experts en 0149). La 0151 rend la
+    // même liste des parrains, avec leur photo : mêmes lignes, mêmes yeux —
+    // ni rôle, ni lecteur de plus, la phrase et le registre restent justes.
     const migrations = join(__dirname, '..', '..', '..', 'supabase', 'migrations');
     const lisent = readdirSync(migrations)
       .filter((nom) => nom.endsWith('.sql') && nom >= '0133')
@@ -162,6 +164,6 @@ describe('l’écran où le frère ouvre son compte', () => {
         return /\baccompagnants[._]/.test(sql) && /telephone/i.test(sql);
       })
       .map((nom) => nom.slice(0, 4));
-    expect(lisent, aRevoir).toEqual(['0144', '0148', '0149']);
+    expect(lisent, aRevoir).toEqual(['0144', '0148', '0149', '0151']);
   });
 });

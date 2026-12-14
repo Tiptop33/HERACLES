@@ -33,9 +33,10 @@ export const POURQUOI_LE_TELEPHONE = 'Pour que la commission puisse vous joindre
 
 /**
  * Les rôles dont le téléphone figure dans une liste de la commission : les
- * onglets « Parrains » (migrations 0144, 0148), « Coachs » et « Experts »
- * (0149). Celui d'un candidat, d'un pilote ou d'un responsable n'est rendu par
- * aucune fonction : seule sa propre fiche le porte.
+ * onglets « Parrains » (migrations 0144, 0148, et 0151 qui rend la même liste
+ * avec la photo), « Coachs » et « Experts » (0149). Celui d'un candidat, d'un
+ * pilote ou d'un responsable n'est rendu par aucune fonction : seule sa propre
+ * fiche le porte.
  */
 export const ROLES_AU_TELEPHONE_LISTE: readonly RoleAccompagnants[] = ['parrain', 'coach', 'expert'];
 
