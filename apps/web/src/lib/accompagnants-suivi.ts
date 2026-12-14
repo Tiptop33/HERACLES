@@ -95,9 +95,9 @@ export type Suivi = {
     parcours: Parcours[];
     valide_le: string;
     /**
-     * Le téléphone du candidat (migration 0152). La clé n'arrive que pour le
-     * pilote du département et la Team : `null` dit « pas de numéro », la clé
-     * absente dit « pas pour vous ».
+     * Le téléphone du candidat (migrations 0152 et 0153). La clé n'arrive que
+     * pour qui dirige la commission, le pilote du département et la Team :
+     * `null` dit « pas de numéro », la clé absente dit « pas pour vous ».
      */
     telephone?: string | null;
   };

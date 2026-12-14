@@ -6,10 +6,12 @@
 --   * le parrain et le coach de la Team le voient sur le suivi ;
 --   * un numéro non renseigné arrive `null`, clé présente : « pas de numéro »
 --     ne se confond pas avec « pas pour vous » ;
---   * ne le voient pas : qui dirige la commission sans être pilote ni de la
---     Team, l'expert seulement sollicité, le parrain d'une autre Team, le
---     pilote d'un autre département, un autre candidat, le candidat lui-même
---     (ces lectures ne lui renvoient pas son numéro) ;
+--   * ne le voient pas : l'expert seulement sollicité, le parrain d'une autre
+--     Team, le pilote d'un autre département, un autre candidat, le candidat
+--     lui-même (ces lectures ne lui renvoient pas son numéro) ;
+--   * qui dirige la commission : il le voit depuis la migration 0153, et
+--     c'est le test 0153 qui l'éprouve — tous les tests passent sur une base
+--     qui a reçu toutes les migrations ;
 --   * le parrain remplacé ne le voit plus ; le candidat exclu n'est plus
 --     montré avec son numéro ;
 --   * anon n'appelle rien, et la fonction de droit ne s'appelle pas du dehors.
@@ -150,20 +152,22 @@ begin;
     'et voit, pour le sien, qu''aucun numéro n''est renseigné');
 commit;
 
-\echo '— ceux qui ne le voient pas'
+\echo '— qui dirige la commission (son téléphone : test 0153)'
 begin;
   set local role authenticated;
   set local request.jwt.claims = '{"sub":"cccccccc-0152-0000-0000-00000000000a"}';
+  -- Qui dirige la commission : le téléphone lui est rendu depuis 0153 (voir
+  -- son test). Ici, seulement que ses deux lectures s'ouvrent comme avant.
   select public.verifier(
     (public.accompagnants_suivi(:'acc1') -> 'droits' ->> 'lire')::boolean
-      and (public.accompagnants_suivi(:'acc1') -> 'candidat' ->> 'prenom') = 'Anne'
-      and not ((public.accompagnants_suivi(:'acc1') -> 'candidat') ? 'telephone'),
-    'qui dirige la commission lit le suivi, sans le téléphone');
+      and (public.accompagnants_suivi(:'acc1') -> 'candidat' ->> 'prenom') = 'Anne',
+    'qui dirige la commission lit le suivi');
   select public.verifier(
-    public.accompagnants_dossier_du_candidat(:'acc3') ? 'champs'
-      and not ((public.accompagnants_dossier_du_candidat(:'acc3') -> 'candidat') ? 'telephone'),
-    'qui dirige la commission lit le dossier, sans le téléphone');
+    public.accompagnants_dossier_du_candidat(:'acc3') ? 'champs',
+    'qui dirige la commission lit le dossier');
 commit;
+
+\echo '— ceux qui ne le voient pas'
 begin;
   set local role authenticated;
   set local request.jwt.claims = '{"sub":"cccccccc-0152-0000-0000-000000000010"}';
@@ -206,10 +210,11 @@ select public.verifier(
   not accompagnants.voit_le_telephone_du_candidat(:'coach', :'acc3')
     and accompagnants.voit_le_telephone_du_candidat(:'coach', :'acc1')
     and accompagnants.voit_le_telephone_du_candidat(:'pilote', :'acc3')
-    and not accompagnants.voit_le_telephone_du_candidat(:'admin', :'acc1')
+    and not accompagnants.voit_le_telephone_du_candidat(:'landais', :'acc1')
+    and not accompagnants.voit_le_telephone_du_candidat(:'expert', :'acc1')
     and not accompagnants.voit_le_telephone_du_candidat(:'parrain', :'acc4')
     and not accompagnants.voit_le_telephone_du_candidat(null, :'acc1'),
-  'pilote du département ou Team d''un dossier validé, et personne d''autre');
+  'pilote du département ou Team d''un dossier validé ; ni autre pilote, ni expert, ni après l''exclusion');
 delete from accompagnants.team_membre where accompagnement_id = :'acc3';
 
 -- Le parrain d'Anne est remplacé.

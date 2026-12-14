@@ -114,8 +114,10 @@ describe('l’écran où le frère ouvre son compte', () => {
 
   it('dit qui voit le téléphone, selon le rôle de l’invitation (14 décembre 2026)', () => {
     const vu = 'Seuls le voient ceux qui dirigent la commission et le pilote de votre département.';
-    // Le candidat : son pilote et sa Team — son parrain et son coach (migration 0152).
-    const duCandidat = 'Seuls le voient le pilote de votre département, votre parrain et votre coach.';
+    // Le candidat : qui dirige la commission, son pilote et sa Team — son parrain
+    // et son coach (migrations 0152 et 0153).
+    const duCandidat =
+      'Seuls le voient ceux qui dirigent la commission, le pilote de votre département, votre parrain et votre coach.';
     const personne = 'Personne d’autre ne le voit dans l’application.';
     expect(ROLES_AU_TELEPHONE_LISTE).toEqual(['parrain', 'coach', 'expert']);
     expect(quiVoitLeTelephone('candidat')).toBe(duCandidat);
@@ -144,7 +146,8 @@ describe('l’écran où le frère ouvre son compte', () => {
       'la phrase de quiVoitLeTelephone() et le registre des traitements (§ 5 quater).';
 
     // Les écrans : les trois listes, la fenêtre où chacun corrige SA fiche, et
-    // la fiche du candidat — son suivi (pilote et Team) et son dossier (pilote).
+    // la fiche du candidat — son suivi (qui dirige, pilote et Team) et son
+    // dossier (qui dirige et pilote).
     const dossier = join(__dirname, '..', 'src', 'components', 'accompagnants');
     const fichiers = (ou: string): string[] =>
       readdirSync(ou).flatMap((nom) => {
@@ -169,7 +172,8 @@ describe('l’écran où le frère ouvre son compte', () => {
     // (parrains en 0144 et 0148, coachs et experts en 0149). La 0151 rend la
     // même liste des parrains, avec leur photo : mêmes lignes, mêmes yeux —
     // ni rôle, ni lecteur de plus. La 0152 rend le téléphone du candidat à son
-    // pilote et à sa Team : la phrase dite au candidat et le registre le disent.
+    // pilote et à sa Team, la 0153 à qui dirige la commission : la phrase dite
+    // au candidat et le registre le disent.
     const migrations = join(__dirname, '..', '..', '..', 'supabase', 'migrations');
     const lisent = readdirSync(migrations)
       .filter((nom) => nom.endsWith('.sql') && nom >= '0133')
@@ -178,11 +182,11 @@ describe('l’écran où le frère ouvre son compte', () => {
         return /\baccompagnants[._]/.test(sql) && /telephone/i.test(sql);
       })
       .map((nom) => nom.slice(0, 4));
-    expect(lisent, aRevoir).toEqual(['0144', '0148', '0149', '0151', '0152']);
+    expect(lisent, aRevoir).toEqual(['0144', '0148', '0149', '0151', '0152', '0153']);
   });
 });
 
-describe('le téléphone du candidat, pour son pilote et sa Team (migration 0152)', () => {
+describe('le téléphone du candidat, pour qui dirige, son pilote et sa Team (migrations 0152 et 0153)', () => {
   const source = (chemin: string) => readFileSync(join(__dirname, '..', 'src', chemin), 'utf8');
   const migration = readFileSync(
     join(
@@ -196,21 +200,38 @@ describe('le téléphone du candidat, pour son pilote et sa Team (migration 0152
     ),
     'utf8',
   );
+  // La 0153 redéfinit la fonction de droit : c'est elle qui vaut, puisque les
+  // migrations se rejouent dans l'ordre à chaque mise en ligne.
+  const migrationQuiDirige = readFileSync(
+    join(__dirname, '..', '..', '..', 'supabase', 'migrations', '0153_telephone_du_candidat_pour_qui_dirige.sql'),
+    'utf8',
+  );
+  const corpsDuDroit = (sql: string) =>
+    /function accompagnants\.voit_le_telephone_du_candidat\(compte uuid, acc uuid\)[\s\S]*?\$\$([\s\S]*?)\$\$/.exec(
+      sql,
+    )?.[1] ?? '';
 
-  it('se décide dans la base : le pilote du département ou la Team, personne d’autre', () => {
-    const droit =
-      /function accompagnants\.voit_le_telephone_du_candidat\(compte uuid, acc uuid\)[\s\S]*?\$\$([\s\S]*?)\$\$/.exec(
-        migration,
-      )?.[1] ?? '';
+  it('se décide dans la base : qui dirige, le pilote du département ou la Team, personne d’autre', () => {
+    const droit = corpsDuDroit(migrationQuiDirige);
+    expect(droit).toContain('accompagnants.dirige(compte)');
     expect(droit).toContain('accompagnants.pilote_de(compte, a.departement)');
-    expect(droit).toContain('accompagnants.dans_la_team(compte, acc)');
-    expect(droit).toContain('not accompagnants.est_exclu(acc)');
-    // Diriger la commission ne suffit pas : ce n'est pas ce qui a été demandé.
-    expect(droit).not.toContain('dirige');
-    expect(droit).not.toContain('suit_le_dossier');
-    // La fonction de droit ne s'appelle pas du navigateur.
+    expect(droit).toContain("a.etat = 'team' and accompagnants.dans_la_team(compte, acc)");
+    // L'exclusion ferme le numéro à tous, qui dirige compris : elle porte sur
+    // l'ensemble des trois cas, pas sur un seul.
+    expect(droit).toMatch(/^\s*select not accompagnants\.est_exclu\(acc\)\s+and exists \(/);
+    // Ni le candidat lui-même, ni l'expert, ni un pilote d'un autre département :
+    // la fonction ne passe par aucun droit plus large que ces trois-là.
+    expect(droit).not.toMatch(/suit_le_dossier|lit_le_suivi|est_candidat_de|a_la_commission/);
+    // La 0153 ne touche qu'au droit : les deux fonctions qui rendent le numéro
+    // restent celles de la 0152, gardées par lui.
+    expect(migrationQuiDirige).not.toMatch(/function public\./);
+    expect(migrationQuiDirige).not.toContain('accompagnants.telephone_du_candidat(acc uuid)');
+    // La fonction de droit ne s'appelle pas du navigateur, ni en 0152 ni en 0153.
     expect(migration).toMatch(
       /revoke all on function accompagnants\.voit_le_telephone_du_candidat\(uuid, uuid\),\s+accompagnants\.telephone_du_candidat\(uuid\) from public, anon, authenticated;/,
+    );
+    expect(migrationQuiDirige).toMatch(
+      /revoke all on function accompagnants\.voit_le_telephone_du_candidat\(uuid, uuid\)\s+from public, anon, authenticated;/,
     );
   });
 
@@ -239,7 +260,7 @@ describe('le téléphone du candidat, pour son pilote et sa Team (migration 0152
     expect(composant).toContain('non renseigné');
   });
 
-  it('ne part pas dans l’écran partagé du guidage : le guide n’a pas forcément ce droit', () => {
+  it('ne part pas dans l’écran partagé du guidage : il ne sert pas à guider', () => {
     // rrweb n'enregistre d'un élément « rr-block » ni le texte ni le lien.
     const composant = source('components/accompagnants/TelephoneDuCandidat.tsx');
     expect(composant).toContain('<a className="candidat-numero rr-block" href={`tel:${tel.lien}`}>');

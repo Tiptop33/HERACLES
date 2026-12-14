@@ -64,13 +64,18 @@ livret que ce parrain a ouvert, même s'il ne l'aurait pas ouvert lui-même.
 Ce qui borne l'écart :
 
 - un pilote ne guide que les frères de son département, dont il voit déjà les
-  candidats ; qui dirige voit déjà tout, à une exception près ;
-- **le téléphone d'un candidat ne part pas dans le miroir** (migration 0152).
-  La base ne le rend qu'au pilote de son département et à sa Team : qui dirige
-  la commission ne le lit pas par ses droits, et ne doit pas le lire en
-  guidant un parrain. Le composant `TelephoneDuCandidat` porte la classe
-  `rr-block` : rrweb n'enregistre alors de l'élément que sa taille, ni son
-  texte ni son lien `tel:`. Le guide voit « Téléphone : » suivi d'un blanc ;
+  candidats — à une exception près : un frère membre de deux départements
+  peut ouvrir, pendant le partage, le livret d'un candidat de l'autre ; qui
+  dirige voit déjà tout ;
+- **le téléphone d'un candidat ne part pas dans le miroir**, quel que soit le
+  guide (migrations 0152 et 0153). La base ne le rend qu'à qui dirige la
+  commission, au pilote de son département et à sa Team. Il ne sert pas à
+  guider, et un pilote lirait sinon, dans le cas ci-dessus, le numéro d'un
+  candidat que ses droits ne lui ouvrent pas. Le composant
+  `TelephoneDuCandidat` porte la classe `rr-block` : rrweb n'enregistre alors
+  de l'élément que sa taille, ni son texte ni son lien `tel:`. Le guide voit
+  « Téléphone : » suivi d'un blanc — y compris celui qui dirige la commission,
+  qui le lit en ouvrant lui-même la fiche ;
 - les images (photos, pièces) sont demandées par le navigateur du guide, avec
   **sa** session : celles qu'il n'a pas le droit de voir restent vides ;
 - le frère choisit ce qu'il affiche pendant le partage, et le journal garde

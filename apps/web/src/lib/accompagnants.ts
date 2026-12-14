@@ -35,9 +35,9 @@ export const POURQUOI_LE_TELEPHONE = 'Pour que la commission puisse vous joindre
  * Les rôles dont le téléphone figure dans une liste de la commission : les
  * onglets « Parrains » (migrations 0144, 0148, et 0151 qui rend la même liste
  * avec la photo), « Coachs » et « Experts » (0149). Celui d'un candidat n'est
- * dans aucune liste : son pilote et sa Team le lisent sur sa fiche (migration
- * 0152). Celui d'un pilote ou d'un responsable n'est rendu par aucune
- * fonction : seule sa propre fiche le porte.
+ * dans aucune liste : qui dirige la commission, son pilote et sa Team le
+ * lisent sur sa fiche (migrations 0152 et 0153). Celui d'un pilote ou d'un
+ * responsable n'est rendu par aucune fonction : seule sa propre fiche le porte.
  */
 export const ROLES_AU_TELEPHONE_LISTE: readonly RoleAccompagnants[] = ['parrain', 'coach', 'expert'];
 
@@ -48,17 +48,18 @@ export const ROLES_AU_TELEPHONE_LISTE: readonly RoleAccompagnants[] = ['parrain'
  * devient fausse — le test de `accompagnants.test.ts` le rappelle, et le
  * registre des traitements (§ 5 quater) porte les trois phrases.
  *
- * Le candidat : le pilote de son département et sa Team, c'est-à-dire son
- * parrain et son coach (migration 0152, demande de Ludo du 14 décembre 2026).
- * La phrase nomme le parrain et le coach plutôt que « la Team » : le candidat
- * qui ouvre son compte ne connaît pas encore ce mot.
+ * Le candidat : qui dirige la commission, le pilote de son département et sa
+ * Team, c'est-à-dire son parrain et son coach (migrations 0152 et 0153,
+ * demandes de Ludo du 14 décembre 2026). La phrase nomme le parrain et le
+ * coach plutôt que « la Team » : le candidat qui ouvre son compte ne connaît
+ * pas encore ce mot. Elle suit `accompagnants.voit_le_telephone_du_candidat()`.
  */
 export function quiVoitLeTelephone(role: RoleAccompagnants): string {
   if (ROLES_AU_TELEPHONE_LISTE.includes(role)) {
     return 'Seuls le voient ceux qui dirigent la commission et le pilote de votre département.';
   }
   if (role === 'candidat') {
-    return 'Seuls le voient le pilote de votre département, votre parrain et votre coach.';
+    return 'Seuls le voient ceux qui dirigent la commission, le pilote de votre département, votre parrain et votre coach.';
   }
   return 'Personne d’autre ne le voit dans l’application.';
 }

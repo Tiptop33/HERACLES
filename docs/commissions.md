@@ -339,29 +339,36 @@ saisie. L'onglet en donne la liste.
   suivante, selon le rôle de l'invitation (`quiVoitLeTelephone()`, `lib/accompagnants.ts`) : à un
   parrain, un coach ou un expert, « Seuls le voient ceux qui dirigent la commission et le pilote
   de votre département. » — ce que rendent les onglets « Parrains », « Coachs » et « Experts » ;
-  à un candidat, « Seuls le voient le pilote de votre département, votre parrain et votre
-  coach. » (migration 0152) ; à un pilote ou un responsable, « Personne d’autre ne le voit dans
-  l’application. » — aucune fonction ne rend leur numéro. **La phrase suit ce que la base
+  à un candidat, « Seuls le voient ceux qui dirigent la commission, le pilote de votre
+  département, votre parrain et votre coach. » (migrations 0152 et 0153) ; à un pilote ou un
+  responsable, « Personne d’autre ne le voit dans l’application. » — aucune fonction ne rend
+  leur numéro. **La phrase suit ce que la base
   rend** : un test liste les écrans et les migrations de la commission qui lisent un téléphone,
   et casse dès qu'il s'en ajoute un ; il faut alors revoir `ROLES_AU_TELEPHONE_LISTE`, la phrase
   et le registre.
-- **Le téléphone du candidat, pour son pilote et sa Team** (demande de Ludo, 14 décembre 2026,
-  migration 0152). Le numéro exigé du candidat « pour que la commission puisse le joindre »
-  n'était montré à personne. Il l'est maintenant à ceux qui ont à l'appeler, et à eux seuls :
+- **Le téléphone du candidat, pour qui dirige la commission, son pilote et sa Team** (demandes
+  de Ludo, 14 décembre 2026, migrations 0152 et 0153). Le numéro exigé du candidat « pour que la
+  commission puisse le joindre » n'était montré à personne. Il l'est maintenant à ceux qui ont à
+  l'appeler, et à eux seuls :
   - **le pilote de son département**, sur le dossier d'engagement qu'il ouvre (« Dossiers des
     candidats », une ligne « Téléphone » après le département) — dès avant la validation — et en
     tête du suivi ;
   - **sa Team**, son parrain et son coach, en tête du suivi (« Accompagnements », sous le nom du
-    candidat).
+    candidat) ;
+  - **ceux qui dirigent la commission** — le responsable et les administrateurs qui ont coché
+    Accompagnants —, sur les deux mêmes écrans, pour tous les départements (migration 0153) :
+    ils y font ce qu'un pilote fait dans le sien.
 
-  Ni qui dirige la commission (s'il n'est pas pilote de ce département ou de cette Team), ni
-  l'expert seulement sollicité, ni un autre pilote, ni le candidat lui-même par ces écrans. Aucune
-  liste ne porte le numéro : il faut ouvrir la fiche. **La base décide**
-  (`accompagnants.voit_le_telephone_du_candidat()`) : la clé `candidat.telephone` arrive avec le
+  Ni l'expert seulement sollicité, ni un pilote d'un autre département, ni un administrateur qui
+  n'a pas coché Accompagnants, ni le candidat lui-même par ces écrans. Aucune liste ne porte le
+  numéro : il faut ouvrir la fiche. **La base décide**
+  (`accompagnants.voit_le_telephone_du_candidat()`, dont la migration 0153 porte la définition
+  qui vaut) : la clé `candidat.telephone` arrive avec le
   numéro, ou `null` s'il n'est pas renseigné (« non renseigné » à l'écran) ; pour les autres, la
   clé n'arrive pas et la ligne ne s'affiche pas. Le numéro se compose d'un geste (lien `tel:`).
-  Il cesse d'être montré à l'exclusion du candidat, et au parrain ou au coach remplacé. Il ne
-  part pas dans l'écran partagé du guidage (`rr-block`, `docs/guidage.md`).
+  Il cesse d'être montré à tous à l'exclusion du candidat, et au parrain ou au coach remplacé.
+  Il ne part pas dans l'écran partagé du guidage, quel que soit le guide (`rr-block`,
+  `docs/guidage.md`).
 - **Le stylo de sa propre ligne** (décision de Ludo, 14 décembre 2026, migration 0148) : un
   frère connecté modifie SA fiche, jamais celle d'un autre. Le stylo est juste avant la
   corbeille, sur sa ligne dans « Parrains » et dans « Inviter un Frère ». Un parrain a désormais

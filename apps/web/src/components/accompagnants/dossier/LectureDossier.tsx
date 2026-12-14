@@ -51,7 +51,8 @@ export default function LectureDossier({ dossier }: { dossier: DossierComplet })
             <dt>Département</dt>
             <dd>{libelleDepartement(dossier.departement)}</dd>
           </div>
-          {/* Le téléphone : la base ne l'envoie qu'au pilote du département (0152). */}
+          {/* Le téléphone : la base ne l'envoie qu'à qui dirige la commission et au pilote du
+              département (0152, 0153). */}
           {dossier.candidat.telephone !== undefined && (
             <div className="dossier-ligne">
               <dt>Téléphone</dt>

@@ -1,5 +1,8 @@
 -- 0152 — Le téléphone du candidat, pour son pilote et sa Team.
 --
+-- DEPUIS 0153, qui dirige la commission le voit aussi : la fonction de droit
+-- ci-dessous y est redéfinie. Ce qui suit décrit l'état à cette migration.
+--
 -- Ce que ça change : dans ACCOMPAGNANTS, le téléphone d'un candidat
 -- (`profil.telephone`, exigé à l'ouverture de son compte « pour que la
 -- commission puisse le joindre ») n'était montré à personne. Il l'est
