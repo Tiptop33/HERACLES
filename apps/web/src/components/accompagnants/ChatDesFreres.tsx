@@ -12,6 +12,7 @@ import {
   pastilleNonLus,
   type MessageDuChat,
 } from '@/lib/accompagnants-chat';
+import { SIGNAL_FENETRE_FLOTTANTE } from '@/lib/aide/signaux';
 
 /** Tant que le chat est ouvert et visible, un coup d'œil toutes les cinq secondes. */
 const INTERVALLE_MS = 5_000;
@@ -33,6 +34,11 @@ const PRES_DU_BAS_PX = 80;
  * Ouvert, il lit les cent derniers messages, puis seulement la suite, toutes
  * les cinq secondes tant que l'onglet est visible. Entrée envoie, Maj + Entrée
  * passe à la ligne, Échap ferme.
+ *
+ * Le bouton « Aide », pour ceux qui l'ont, se tient juste à sa gauche : le
+ * chat garde le coin, à la même place pour tous les frères (décision du
+ * 14 décembre 2026). Les deux fenêtres s'ouvrent au même endroit : ouvrir
+ * l'une referme l'autre (`SIGNAL_FENETRE_FLOTTANTE`).
  *
  * Fermé, il ne lit aucun message : il demande seulement, toutes les trente
  * secondes, combien de messages des autres frères restent à lire, et pose ce
@@ -190,27 +196,45 @@ export default function ChatDesFreres() {
     };
   }, [ouvert, lire]);
 
-  // Ouvrir : la pastille s'efface, les messages vont s'afficher.
+  // Ouvrir : la pastille s'efface, les messages vont s'afficher. À la
+  // fenêtre de l'aide, qui s'ouvre au même endroit, de se refermer.
   function ouvrir() {
     estOuvert.current = true;
     setNonLus(0);
     setOuvert(true);
+    window.dispatchEvent(new CustomEvent(SIGNAL_FENETRE_FLOTTANTE, { detail: 'chat' }));
   }
 
-  // Échap ferme quand le focus est dans la fenêtre.
   const fermer = useCallback(() => {
     estOuvert.current = false;
     setOuvert(false);
     bouton.current?.focus();
   }, []);
 
+  // L'aide s'ouvre à la même place : le chat se referme, sans reprendre le
+  // clavier — il est parti dans l'aide.
+  useEffect(() => {
+    const entendre = (e: Event) => {
+      if ((e as CustomEvent<unknown>).detail === 'chat') return;
+      estOuvert.current = false;
+      setOuvert(false);
+    };
+    window.addEventListener(SIGNAL_FENETRE_FLOTTANTE, entendre);
+    return () => window.removeEventListener(SIGNAL_FENETRE_FLOTTANTE, entendre);
+  }, []);
+
+  // Échap ferme quand le focus est dans la fenêtre — et ne ferme que le chat :
+  // écoutée la première (capture), la touche ne va pas plus loin, et n'arrête
+  // pas une visite de l'aide qui serait en cours derrière.
   useEffect(() => {
     if (!ouvert) return;
     const touche = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && fenetre.current?.contains(document.activeElement)) fermer();
+      if (e.key !== 'Escape' || !fenetre.current?.contains(document.activeElement)) return;
+      e.stopPropagation();
+      fermer();
     };
-    window.addEventListener('keydown', touche);
-    return () => window.removeEventListener('keydown', touche);
+    window.addEventListener('keydown', touche, true);
+    return () => window.removeEventListener('keydown', touche, true);
   }, [ouvert, fermer]);
 
   // À l'ouverture, le fil en bas ; et le curseur dans la zone de saisie, sauf

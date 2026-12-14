@@ -9219,9 +9219,14 @@ button.fenetre-offre-fermer {
    (`safe-area-inset`), et la hauteur suit `dvh` : le clavier d'un téléphone
    ne pousse pas la zone de saisie hors de l'écran. */
 
-.accompagnants-chat-bouton {
+/* Les deux mesures du coin : l'écart au bord et le diamètre du bouton. Posées
+   sur l'espace entier, pour que le bouton « Aide » se range sur elles. */
+.accompagnants-atelier {
   --chat-bord: 20px;
   --chat-taille: 3.25rem;
+}
+
+.accompagnants-chat-bouton {
   position: fixed;
   right: calc(var(--chat-bord) + env(safe-area-inset-right, 0px));
   bottom: calc(var(--chat-bord) + env(safe-area-inset-bottom, 0px));
@@ -9282,8 +9287,6 @@ button.fenetre-offre-fermer {
 }
 
 .accompagnants-chat {
-  --chat-bord: 20px;
-  --chat-taille: 3.25rem;
   position: fixed;
   right: calc(var(--chat-bord) + env(safe-area-inset-right, 0px));
   bottom: calc(var(--chat-bord) + var(--chat-taille) + 12px + env(safe-area-inset-bottom, 0px));
@@ -9455,10 +9458,33 @@ button.fenetre-offre-fermer {
   padding-bottom: 5rem;
 }
 
+/* Le bouton « Aide », pour ceux qui l'ont (qui dirige, les pilotes) : juste à
+   gauche du chat, qui garde le coin — à la même place pour tous les frères
+   (décision du 14 décembre 2026). Centré sur la hauteur du rond. Sa fenêtre
+   s'ouvre là où s'ouvre celle du chat, au-dessus des deux boutons : ouvrir
+   l'une referme l'autre. Ailleurs dans HERACLES, l'aide ne bouge pas. */
+.accompagnants-atelier:has(.accompagnants-chat-bouton) .aide-bouton {
+  right: calc(var(--chat-bord) + var(--chat-taille) + 12px + env(safe-area-inset-right, 0px));
+  bottom: calc(var(--chat-bord) + (var(--chat-taille) - 2.5rem - 2px) / 2 + env(safe-area-inset-bottom, 0px));
+}
+
+.accompagnants-atelier:has(.accompagnants-chat-bouton) .aide-fenetre {
+  right: calc(var(--chat-bord) + env(safe-area-inset-right, 0px));
+  bottom: calc(var(--chat-bord) + var(--chat-taille) + 12px + env(safe-area-inset-bottom, 0px));
+  max-height: min(540px, calc(100dvh - 2 * var(--chat-bord) - var(--chat-taille) - 12px));
+}
+
+/* Pendant une visite, quand l'étape est sur un autre écran, le personnage
+   attend dans le coin : il s'y pose au-dessus du rond, pour que sa bulle ne
+   cache ni le chat ni sa pastille. */
+.accompagnants-atelier:has(.accompagnants-chat-bouton) .aide-guide--coin {
+  right: calc(var(--chat-bord) + env(safe-area-inset-right, 0px));
+  bottom: calc(var(--chat-bord) + var(--chat-taille) + 12px + env(safe-area-inset-bottom, 0px));
+}
+
 /* Téléphone : la fenêtre prend toute la largeur, à 8 px des bords. */
 @media (max-width: 46rem) {
-  .accompagnants-chat-bouton,
-  .accompagnants-chat {
+  .accompagnants-atelier {
     --chat-bord: 12px;
   }
 

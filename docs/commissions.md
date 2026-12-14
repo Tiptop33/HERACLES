@@ -336,6 +336,15 @@ et non modale, l'écran dessous reste lisible et cliquable.
 - **Sur tous les écrans** : à 20 px du coin sur ordinateur et tablette ; sur
   téléphone, à 12 px, et la fenêtre prend la largeur de l'écran. La zone de
   saisie est à 16 px, pour que Safari ne zoome pas dessus.
+- **À côté du bouton « Aide »** (décision du 14 décembre 2026) : le chat garde
+  le coin, à la même place pour tous les frères. Qui dirige la commission et
+  les pilotes ont aussi le bouton « Aide » (`docs/aide.md`) : il se tient juste
+  à gauche du rond, à 12 px, dans cette commission seulement. Les deux
+  fenêtres s'ouvrent au même endroit, au-dessus des deux boutons : **ouvrir
+  l'une referme l'autre** (`SIGNAL_FENETRE_FLOTTANTE`, dans
+  `lib/aide/signaux.ts`). Pendant une visite de l'aide, le personnage qui
+  attend dans le coin se pose au-dessus du rond ; Échap, le curseur dans le
+  chat, ne ferme que le chat et laisse la visite continuer.
 
 Table `accompagnants.message_du_chat`, fermée ; fonctions `accompagnants_chat`
 et `accompagnants_ecrire_au_chat` ; route `api/accompagnants/chat` ; écran
