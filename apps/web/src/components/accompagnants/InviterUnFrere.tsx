@@ -30,19 +30,20 @@ import {
  * rôles et départements proposés sont ceux que la personne connectée peut
  * donner ; la base refait le contrôle de toute façon (0133).
  *
- * Le téléphone est facultatif (14 décembre 2026) : il passe sur la fiche du
- * frère, qui le corrige dans « Mon compte ». L'onglet « Parrains » ouvre la
- * même fenêtre avec le rôle « Parrain » déjà choisi (`roleInitial`) et son
+ * Ni prénom, ni nom, ni téléphone (demande de Ludo, 14 décembre 2026) :
+ * l'adresse, le rôle et le département suffisent. Le frère donne son prénom
+ * et son nom en acceptant l'invitation, son téléphone dans « Mon compte ».
+ * L'onglet « Parrains » ouvre la même fenêtre avec le rôle « Parrain » déjà choisi (`roleInitial`) et son
  * propre libellé de bouton.
  */
 
 type Position = { x: number; y: number };
-type Champ = 'prenom' | 'nom' | 'email' | 'telephone' | 'role' | 'departement';
+type Champ = 'email' | 'role' | 'departement';
 
 /** Largeur de la fenêtre : celle du CSS, pour la centrer à l'ouverture. */
 const LARGEUR = 460;
 /** Sa hauteur approchée, avant qu'elle soit mesurée. */
-const HAUTEUR = 490;
+const HAUTEUR = 340;
 /** L'écart minimal avec les bords de l'écran. */
 const MARGE = 16;
 
@@ -56,7 +57,7 @@ function bornee(p: Position, largeur: number, hauteur: number): Position {
   };
 }
 
-const VIDE = { prenom: '', nom: '', email: '', telephone: '' };
+const VIDE = { email: '' };
 
 export default function InviterUnFrere({
   roles,
@@ -165,8 +166,6 @@ export default function InviterUnFrere({
   /** Les champs obligatoires encore vides. */
   function champsVides(): Set<Champ> {
     const vides = new Set<Champ>();
-    if (!valeurs.prenom.trim()) vides.add('prenom');
-    if (!valeurs.nom.trim()) vides.add('nom');
     if (!valeurs.email.trim()) vides.add('email');
     if (!role) vides.add('role');
     if (role !== 'responsable' && !departement) vides.add('departement');
@@ -285,37 +284,10 @@ export default function InviterUnFrere({
                 son compte n’ouvre que la commission Accompagnants. S’il a déjà un compte, il y accède tout de suite.
               </p>
 
-              <div className="ligne-edition">
-                <label className={classeChamp('prenom')}>
-                  <span>Prénom</span>
-                  <input
-                    ref={premierChamp}
-                    name="prenom"
-                    autoComplete="off"
-                    required
-                    maxLength={80}
-                    value={valeurs.prenom}
-                    onChange={changer('prenom')}
-                    aria-invalid={manquants.has('prenom') || undefined}
-                  />
-                </label>
-                <label className={classeChamp('nom')}>
-                  <span>Nom</span>
-                  <input
-                    name="nom"
-                    autoComplete="off"
-                    required
-                    maxLength={80}
-                    value={valeurs.nom}
-                    onChange={changer('nom')}
-                    aria-invalid={manquants.has('nom') || undefined}
-                  />
-                </label>
-              </div>
-
               <label className={classeChamp('email')}>
                 <span>Adresse e-mail</span>
                 <input
+                  ref={premierChamp}
                   name="email"
                   type="email"
                   autoComplete="off"
@@ -323,20 +295,6 @@ export default function InviterUnFrere({
                   value={valeurs.email}
                   onChange={changer('email')}
                   aria-invalid={manquants.has('email') || undefined}
-                />
-              </label>
-
-              <label className={classeChamp('telephone')}>
-                <span>Téléphone (facultatif)</span>
-                <input
-                  name="telephone"
-                  type="tel"
-                  inputMode="tel"
-                  autoComplete="off"
-                  maxLength={40}
-                  value={valeurs.telephone}
-                  onChange={changer('telephone')}
-                  aria-invalid={manquants.has('telephone') || undefined}
                 />
               </label>
 
