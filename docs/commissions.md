@@ -268,3 +268,36 @@ des frères connectés, 0139) ; elle se prolonge tant qu'un signe arrive moins
 de trois minutes après le précédent. La durée est donc le temps passé
 l'espace ouvert et visible, à la minute près. Les candidats ne sont pas
 comptés.
+
+## Le chat des frères (migration 0144)
+
+Demande du 14 décembre 2026. En bas à droite de l'espace Accompagnants, un
+bouton rond ouvre au-dessus de lui la fenêtre « Chat des frères » : flottante
+et non modale, l'écran dessous reste lisible et cliquable.
+
+- **Qui** : les frères seulement (responsable, pilote, parrain, coach, expert,
+  administrateur qui a la case) — la même règle que pour les frères connectés
+  (`accompagnants.est_frere`). Un candidat ne voit pas le bouton, et la base
+  ne lui rend rien. Un frère retiré perd l'accès ; ses messages restent sous
+  son nom.
+- **Un seul fil**, commun à tous les départements. Pas de message privé.
+- **Écrire** : 2 000 caractères au plus. Entrée envoie, Maj + Entrée passe à
+  la ligne, Échap ferme. Un envoi refusé laisse le texte dans la zone.
+- **Lire** : les cent derniers messages à l'ouverture, puis seulement la
+  suite, toutes les cinq secondes tant que le chat est ouvert et l'onglet
+  visible. Fermé, le chat n'interroge pas le serveur.
+- **Conservation** : douze mois. Un message plus ancien est supprimé au
+  message suivant (dans `accompagnants_ecrire_au_chat`, sans tâche planifiée).
+  Les messages d'un compte supprimé partent avec lui.
+- **Sur tous les écrans** : à 20 px du coin sur ordinateur et tablette ; sur
+  téléphone, à 12 px, et la fenêtre prend la largeur de l'écran. La zone de
+  saisie est à 16 px, pour que Safari ne zoome pas dessus.
+
+Table `accompagnants.message_du_chat`, fermée ; fonctions `accompagnants_chat`
+et `accompagnants_ecrire_au_chat` ; route `api/accompagnants/chat` ; écran
+`ChatDesFreres.tsx` ; ce que l'écran et la route partagent dans
+`lib/accompagnants-chat.ts`.
+
+**Ce qui n'existe pas** (rien n'a été ajouté sans demande) : pas de pastille
+de messages non lus sur le bouton, pas de suppression ni de modification d'un
+message, pas de modération, pas de remontée au-delà des cent derniers messages.

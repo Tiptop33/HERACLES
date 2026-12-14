@@ -13,6 +13,7 @@ import { supabaseServer } from '@/lib/supabase-server';
 import FenetreDEffacement from './FenetreDEffacement';
 import FenetreDeRetrait from './FenetreDeRetrait';
 import InviterUnFrere from './InviterUnFrere';
+import ChatDesFreres from './ChatDesFreres';
 import FreresConnectes from './FreresConnectes';
 import ParametresAccompagnants from './ParametresAccompagnants';
 import OngletDossiers from './dossier/OngletDossiers';
@@ -256,6 +257,9 @@ export default async function AccueilAccompagnants({
           </main>
         )}
       </div>
+      {/* Le chat des frères, en bas à droite de l'espace (demande du
+          14 décembre 2026, 0144). Un candidat ne le voit pas. */}
+      {estFrere && <ChatDesFreres />}
     </div>
   );
 }

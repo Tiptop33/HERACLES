@@ -250,6 +250,21 @@ traitements.
 | **Durée de conservation** | La présence : une seule valeur par frère, remplacée à chaque visite ; ⚠️ *elle reste en base après la dernière visite (elle part avec le compte)*. La photo : jusqu'à ce que le frère la retire ou que son compte soit supprimé. |
 | **Sécurité** | Tables `accompagnants.presence` et `accompagnants.photo` fermées ; fonctions qui vérifient que l'appelant est un frère. Photo dans le seau privé `accompagnants`, servie par une route qui demande d'abord le droit à la base, jamais par une adresse signée ; format lu dans les octets. |
 
+## 5 decies. La commission Accompagnants : le chat des frères
+
+| | |
+| --- | --- |
+| **Finalité** | Permettre aux frères de la commission d'échanger entre eux dans un fil commun (demande du 14 décembre 2026, migration 0144). |
+| **Base légale** | ⚖️ *Intérêt légitime de l'association (coordination entre bénévoles) : à confirmer.* |
+| **Personnes concernées** | Les frères de la commission Accompagnants (responsable, pilote, parrain, coach, expert, administrateur qui a la case). **Pas les candidats**, qui ne lisent ni n'écrivent. ⚠️ *Un frère peut toutefois y nommer un candidat : voir « Données sensibles ».* |
+| **Données** | Le texte du message (2 000 caractères au plus), son auteur, l'instant. À l'écran : prénom, nom, photo ou initiales de l'auteur. |
+| **Données sensibles** | ⚠️ *Texte libre, lu par tous les frères de tous les départements : rien n'empêche d'y écrire le nom d'un candidat ou sa situation, alors que le livret, lui, n'est ouvert qu'à sa Team et à son pilote. Une consigne aux frères est à prévoir (ne pas y nommer de candidat), par exemple dans le règlement intérieur des accompagnants.* |
+| **Destinataires** | Les frères de la commission. Ni les candidats, ni EMPLOI. |
+| **Sous-traitants** | Hostinger. |
+| **Transferts hors UE** | Aucun. |
+| **Durée de conservation** | Douze mois : un message plus ancien est supprimé à l'écriture du message suivant. ⚖️ *Durée retenue par défaut, à confirmer.* Les messages d'un compte supprimé partent avec lui. ⚠️ *Un frère ne peut pas supprimer lui-même un de ses messages : une demande d'effacement passe par l'administrateur, en base.* |
+| **Sécurité** | Table `accompagnants.message_du_chat` fermée (RLS sans policy, aucun droit pour `authenticated`) ; lue et écrite seulement par deux fonctions qui vérifient que l'appelant est un frère ; l'auteur est celui de la session, jamais une valeur envoyée par l'écran. |
+
 ## 5 bis. Les documents de la commission : compte rendu, affiche, affichette, CV anonyme
 
 | | |
