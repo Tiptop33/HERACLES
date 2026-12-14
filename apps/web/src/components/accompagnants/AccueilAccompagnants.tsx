@@ -282,7 +282,7 @@ export default async function AccueilAccompagnants({
         )}
       </div>
       {/* Le chat des frères, en bas à droite de l'espace (demande du
-          14 décembre 2026, 0145). Un candidat ne le voit pas. */}
+          14 décembre 2026, 0146). Un candidat ne le voit pas. */}
       {estFrere && <ChatDesFreres />}
     </div>
   );

@@ -1,4 +1,4 @@
--- 0145_chat_des_accompagnants.sql
+-- 0146_chat_des_accompagnants.sql
 -- Le chat des frères de la commission ACCOMPAGNANTS (demande du 14 décembre
 -- 2026) : un bouton en bas à droite de l'espace ouvre un fil de discussion
 -- commun à tous les frères.

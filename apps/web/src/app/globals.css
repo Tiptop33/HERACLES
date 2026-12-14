@@ -9209,7 +9209,7 @@ button.fenetre-offre-fermer {
   margin-bottom: 0;
 }
 
-/* ————— ACCOMPAGNANTS : le chat des frères (0145) —————
+/* ————— ACCOMPAGNANTS : le chat des frères (0146) —————
    Deux pièces flottantes et non modales, en bas à droite de l'espace : le
    bouton rond, et la fenêtre qui s'ouvre au-dessus de lui. Aucun voile :
    l'écran dessous reste lisible et cliquable. La fenêtre (70) passe au niveau
@@ -9256,7 +9256,7 @@ button.fenetre-offre-fermer {
   outline-offset: 3px;
 }
 
-/* La pastille des messages non lus (0146), sur le coin haut droit du bouton.
+/* La pastille des messages non lus (0147), sur le coin haut droit du bouton.
    `--fond` pour le chiffre et le liseré : clair sur le rouge du thème clair,
    sombre sur le rouge pâle du thème sombre — lisible dans les deux. Elle
    dépasse du rond et reçoit le clic, qui remonte au bouton : toucher la

@@ -1,4 +1,4 @@
--- Tests de la migration 0145_chat_des_accompagnants.sql.
+-- Tests de la migration 0146_chat_des_accompagnants.sql.
 --
 -- Ce qu'on éprouve :
 --   * un frère écrit, un autre frère lit, dans l'ordre, avec le nom de
@@ -13,29 +13,29 @@
 \set ON_ERROR_STOP on
 \o /dev/null
 
-\set admin  'cccccccc-0145-0000-0000-00000000000a'
-\set pilote 'cccccccc-0145-0000-0000-00000000000b'
-\set coach  'cccccccc-0145-0000-0000-00000000000c'
-\set cand   'cccccccc-0145-0000-0000-00000000000d'
+\set admin  'cccccccc-0146-0000-0000-00000000000a'
+\set pilote 'cccccccc-0146-0000-0000-00000000000b'
+\set coach  'cccccccc-0146-0000-0000-00000000000c'
+\set cand   'cccccccc-0146-0000-0000-00000000000d'
 
 insert into auth.users (id, email, raw_user_meta_data) values
-  (:'admin',  'admin-0145@example.org',  '{"role":"referent"}'),
-  (:'pilote', 'pilote-0145@example.org', '{"role":"referent"}'),
-  (:'coach',  'coach-0145@example.org',  '{"role":"referent"}'),
-  (:'cand',   'cand-0145@example.org',   '{"role":"referent"}')
+  (:'admin',  'admin-0146@example.org',  '{"role":"referent"}'),
+  (:'pilote', 'pilote-0146@example.org', '{"role":"referent"}'),
+  (:'coach',  'coach-0146@example.org',  '{"role":"referent"}'),
+  (:'cand',   'cand-0146@example.org',   '{"role":"referent"}')
 on conflict do nothing;
 update public.profil set role = 'admin' where id = :'admin';
 update public.profil set prenom = 'Paul', nom = 'Pilote' where id = :'pilote';
 update public.profil set prenom = 'Colette', nom = 'Coach' where id = :'coach';
 select public.definir_commission(:'admin', :'admin', 'accompagnants', true);
-select public.accompagnants_inviter(:'admin', 'pilote-0145@example.org', 'Paul', 'Pilote', 'pilote', '33', 'e-0145-1');
-select public.accompagnants_inviter(:'pilote', 'coach-0145@example.org', 'Colette', 'Coach', 'coach', '33', 'e-0145-2');
-select public.accompagnants_inviter(:'pilote', 'cand-0145@example.org', 'Cé', 'Candidat', 'candidat', '33', 'e-0145-3');
+select public.accompagnants_inviter(:'admin', 'pilote-0146@example.org', 'Paul', 'Pilote', 'pilote', '33', 'e-0146-1');
+select public.accompagnants_inviter(:'pilote', 'coach-0146@example.org', 'Colette', 'Coach', 'coach', '33', 'e-0146-2');
+select public.accompagnants_inviter(:'pilote', 'cand-0146@example.org', 'Cé', 'Candidat', 'candidat', '33', 'e-0146-3');
 
 \echo '— le pilote écrit deux messages'
 begin;
   set local role authenticated;
-  set local request.jwt.claims = '{"sub":"cccccccc-0145-0000-0000-00000000000b"}';
+  set local request.jwt.claims = '{"sub":"cccccccc-0146-0000-0000-00000000000b"}';
   select public.verifier(public.accompagnants_ecrire_au_chat('  Bonjour mes frères  ') > 0, 'premier message posté');
   select public.verifier(public.accompagnants_ecrire_au_chat('Réunion jeudi ?') > 0, 'second message posté');
 commit;
@@ -46,7 +46,7 @@ select public.verifier(
 \echo '— le coach lit, dans l ordre, et répond'
 begin;
   set local role authenticated;
-  set local request.jwt.claims = '{"sub":"cccccccc-0145-0000-0000-00000000000c"}';
+  set local request.jwt.claims = '{"sub":"cccccccc-0146-0000-0000-00000000000c"}';
   select public.verifier(
     (select array_agg(c.texte order by c.id) from public.accompagnants_chat() c)
       = array['Bonjour mes frères', 'Réunion jeudi ?'],
@@ -63,7 +63,7 @@ select max(id) as dernier_du_pilote from accompagnants.message_du_chat where aut
 select max(id) as dernier from accompagnants.message_du_chat \gset
 begin;
   set local role authenticated;
-  set local request.jwt.claims = '{"sub":"cccccccc-0145-0000-0000-00000000000b"}';
+  set local request.jwt.claims = '{"sub":"cccccccc-0146-0000-0000-00000000000b"}';
   select public.verifier(
     (select array_agg(c.texte) from public.accompagnants_chat(:dernier_du_pilote) c)
       = array['Jeudi, c''est parfait.'],
@@ -78,14 +78,14 @@ commit;
 \echo '— l administrateur qui a la case est un frère'
 begin;
   set local role authenticated;
-  set local request.jwt.claims = '{"sub":"cccccccc-0145-0000-0000-00000000000a"}';
+  set local request.jwt.claims = '{"sub":"cccccccc-0146-0000-0000-00000000000a"}';
   select public.verifier((select count(*) from public.accompagnants_chat()) = 3, 'l''administrateur lit le chat');
 commit;
 
 \echo '— les refus'
 begin;
   set local role authenticated;
-  set local request.jwt.claims = '{"sub":"cccccccc-0145-0000-0000-00000000000b"}';
+  set local request.jwt.claims = '{"sub":"cccccccc-0146-0000-0000-00000000000b"}';
   do $$
   begin
     perform public.accompagnants_ecrire_au_chat('   ');
@@ -111,7 +111,7 @@ begin;
   do $$
   begin
     insert into accompagnants.message_du_chat (auteur, texte)
-      values ('cccccccc-0145-0000-0000-00000000000c', 'au nom du coach');
+      values ('cccccccc-0146-0000-0000-00000000000c', 'au nom du coach');
     raise exception 'ÉCHEC — la table du chat est écrite depuis le navigateur';
   exception when insufficient_privilege then null;
   end
@@ -121,7 +121,7 @@ commit;
 \echo '— le candidat ne lit rien et n écrit rien'
 begin;
   set local role authenticated;
-  set local request.jwt.claims = '{"sub":"cccccccc-0145-0000-0000-00000000000d"}';
+  set local request.jwt.claims = '{"sub":"cccccccc-0146-0000-0000-00000000000d"}';
   select public.verifier(not exists (select 1 from public.accompagnants_chat()), 'le chat reste vide pour un candidat');
   do $$
   begin
@@ -156,16 +156,16 @@ insert into accompagnants.photo (profil_id, chemin) values (:'coach', 'photos/' 
 on conflict do nothing;
 begin;
   set local role authenticated;
-  set local request.jwt.claims = '{"sub":"cccccccc-0145-0000-0000-00000000000b"}';
+  set local request.jwt.claims = '{"sub":"cccccccc-0146-0000-0000-00000000000b"}';
   select public.verifier(
     (select bool_and(c.a_photo) from public.accompagnants_chat() c
-      where c.auteur = 'cccccccc-0145-0000-0000-00000000000c'),
+      where c.auteur = 'cccccccc-0146-0000-0000-00000000000c'),
     'la photo du coach est annoncée tant qu''il est frère');
 commit;
 select public.accompagnants_retirer(:'pilote', (select id from accompagnants.membre where profil_id = :'coach'));
 begin;
   set local role authenticated;
-  set local request.jwt.claims = '{"sub":"cccccccc-0145-0000-0000-00000000000c"}';
+  set local request.jwt.claims = '{"sub":"cccccccc-0146-0000-0000-00000000000c"}';
   select public.verifier(not exists (select 1 from public.accompagnants_chat()), 'le coach retiré ne lit plus rien');
   do $$
   begin
@@ -177,7 +177,7 @@ begin;
 commit;
 begin;
   set local role authenticated;
-  set local request.jwt.claims = '{"sub":"cccccccc-0145-0000-0000-00000000000b"}';
+  set local request.jwt.claims = '{"sub":"cccccccc-0146-0000-0000-00000000000b"}';
   select public.verifier(
     exists (select 1 from public.accompagnants_chat() c
              where c.texte = 'Jeudi, c''est parfait.' and c.prenom = 'Colette' and not c.a_photo),
@@ -189,7 +189,7 @@ update accompagnants.message_du_chat set ecrit_le = now() - interval '13 months'
  where auteur = :'pilote' and texte = 'Bonjour mes frères';
 begin;
   set local role authenticated;
-  set local request.jwt.claims = '{"sub":"cccccccc-0145-0000-0000-00000000000a"}';
+  set local request.jwt.claims = '{"sub":"cccccccc-0146-0000-0000-00000000000a"}';
   select public.verifier(public.accompagnants_ecrire_au_chat('Bienvenue') > 0, 'nouveau message');
   select public.verifier(
     not exists (select 1 from public.accompagnants_chat() c where c.texte = 'Bonjour mes frères'),
@@ -204,13 +204,13 @@ do $$
 begin
   for i in 1..120 loop
     insert into accompagnants.message_du_chat (auteur, texte)
-      values ('cccccccc-0145-0000-0000-00000000000b', 'n° ' || i);
+      values ('cccccccc-0146-0000-0000-00000000000b', 'n° ' || i);
   end loop;
 end
 $$;
 begin;
   set local role authenticated;
-  set local request.jwt.claims = '{"sub":"cccccccc-0145-0000-0000-00000000000a"}';
+  set local request.jwt.claims = '{"sub":"cccccccc-0146-0000-0000-00000000000a"}';
   select public.verifier((select count(*) from public.accompagnants_chat()) = 100, 'cent messages');
   select public.verifier(
     (select array_agg(t) from (select c.texte as t from public.accompagnants_chat() c order by c.id desc limit 2) x)
@@ -219,4 +219,4 @@ begin;
 commit;
 
 \o
-\echo '0145 : tout est passé'
+\echo '0146 : tout est passé'

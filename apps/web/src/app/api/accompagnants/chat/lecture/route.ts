@@ -3,7 +3,7 @@ import { compteNonLus, SignalerLaLecture } from '@/lib/accompagnants-chat';
 import { supabaseServer } from '@/lib/supabase-server';
 
 /**
- * Les messages non lus du chat des frères (migration 0146).
+ * Les messages non lus du chat des frères (migration 0147).
  *
  *   * GET : combien de messages des autres frères suivent le dernier que la
  *     personne a eu sous les yeux (100 au plus). L'écran le demande toutes

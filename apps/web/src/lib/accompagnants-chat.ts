@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 /**
- * Le chat des frères de la commission ACCOMPAGNANTS (migration 0145) : ce que
+ * Le chat des frères de la commission ACCOMPAGNANTS (migration 0146) : ce que
  * l'écran et la route partagent, sans dépendance serveur — la validation de
  * ce qu'on écrit, la fusion des messages reçus, l'heure affichée.
  */
@@ -103,7 +103,7 @@ export function horodatage(iso: string, maintenant: Date = new Date()): string {
   return `${p.day}/${p.month}/${p.year} à ${heure}`;
 }
 
-// ————— Les messages non lus (migration 0146) —————
+// ————— Les messages non lus (migration 0147) —————
 
 /** Le compte que la base rend s'arrête là : au-delà, l'écran affiche « 99+ ». */
 export const PLAFOND_NON_LUS = 100;

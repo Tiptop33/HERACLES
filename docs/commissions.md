@@ -312,7 +312,7 @@ de trois minutes après le précédent. La durée est donc le temps passé
 l'espace ouvert et visible, à la minute près. Les candidats ne sont pas
 comptés.
 
-## Le chat des frères (migration 0145)
+## Le chat des frères (migration 0146)
 
 Demande du 14 décembre 2026. En bas à droite de l'espace Accompagnants, un
 bouton rond ouvre au-dessus de lui la fenêtre « Chat des frères » : flottante
@@ -342,7 +342,7 @@ et `accompagnants_ecrire_au_chat` ; route `api/accompagnants/chat` ; écran
 `ChatDesFreres.tsx` ; ce que l'écran et la route partagent dans
 `lib/accompagnants-chat.ts`.
 
-### La pastille des messages non lus (migration 0146)
+### La pastille des messages non lus (migration 0147)
 
 Demande du 14 décembre 2026. Sur le coin haut droit du bouton, une pastille
 rouge donne le nombre de messages que le frère n'a pas encore lus.

@@ -1,4 +1,4 @@
--- 0146_non_lus_du_chat_des_accompagnants.sql
+-- 0147_non_lus_du_chat_des_accompagnants.sql
 -- La pastille des messages non lus, sur le bouton du chat des frères de la
 -- commission ACCOMPAGNANTS (demande du 14 décembre 2026).
 --
@@ -19,7 +19,7 @@
 -- n'a jamais ouvert le chat ne fait pas compter douze mois de messages toutes
 -- les trente secondes.
 --
--- Qui : les frères seulement, comme pour le chat (0145). Pour un candidat :
+-- Qui : les frères seulement, comme pour le chat (0146). Pour un candidat :
 -- zéro, et rien n'est écrit. Tout passe par les fonctions ; la table est
 -- fermée. Rien n'est lu ni écrit dans EMPLOI.
 

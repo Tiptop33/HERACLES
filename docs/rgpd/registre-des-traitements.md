@@ -254,10 +254,10 @@ traitements.
 
 | | |
 | --- | --- |
-| **Finalité** | Permettre aux frères de la commission d'échanger entre eux dans un fil commun (demande du 14 décembre 2026, migration 0145). |
+| **Finalité** | Permettre aux frères de la commission d'échanger entre eux dans un fil commun (demande du 14 décembre 2026, migration 0146). |
 | **Base légale** | ⚖️ *Intérêt légitime de l'association (coordination entre bénévoles) : à confirmer.* |
 | **Personnes concernées** | Les frères de la commission Accompagnants (responsable, pilote, parrain, coach, expert, administrateur qui a la case). **Pas les candidats**, qui ne lisent ni n'écrivent. ⚠️ *Un frère peut toutefois y nommer un candidat : voir « Données sensibles ».* |
-| **Données** | Le texte du message (2 000 caractères au plus), son auteur, l'instant. À l'écran : prénom, nom, photo ou initiales de l'auteur. Depuis la migration 0146, pour la pastille des messages non lus : le numéro du dernier message que chaque frère a eu sous les yeux (une ligne par frère, écrasée à chaque lecture ; **ni l'instant de la lecture, ni l'historique**). |
+| **Données** | Le texte du message (2 000 caractères au plus), son auteur, l'instant. À l'écran : prénom, nom, photo ou initiales de l'auteur. Depuis la migration 0147, pour la pastille des messages non lus : le numéro du dernier message que chaque frère a eu sous les yeux (une ligne par frère, écrasée à chaque lecture ; **ni l'instant de la lecture, ni l'historique**). |
 | **Données sensibles** | ⚠️ *Texte libre, lu par tous les frères de tous les départements : rien n'empêche d'y écrire le nom d'un candidat ou sa situation, alors que le livret, lui, n'est ouvert qu'à sa Team et à son pilote. Une consigne aux frères est à prévoir (ne pas y nommer de candidat), par exemple dans le règlement intérieur des accompagnants.* |
 | **Destinataires** | Les frères de la commission. Ni les candidats, ni EMPLOI. Le repère de lecture d'un frère n'est rendu à personne : il ne sert qu'à calculer son propre compte de non lus ; ni les autres frères ni le responsable ne voient qui a lu quoi. |
 | **Sous-traitants** | Hostinger. |
