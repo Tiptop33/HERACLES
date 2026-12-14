@@ -460,6 +460,12 @@ h3 {
   text-wrap: balance;
 }
 
+/* Une phrase par ligne (pourquoi, puis qui le voit) : chacune s'équilibre
+   pour elle-même. */
+.raison-champ > span {
+  display: block;
+}
+
 /* L'œil qui montre le mot de passe.
  *
  * Le bouton se pose dans le champ plutôt qu'à côté : à côté, il rognerait la
