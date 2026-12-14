@@ -1,6 +1,6 @@
 # Guider un frère en voyant son écran
 
-Demande de Ludo, 14 décembre 2026 (migration 0148). Dans la commission
+Demande de Ludo, 14 décembre 2026 (migration 0150). Dans la commission
 ACCOMPAGNANTS, qui dirige la commission ou un pilote choisit un frère connecté
 dans une liste ; le frère accepte, et son écran de l'espace Accompagnants
 s'affiche chez celui qui le guide, jusqu'à ce que l'un des deux arrête.
@@ -125,7 +125,7 @@ styles y est incluse) ; la suite, quelques centaines d'octets par geste.
 
 ## Tests
 
-- `supabase/tests/0148_guidage_des_accompagnants.test.sql` : qui guide qui,
+- `supabase/tests/0150_guidage_des_accompagnants.test.sql` : qui guide qui,
   l'accord, le journal, les expirations, la table fermée.
 - `apps/web/tests/accompagnants-guidage.test.ts` : la validation des envois,
   et le relais (page entière, suite, reprise, silence, oubli, cloisonnement).

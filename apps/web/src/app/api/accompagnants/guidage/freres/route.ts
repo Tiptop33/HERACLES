@@ -3,7 +3,7 @@ import type { FrereAGuider } from '@/lib/accompagnants-guidage';
 import { supabaseServer } from '@/lib/supabase-server';
 
 /**
- * Les frères connectés que je peux guider (migration 0148) : tous pour qui
+ * Les frères connectés que je peux guider (migration 0150) : tous pour qui
  * dirige la commission, ceux de son département pour un pilote, personne pour
  * les autres. Sous la session : c'est la base qui trie.
  */

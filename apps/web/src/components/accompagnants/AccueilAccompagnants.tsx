@@ -170,7 +170,7 @@ export default async function AccueilAccompagnants({
     // Les candidats que le frère suit : sa Team, son département, ses sollicitations d'expert (0140).
     ...(estFrere ? [{ code: 'accompagnements', libelle: 'Accompagnements' }] : []),
     ...(pilote ? [{ code: 'tableau', libelle: 'Tableau de bord' }] : []),
-    // Voir l'écran d'un frère connecté pour le guider (0148) : qui dirige, et les pilotes.
+    // Voir l'écran d'un frère connecté pour le guider (0150) : qui dirige, et les pilotes.
     ...(pilote ? [{ code: 'guider', libelle: 'Guider un frère' }] : []),
     ...(dirige ? [{ code: 'journal', libelle: 'Journal' }] : []),
   ];
@@ -290,7 +290,7 @@ export default async function AccueilAccompagnants({
           14 décembre 2026, 0146). Un candidat ne le voit pas. */}
       {estFrere && <ChatDesFreres />}
       {/* Le côté du frère dans un guidage (demande du 14 décembre 2026,
-          0148) : la demande de partage d'écran, puis le bandeau tant qu'il
+          0150) : la demande de partage d'écran, puis le bandeau tant qu'il
           dure. Rien ne s'affiche tant que personne ne demande rien. */}
       {estFrere && <EcranPartage />}
     </div>

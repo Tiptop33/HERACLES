@@ -19,7 +19,7 @@ type Rejoueur = {
 
 /**
  * Le miroir : l'écran d'un frère, rejoué chez celui qui le guide (migration
- * 0148). rrweb redessine la page du frère dans un cadre isolé
+ * 0150). rrweb redessine la page du frère dans un cadre isolé
  * (`sandbox="allow-same-origin"`, imposé par rrweb) : aucun script n'y
  * tourne, rien n'y est cliquable — on regarde, on n'agit pas à sa place.
  *

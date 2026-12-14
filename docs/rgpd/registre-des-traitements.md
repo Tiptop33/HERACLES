@@ -269,7 +269,7 @@ traitements.
 
 | | |
 | --- | --- |
-| **Finalité** | Permettre à qui dirige la commission, ou à un pilote, de voir l'écran d'un frère connecté pour le guider dans sa démarche (demande du 14 décembre 2026, migration 0148 ; `docs/guidage.md`). |
+| **Finalité** | Permettre à qui dirige la commission, ou à un pilote, de voir l'écran d'un frère connecté pour le guider dans sa démarche (demande du 14 décembre 2026, migration 0150 ; `docs/guidage.md`). |
 | **Base légale** | ⚖️ *Consentement du frère, donné à chaque partage et retirable à tout instant (bouton « Arrêter ») : à confirmer. Pour les candidats dont les données s'affichent sur l'écran partagé : intérêt légitime de l'association (former et assister ses bénévoles), à confirmer.* |
 | **Personnes concernées** | Les frères de la commission (celui qui guide, celui qui est guidé). **Indirectement, les candidats** dont le frère affiche le dossier ou le livret pendant le partage. Un candidat ne guide personne et n'est jamais guidé. |
 | **Données** | En base : qui a demandé à voir l'écran de qui, la réponse, les instants de début et de fin, le dernier signe de vie de chacun. Au journal : « écran d'un frère regardé », le guide, le frère, l'instant. **En transit seulement** : la page que le frère a sous les yeux dans l'espace Accompagnants — texte affiché, saisie en cours, mouvements de la souris. Les mots de passe sont masqués. |

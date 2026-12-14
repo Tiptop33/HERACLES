@@ -1,4 +1,4 @@
--- 0148_guidage_des_accompagnants.sql
+-- 0150_guidage_des_accompagnants.sql
 -- Guider un frère de la commission ACCOMPAGNANTS en voyant son écran (demande
 -- de Ludo, 14 décembre 2026) : qui dirige la commission, ou un pilote, choisit
 -- un frère connecté dans une liste ; le frère accepte, et son écran de

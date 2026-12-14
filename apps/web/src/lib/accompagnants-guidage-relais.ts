@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { TYPE_INSTANTANE, TYPE_META, type Evenement } from './accompagnants-guidage';
 
 /**
- * Le relais de l'écran partagé (migration 0148) : ce que le navigateur du
+ * Le relais de l'écran partagé (migration 0150) : ce que le navigateur du
  * frère envoie attend ici, EN MÉMOIRE, que le navigateur du guide vienne le
  * lire. Rien n'est écrit en base ni sur le disque : un écran partagé montre
  * des données personnelles, il ne laisse aucune copie.

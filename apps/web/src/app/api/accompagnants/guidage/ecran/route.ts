@@ -4,7 +4,7 @@ import { deposer, lire, oublier } from '@/lib/accompagnants-guidage-relais';
 import { supabaseServer } from '@/lib/supabase-server';
 
 /**
- * L'écran partagé d'un guidage (migration 0148).
+ * L'écran partagé d'un guidage (migration 0150).
  *
  *   * POST `{ id, evenements }` : le frère envoie ce qui a changé sur son
  *     écran (rien : un signe de vie). La réponse dit s'il doit renvoyer la

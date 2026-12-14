@@ -323,7 +323,7 @@ de trois minutes après le précédent. La durée est donc le temps passé
 l'espace ouvert et visible, à la minute près. Les candidats ne sont pas
 comptés.
 
-## Guider un frère (migration 0148)
+## Guider un frère (migration 0150)
 
 Demande du 14 décembre 2026. Qui dirige la commission et les pilotes ont un
 onglet « Guider un frère » : la liste des frères connectés, « Voir son

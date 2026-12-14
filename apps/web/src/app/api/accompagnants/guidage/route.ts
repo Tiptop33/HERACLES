@@ -4,7 +4,7 @@ import { oublier } from '@/lib/accompagnants-guidage-relais';
 import { supabaseServer } from '@/lib/supabase-server';
 
 /**
- * Guider un frère en voyant son écran (migration 0148).
+ * Guider un frère en voyant son écran (migration 0150).
  *
  *   * GET : où j'en suis — mon guidage vivant, ou celui qui vient de se clore.
  *     `?regarde=1` : l'onglet « Guider un frère » est ouvert, le signe de vie
