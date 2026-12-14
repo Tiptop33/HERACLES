@@ -26,6 +26,15 @@ export const SIGNAL_OUVRIR_L_AIDE = 'heracles:aide';
 export const SIGNAL_MENU = 'heracles:menu';
 
 /**
+ * Une fenêtre flottante vient de s'ouvrir — `detail` dit laquelle (`'aide'`,
+ * `'chat'`). Celle qui occupe la même place se referme en l'entendant : dans
+ * la commission Accompagnants, l'aide et le chat des frères s'ouvrent au même
+ * endroit, en bas à droite (décision du 14 décembre 2026). Sur un téléphone,
+ * il n'y a de toute façon la place que pour une.
+ */
+export const SIGNAL_FENETRE_FLOTTANTE = 'heracles:fenetre-flottante';
+
+/**
  * Les entrées que le téléphone range dans sa barre d'onglets, et non dans le
  * panneau « Plus ». L'aide les désigne dans la barre : le panneau n'a pas à
  * s'ouvrir pour elles. « Documents » n'y est que pour l'administration, à qui

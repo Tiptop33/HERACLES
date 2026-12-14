@@ -15,6 +15,7 @@ import FenetreDEffacement from './FenetreDEffacement';
 import FenetreDeRetrait from './FenetreDeRetrait';
 import FenetreMaFiche from './FenetreMaFiche';
 import InviterUnFrere from './InviterUnFrere';
+import ChatDesFreres from './ChatDesFreres';
 import FreresConnectes from './FreresConnectes';
 import OngletParrains from './OngletParrains';
 import ParametresAccompagnants from './ParametresAccompagnants';
@@ -133,7 +134,7 @@ export default async function AccueilAccompagnants({
   const estFrere = mesRoles.some((r) => (r.role !== null && r.role !== 'candidat') || r.dirige);
   // Le pilotage (0142) : le pilote pour son département, qui dirige pour tout.
   const dirige = mesRoles.some((r) => r.dirige || r.role === 'responsable');
-  // Un parrain a l'onglet « Parrains », où il ne voit que sa ligne (0146) et
+  // Un parrain a l'onglet « Parrains », où il ne voit que sa ligne (0148) et
   // corrige sa fiche par le stylo (décision de Ludo, 14 décembre 2026).
   const estParrain = mesRoles.some((r) => r.role === 'parrain');
   const departementsPilotes = mesRoles.flatMap((r) => (r.role === 'pilote' && r.departement ? [r.departement] : []));
@@ -304,6 +305,9 @@ export default async function AccueilAccompagnants({
           </main>
         )}
       </div>
+      {/* Le chat des frères, en bas à droite de l'espace (demande du
+          14 décembre 2026, 0146). Un candidat ne le voit pas. */}
+      {estFrere && <ChatDesFreres />}
     </div>
   );
 }

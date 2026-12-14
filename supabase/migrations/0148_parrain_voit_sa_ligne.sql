@@ -1,4 +1,4 @@
--- 0146 — Un parrain voit sa propre ligne dans l'onglet « Parrains ».
+-- 0148 — Un parrain voit sa propre ligne dans l'onglet « Parrains ».
 --
 -- Ce que ça change : demande de Ludo du 14 décembre 2026, chaque frère
 -- connecté modifie SA fiche (prénom, nom, téléphone, photo, adresse) par un
@@ -47,7 +47,7 @@ language sql stable security definer set search_path = public as $$
    where m.role = 'parrain'
      and accompagnants.a_la_commission(m.profil_id)
      and (accompagnants.dirige(moi.id) or accompagnants.pilote_de(moi.id, m.departement)
-          -- 0146 : un parrain voit sa propre ligne, et elle seule.
+          -- 0148 : un parrain voit sa propre ligne, et elle seule.
           or m.profil_id = moi.id)
   union all
   select i.id, 'invitee', i.prenom, i.nom, i.email, i.telephone, i.departement, i.cree_le, '[]'::jsonb

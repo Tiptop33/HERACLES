@@ -72,7 +72,7 @@ export default async function OngletParrains({
   /** L'adresse de la personne connectée : sa propre ligne porte le stylo. */
   monEmail: string;
 }) {
-  // Qui peut inviter (et retirer) ; un parrain, lui, ne voit que sa ligne (0146).
+  // Qui peut inviter (et retirer) ; un parrain, lui, ne voit que sa ligne (0148).
   const gere = roles.length > 0;
   const parrains = await parrainsDeLaCommission();
   const aSupprimer = gere && retirer ? parrains.find((p) => p.id === retirer) : undefined;
@@ -200,6 +200,9 @@ export default async function OngletParrains({
                               }
                               title={p.nature === 'membre' ? 'Supprimer le parrain' : 'Annuler l’invitation'}
                               scroll={false}
+                              // Sur chaque corbeille : l'aide désigne la première, et
+                              // cliquer n'importe laquelle clôt sa visite.
+                              data-aide="accompagnants-corbeille-du-parrain"
                             >
                               <Corbeille />
                             </Link>

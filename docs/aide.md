@@ -264,9 +264,13 @@ sur tous les écrans de la commission, pour ceux qui ont l'onglet « Parrains »
 seulement (`peutInviter` : qui dirige la commission, et les pilotes). Les
 parrains, coachs, experts et candidats ne l'ont pas : aucun parcours ne les
 concerne encore. Il flotte en bas à droite à toutes les largeurs, comme sur la
-page du candidat.
+page du candidat — **juste à gauche du bouton du chat des frères**, qui garde
+le coin (décision du 14 décembre 2026, `docs/commissions.md`). Sa fenêtre
+s'ouvre au même endroit que celle du chat : ouvrir l'une referme l'autre. Le
+personnage qui attend dans le coin, quand l'étape est sur un autre écran, se
+pose au-dessus du rond du chat.
 
-**Quatre parcours**, tous vers l'onglet « Parrains » :
+**Cinq parcours**, tous vers l'onglet « Parrains » :
 
 | Parcours | Étapes |
 | --- | --- |
@@ -274,6 +278,7 @@ page du candidat.
 | Saisir un parrain : l'inviter | le menu, le bouton « Inviter un parrain », puis la fenêtre d'invitation |
 | Trouver le téléphone d'un parrain | le menu, puis le téléphone d'un parrain qui en a un |
 | Voir les candidats d'un parrain, et ceux sans échange depuis un mois | le menu, puis les candidats d'un parrain — celui qui a une alerte d'abord |
+| Supprimer un parrain, ou annuler son invitation | le menu, puis la corbeille d'une ligne |
 
 C'est le premier catalogue hors de l'espace de travail à marcher d'un écran à
 l'autre, avec « Emmène-moi ». Trois choses le permettent :
@@ -297,20 +302,35 @@ un numéro ; un parrain dont un suivi est en alerte, sinon le premier qui a des
 candidats. À défaut, la première ligne. Liste vide : l'aide dit qu'il n'y a
 aucun parrain et renvoie à « Inviter un parrain ».
 
+**La corbeille** (parcours ajouté le 14 décembre 2026, après la migration
+0145) suit la règle des gestes qui retirent : l'aide s'arrête au bouton, et
+n'ouvre jamais la fenêtre de confirmation — ni par ses étapes, ni par
+« Emmène-moi ». Son texte dit tout avant le clic : la confirmation, que le
+parrain passe dans les frères retirés d'où il se réactive (cela se défait),
+que son compte et ses autres rôles restent, qu'un parrain qui suit encore un
+candidat ne part pas, et que sur une invitation en attente la corbeille
+l'annule. L'ancre est posée sur **chaque** corbeille : le personnage désigne
+la première, et cliquer celle qu'on veut clôt la visite.
+
 La dernière étape de l'invitation désigne la fenêtre entière : fenêtre fermée,
-l'aide dit de cliquer d'abord sur « Inviter un parrain ». Elle rappelle que le
-téléphone est facultatif et qu'il faut **prévenir le frère** dont on donne le
-numéro (registre des traitements, 5 quater).
+l'aide dit de cliquer d'abord sur « Inviter un parrain ». Depuis que la fenêtre
+ne demande plus que l'adresse, le rôle et le département (14 décembre 2026),
+l'aide dit que cela suffit et que le frère donne lui-même son prénom, son nom
+et son téléphone en ouvrant son compte. **Un test compare ce texte aux champs
+de la fenêtre** (`InviterUnFrere.tsx`) : un champ ajouté ou retiré le casse —
+c'est le signal pour reprendre le texte.
 
 Sur un téléphone le menu est un bandeau, en haut : la version courte de la
 première étape dit « dans le bandeau du haut, touchez « Parrains » », et les
 tests refusent qu'elle parle de « menu de gauche ».
 
 Vu dans Chromium à 375, 820 et 1280 px, sur une base locale aux données
-inventées : le bouton sur tous les onglets, les quatre parcours, « Montre-moi »
+inventées : le bouton sur tous les onglets, les cinq parcours, « Montre-moi »
 depuis l'arrivée, « Emmène-moi » depuis un autre onglet, « M'y emmener », la
-fenêtre fermée, la reprise après un rechargement ; le bouton présent pour un
-pilote, absent pour un parrain.
+fenêtre fermée, la corbeille (« Emmène-moi » n'ouvre pas la confirmation ; le
+clic sur une autre corbeille que celle désignée clôt la visite et l'ouvre), la
+reprise après un rechargement ; le bouton présent pour un pilote, absent pour
+un parrain.
 
 **Pour ajouter un parcours à la commission** : une ancre sur l'élément, le
 parcours dans `DES_ACCOMPAGNANTS` avec sa version courte, et `ecran` sur toute
@@ -523,7 +543,7 @@ dit où l'on en est et ce qui reste à éprouver.
 | Présentation du parrain (formulaire public) | 5 | Idem |
 | Mon compte | 4 | Idem |
 | Page du candidat (ajoutée le 27 novembre) | 12 | Idem |
-| Commission Accompagnants (ajoutée le 14 décembre) | 4 | Pour qui a l'onglet « Parrains » ; d'un écran à l'autre, sans Claude, bulles courtes sur téléphone |
+| Commission Accompagnants (ajoutée le 14 décembre) | 5 | Pour qui a l'onglet « Parrains » ; d'un écran à l'autre, sans Claude, bulles courtes sur téléphone |
 
 ### Ce que couvrent les 60 parcours de l'espace de travail
 

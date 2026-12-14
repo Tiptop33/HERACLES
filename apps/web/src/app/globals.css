@@ -9221,3 +9221,290 @@ button.fenetre-offre-fermer {
 .dossier-bloc .champ {
   margin-bottom: 0;
 }
+
+/* ————— ACCOMPAGNANTS : le chat des frères (0146) —————
+   Deux pièces flottantes et non modales, en bas à droite de l'espace : le
+   bouton rond, et la fenêtre qui s'ouvre au-dessus de lui. Aucun voile :
+   l'écran dessous reste lisible et cliquable. La fenêtre (70) passe au niveau
+   des autres fenêtres flottantes ; le bouton (50) reste dessous.
+
+   Les encoches et la barre du bas des téléphones sont respectées
+   (`safe-area-inset`), et la hauteur suit `dvh` : le clavier d'un téléphone
+   ne pousse pas la zone de saisie hors de l'écran. */
+
+/* Les deux mesures du coin : l'écart au bord et le diamètre du bouton. Posées
+   sur l'espace entier, pour que le bouton « Aide » se range sur elles. */
+.accompagnants-atelier {
+  --chat-bord: 20px;
+  --chat-taille: 3.25rem;
+}
+
+.accompagnants-chat-bouton {
+  position: fixed;
+  right: calc(var(--chat-bord) + env(safe-area-inset-right, 0px));
+  bottom: calc(var(--chat-bord) + env(safe-area-inset-bottom, 0px));
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  width: var(--chat-taille);
+  height: var(--chat-taille);
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: var(--marque);
+  color: var(--sur-marque);
+  box-shadow: 0 6px 18px rgb(0 0 0 / 0.22), 0 1px 4px rgb(0 0 0 / 0.12);
+  cursor: pointer;
+  touch-action: manipulation;
+  /* Au toucher, le navigateur dessinerait un carré clair autour du rond. */
+  -webkit-tap-highlight-color: transparent;
+}
+
+.accompagnants-chat-bouton svg {
+  width: 1.6rem;
+  height: 1.6rem;
+}
+
+.accompagnants-chat-bouton:hover {
+  filter: brightness(1.07);
+}
+
+.accompagnants-chat-bouton:focus-visible {
+  outline: 3px solid var(--encre);
+  outline-offset: 3px;
+}
+
+/* La pastille des messages non lus (0147), sur le coin haut droit du bouton.
+   `--fond` pour le chiffre et le liseré : clair sur le rouge du thème clair,
+   sombre sur le rouge pâle du thème sombre — lisible dans les deux. Elle
+   dépasse du rond et reçoit le clic, qui remonte au bouton : toucher la
+   pastille ouvre le chat, au lieu de tomber sur la page dessous. */
+.accompagnants-chat-non-lus {
+  position: absolute;
+  top: -0.3rem;
+  right: -0.3rem;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  min-width: 1.45rem;
+  height: 1.45rem;
+  padding: 0 0.3rem;
+  border: 2px solid var(--fond);
+  border-radius: 999px;
+  background: var(--alerte);
+  color: var(--fond);
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.accompagnants-chat {
+  position: fixed;
+  right: calc(var(--chat-bord) + env(safe-area-inset-right, 0px));
+  bottom: calc(var(--chat-bord) + var(--chat-taille) + 12px + env(safe-area-inset-bottom, 0px));
+  z-index: 70;
+  display: flex;
+  flex-direction: column;
+  width: min(380px, calc(100vw - 2 * var(--chat-bord)));
+  height: min(32rem, calc(100dvh - 2 * var(--chat-bord) - var(--chat-taille) - 12px));
+  overflow: hidden;
+  background: var(--surface);
+  border: 1px solid var(--bordure-nette);
+  border-radius: 12px;
+  box-shadow: 0 12px 32px rgb(0 0 0 / 0.18), 0 2px 6px rgb(0 0 0 / 0.08);
+}
+
+.accompagnants-chat-barre {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.6rem 0.6rem 0.6rem 1rem;
+  border-bottom: 1px solid var(--bordure);
+  background: var(--surface-creuse);
+}
+
+.accompagnants-chat-barre h2 {
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+/* La croix : une cible d'au moins 44 px au doigt. */
+.accompagnants-chat-barre .fenetre-offre-fermer {
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+}
+
+.accompagnants-chat-fil {
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+  padding: 0.8rem;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.accompagnants-chat-vide {
+  margin: auto;
+  text-align: center;
+}
+
+.accompagnants-chat-message {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.45rem;
+  max-width: 88%;
+  align-self: flex-start;
+}
+
+.accompagnants-chat-message--moi {
+  align-self: flex-end;
+}
+
+.accompagnants-chat-pastille {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+  border: 1px solid var(--bordure-nette);
+  background: var(--candidat-clair);
+  font-size: 0.65rem;
+  font-weight: 700;
+  overflow: hidden;
+}
+
+.accompagnants-chat-pastille img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.accompagnants-chat-bulle {
+  min-width: 0;
+  padding: 0.45rem 0.7rem;
+  border-radius: 12px 12px 12px 3px;
+  background: var(--surface-creuse);
+}
+
+.accompagnants-chat-message--moi .accompagnants-chat-bulle {
+  border-radius: 12px 12px 3px 12px;
+  background: var(--candidat-clair);
+}
+
+.accompagnants-chat-entete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.5rem;
+  margin: 0 0 0.15rem;
+  font-size: 0.72rem;
+  color: var(--encre-douce);
+}
+
+.accompagnants-chat-auteur {
+  font-weight: 700;
+  color: var(--encre);
+}
+
+/* Les retours à la ligne du message sont gardés ; un mot interminable (une
+   adresse) se coupe au lieu d'élargir la fenêtre. */
+.accompagnants-chat-texte {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.4;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.accompagnants-chat .accompagnants-chat-erreur {
+  flex: none;
+  margin: 0 0.8rem 0.5rem;
+  font-size: 0.82rem;
+}
+
+.accompagnants-chat-saisie {
+  flex: none;
+  display: flex;
+  align-items: flex-end;
+  gap: 0.5rem;
+  padding: 0.6rem 0.8rem;
+  border-top: 1px solid var(--bordure);
+  background: var(--surface);
+}
+
+/* 16 px au moins : en dessous, Safari sur iPhone zoome sur le champ dès
+   qu'on y entre, et la fenêtre sort de l'écran. */
+.accompagnants-chat-saisie textarea {
+  flex: 1;
+  min-width: 0;
+  font: inherit;
+  font-size: 1rem;
+  line-height: 1.35;
+  padding: 0.5rem 0.65rem;
+  border: 1px solid var(--bordure);
+  border-radius: 9px;
+  background: var(--surface-creuse);
+  color: inherit;
+  resize: none;
+}
+
+.accompagnants-chat-saisie textarea:focus-visible {
+  outline: 2px solid var(--marque);
+  outline-offset: 1px;
+}
+
+.accompagnants-chat-saisie .bouton {
+  min-height: 2.75rem;
+}
+
+/* Le bouton flotte au-dessus de la page : la dernière ligne d'un écran ne
+   doit pas rester cachée dessous. */
+.accompagnants-atelier:has(.accompagnants-chat-bouton) .accompagnants-corps {
+  padding-bottom: 5rem;
+}
+
+/* Le bouton « Aide », pour ceux qui l'ont (qui dirige, les pilotes) : juste à
+   gauche du chat, qui garde le coin — à la même place pour tous les frères
+   (décision du 14 décembre 2026). Centré sur la hauteur du rond. Sa fenêtre
+   s'ouvre là où s'ouvre celle du chat, au-dessus des deux boutons : ouvrir
+   l'une referme l'autre. Ailleurs dans HERACLES, l'aide ne bouge pas. */
+.accompagnants-atelier:has(.accompagnants-chat-bouton) .aide-bouton {
+  right: calc(var(--chat-bord) + var(--chat-taille) + 12px + env(safe-area-inset-right, 0px));
+  bottom: calc(var(--chat-bord) + (var(--chat-taille) - 2.5rem - 2px) / 2 + env(safe-area-inset-bottom, 0px));
+}
+
+.accompagnants-atelier:has(.accompagnants-chat-bouton) .aide-fenetre {
+  right: calc(var(--chat-bord) + env(safe-area-inset-right, 0px));
+  bottom: calc(var(--chat-bord) + var(--chat-taille) + 12px + env(safe-area-inset-bottom, 0px));
+  max-height: min(540px, calc(100dvh - 2 * var(--chat-bord) - var(--chat-taille) - 12px));
+}
+
+/* Pendant une visite, quand l'étape est sur un autre écran, le personnage
+   attend dans le coin : il s'y pose au-dessus du rond, pour que sa bulle ne
+   cache ni le chat ni sa pastille. */
+.accompagnants-atelier:has(.accompagnants-chat-bouton) .aide-guide--coin {
+  right: calc(var(--chat-bord) + env(safe-area-inset-right, 0px));
+  bottom: calc(var(--chat-bord) + var(--chat-taille) + 12px + env(safe-area-inset-bottom, 0px));
+}
+
+/* Téléphone : la fenêtre prend toute la largeur, à 8 px des bords. */
+@media (max-width: 46rem) {
+  .accompagnants-atelier {
+    --chat-bord: 12px;
+  }
+
+  .accompagnants-chat {
+    left: calc(8px + env(safe-area-inset-left, 0px));
+    right: calc(8px + env(safe-area-inset-right, 0px));
+    width: auto;
+    height: min(32rem, calc(100dvh - 2 * var(--chat-bord) - var(--chat-taille) - 12px - env(safe-area-inset-top, 0px)));
+  }
+}
