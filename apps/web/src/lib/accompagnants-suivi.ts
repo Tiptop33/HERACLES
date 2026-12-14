@@ -88,7 +88,19 @@ export type Intervention = {
 
 export type Suivi = {
   id: string;
-  candidat: { prenom: string | null; nom: string | null; departement: string; parcours: Parcours[]; valide_le: string };
+  candidat: {
+    prenom: string | null;
+    nom: string | null;
+    departement: string;
+    parcours: Parcours[];
+    valide_le: string;
+    /**
+     * Le téléphone du candidat (migration 0152). La clé n'arrive que pour le
+     * pilote du département et la Team : `null` dit « pas de numéro », la clé
+     * absente dit « pas pour vous ».
+     */
+    telephone?: string | null;
+  };
   droits: Droits;
   team?: { role: RoleTeam; profil_id: string; prenom: string | null; nom: string | null }[];
   livret?: Partial<Record<RubriqueLivret, string | null>>;

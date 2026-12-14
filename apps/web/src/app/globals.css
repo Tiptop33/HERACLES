@@ -8735,6 +8735,22 @@ button.fenetre-offre-fermer {
   white-space: nowrap;
 }
 
+/* Le téléphone du candidat sous son nom, sur son suivi (0152) : une ligne de
+   la fiche, sans marge propre — la fiche espace déjà ses lignes. */
+.candidat-telephone {
+  margin: 0;
+}
+
+/* Le numéro lui-même, sur le suivi comme sur le dossier d'engagement : il ne
+   se coupe pas, et la zone qu'on touche pour appeler déborde le texte sans
+   déplacer la ligne — au doigt, sur téléphone comme sur tablette. */
+.candidat-numero {
+  display: inline-block;
+  white-space: nowrap;
+  padding: 0.45rem 0;
+  margin: -0.45rem 0;
+}
+
 .parrains-candidat {
   display: flex;
   flex-wrap: wrap;

@@ -106,18 +106,27 @@ describe('l’écran où le frère ouvre son compte', () => {
       'utf8',
     );
     expect(registre).toContain(`« ${POURQUOI_LE_TELEPHONE} »`);
-    // … et les deux phrases qui disent qui voit le numéro.
+    // … et les trois phrases qui disent qui voit le numéro.
     expect(registre).toContain(`« ${quiVoitLeTelephone('parrain')} »`);
     expect(registre).toContain(`« ${quiVoitLeTelephone('candidat')} »`);
+    expect(registre).toContain(`« ${quiVoitLeTelephone('pilote')} »`);
   });
 
   it('dit qui voit le téléphone, selon le rôle de l’invitation (14 décembre 2026)', () => {
     const vu = 'Seuls le voient ceux qui dirigent la commission et le pilote de votre département.';
+    // Le candidat : son pilote et sa Team — son parrain et son coach (migration 0152).
+    const duCandidat = 'Seuls le voient le pilote de votre département, votre parrain et votre coach.';
     const personne = 'Personne d’autre ne le voit dans l’application.';
     expect(ROLES_AU_TELEPHONE_LISTE).toEqual(['parrain', 'coach', 'expert']);
+    expect(quiVoitLeTelephone('candidat')).toBe(duCandidat);
     for (const role of ROLES_ACCOMPAGNANTS) {
+      if (role === 'candidat') continue;
       expect(quiVoitLeTelephone(role)).toBe(ROLES_AU_TELEPHONE_LISTE.includes(role) ? vu : personne);
     }
+    // Trois phrases, pas une de plus : pilote et responsable gardent « Personne d’autre ».
+    expect(new Set(ROLES_ACCOMPAGNANTS.map(quiVoitLeTelephone)).size).toBe(3);
+    expect(quiVoitLeTelephone('pilote')).toBe(personne);
+    expect(quiVoitLeTelephone('responsable')).toBe(personne);
     // La page donne la phrase du rôle que porte l'invitation, et l'écran la
     // range avec la raison : un lecteur d'écran lit les deux avec le champ.
     expect(source('app/invitation-accompagnants/[jeton]/page.tsx')).toContain(
@@ -134,7 +143,8 @@ describe('l’écran où le frère ouvre son compte', () => {
       'Un écran ou une fonction de plus lit un téléphone dans la commission : revoir ROLES_AU_TELEPHONE_LISTE, ' +
       'la phrase de quiVoitLeTelephone() et le registre des traitements (§ 5 quater).';
 
-    // Les écrans : les trois listes, et la fenêtre où chacun corrige SA fiche.
+    // Les écrans : les trois listes, la fenêtre où chacun corrige SA fiche, et
+    // la fiche du candidat — son suivi (pilote et Team) et son dossier (pilote).
     const dossier = join(__dirname, '..', 'src', 'components', 'accompagnants');
     const fichiers = (ou: string): string[] =>
       readdirSync(ou).flatMap((nom) => {
@@ -150,12 +160,16 @@ describe('l’écran où le frère ouvre son compte', () => {
       'FormulaireMaFiche.tsx',
       'OngletCoachsOuExperts.tsx',
       'OngletParrains.tsx',
+      'TelephoneDuCandidat.tsx',
+      join('dossier', 'LectureDossier.tsx'),
+      join('suivi', 'Livret.tsx'),
     ]);
 
     // La base : seules ces migrations de la commission rendent un téléphone
     // (parrains en 0144 et 0148, coachs et experts en 0149). La 0151 rend la
     // même liste des parrains, avec leur photo : mêmes lignes, mêmes yeux —
-    // ni rôle, ni lecteur de plus, la phrase et le registre restent justes.
+    // ni rôle, ni lecteur de plus. La 0152 rend le téléphone du candidat à son
+    // pilote et à sa Team : la phrase dite au candidat et le registre le disent.
     const migrations = join(__dirname, '..', '..', '..', 'supabase', 'migrations');
     const lisent = readdirSync(migrations)
       .filter((nom) => nom.endsWith('.sql') && nom >= '0133')
@@ -164,6 +178,89 @@ describe('l’écran où le frère ouvre son compte', () => {
         return /\baccompagnants[._]/.test(sql) && /telephone/i.test(sql);
       })
       .map((nom) => nom.slice(0, 4));
-    expect(lisent, aRevoir).toEqual(['0144', '0148', '0149', '0151']);
+    expect(lisent, aRevoir).toEqual(['0144', '0148', '0149', '0151', '0152']);
+  });
+});
+
+describe('le téléphone du candidat, pour son pilote et sa Team (migration 0152)', () => {
+  const source = (chemin: string) => readFileSync(join(__dirname, '..', 'src', chemin), 'utf8');
+  const migration = readFileSync(
+    join(
+      __dirname,
+      '..',
+      '..',
+      '..',
+      'supabase',
+      'migrations',
+      '0152_telephone_du_candidat_pour_pilote_et_team.sql',
+    ),
+    'utf8',
+  );
+
+  it('se décide dans la base : le pilote du département ou la Team, personne d’autre', () => {
+    const droit =
+      /function accompagnants\.voit_le_telephone_du_candidat\(compte uuid, acc uuid\)[\s\S]*?\$\$([\s\S]*?)\$\$/.exec(
+        migration,
+      )?.[1] ?? '';
+    expect(droit).toContain('accompagnants.pilote_de(compte, a.departement)');
+    expect(droit).toContain('accompagnants.dans_la_team(compte, acc)');
+    expect(droit).toContain('not accompagnants.est_exclu(acc)');
+    // Diriger la commission ne suffit pas : ce n'est pas ce qui a été demandé.
+    expect(droit).not.toContain('dirige');
+    expect(droit).not.toContain('suit_le_dossier');
+    // La fonction de droit ne s'appelle pas du navigateur.
+    expect(migration).toMatch(
+      /revoke all on function accompagnants\.voit_le_telephone_du_candidat\(uuid, uuid\),\s+accompagnants\.telephone_du_candidat\(uuid\) from public, anon, authenticated;/,
+    );
+  });
+
+  it('n’arrive pas à l’expert seulement sollicité : la clé se pose après sa sortie', () => {
+    const suivi =
+      /function public\.accompagnants_suivi\(acc uuid\)[\s\S]*?\$\$([\s\S]*?)\n\$\$;/.exec(migration)?.[1] ?? '';
+    const sortieDeLExpert = suivi.indexOf('if not lecteur then');
+    const pose = suivi.indexOf("jsonb_build_object('telephone'");
+    expect(sortieDeLExpert).toBeGreaterThan(-1);
+    expect(pose).toBeGreaterThan(sortieDeLExpert);
+    // Une seule pose, et gardée par la fonction de droit.
+    expect(suivi.split("'telephone'")).toHaveLength(2);
+    expect(suivi.slice(sortieDeLExpert, pose)).toContain('accompagnants.voit_le_telephone_du_candidat(moi, acc)');
+  });
+
+  it('ne s’affiche que si la base l’a envoyé : « pas de numéro » n’est pas « pas pour vous »', () => {
+    const livret = source('components/accompagnants/suivi/Livret.tsx');
+    const dossier = source('components/accompagnants/dossier/LectureDossier.tsx');
+    expect(livret).toContain('{c.telephone !== undefined && (');
+    expect(livret).toContain('<TelephoneDuCandidat numero={c.telephone} />');
+    expect(dossier).toContain('{dossier.candidat.telephone !== undefined && (');
+    expect(dossier).toContain('<TelephoneDuCandidat numero={dossier.candidat.telephone} />');
+    // Un numéro se compose d'un geste ; un numéro absent se dit.
+    const composant = source('components/accompagnants/TelephoneDuCandidat.tsx');
+    expect(composant).toContain('href={`tel:${tel.lien}`}');
+    expect(composant).toContain('non renseigné');
+  });
+
+  it('ne part pas dans l’écran partagé du guidage : le guide n’a pas forcément ce droit', () => {
+    // rrweb n'enregistre d'un élément « rr-block » ni le texte ni le lien.
+    const composant = source('components/accompagnants/TelephoneDuCandidat.tsx');
+    expect(composant).toContain('<a className="candidat-numero rr-block" href={`tel:${tel.lien}`}>');
+    // L'enregistrement garde la classe par défaut de rrweb : rien ne la remplace.
+    const partage = source('components/accompagnants/guidage/EcranPartage.tsx');
+    expect(partage).toContain("import('rrweb')");
+    expect(partage).not.toMatch(/blockClass|blockSelector/);
+  });
+
+  it('ne passe par aucune liste ni aucun autre écran de la commission', () => {
+    // Ni la liste des dossiers, ni celle des accompagnements, ni le tableau de
+    // bord ne portent le numéro : il faut ouvrir la fiche du candidat.
+    for (const ecran of [
+      'components/accompagnants/dossier/OngletDossiers.tsx',
+      'components/accompagnants/suivi/OngletAccompagnements.tsx',
+      'components/accompagnants/suivi/OngletMaTeam.tsx',
+      'components/accompagnants/pilotage/OngletTableauDeBord.tsx',
+    ]) {
+      expect(source(ecran), ecran).not.toMatch(/telephone/i);
+    }
+    // Le dossier que le candidat relit lui-même ne change pas.
+    expect(migration).not.toMatch(/create or replace function (accompagnants\.dossier_complet|public\.accompagnants_mon_dossier)/);
   });
 });
