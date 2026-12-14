@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import ChampMotDePasse from '@/components/ChampMotDePasse';
 import MaPhoto from '@/components/accompagnants/MaPhoto';
+import { POURQUOI_LE_TELEPHONE } from '@/lib/accompagnants';
 import { REGLES, force, premiereFaute } from '@/lib/motdepasse';
 
 /**
@@ -13,9 +14,9 @@ import { REGLES, force, premiereFaute } from '@/lib/motdepasse';
  *
  * ACCOMPAGNANTS (`avecTelephone`, demande de Ludo du 14 décembre 2026) : la
  * fenêtre d'invitation ne demande plus ni prénom, ni nom, ni téléphone ; le
- * frère les donne ici, le téléphone compris. Si la route répond `photo`, une
- * dernière étape lui propose sa photo (« Ma photo »), avant d'entrer. EMPLOI
- * ne change pas.
+ * frère les donne ici, le téléphone compris — et l'écran dit, sous le champ,
+ * pourquoi on le lui demande. Si la route répond `photo`, une dernière étape
+ * lui propose sa photo (« Ma photo »), avant d'entrer. EMPLOI ne change pas.
  */
 export default function FormulaireInvitation({
   jeton,
@@ -197,15 +198,29 @@ export default function FormulaireInvitation({
 
       {avecTelephone && (
         // L'écart avec la ligne prénom-nom, qui n'a pas de marge sous elle.
-        <label
-          className={`champ${erreur?.champ === 'telephone' ? ' champ--faux' : ''}`}
-          style={{ marginTop: '0.7rem' }}
-        >
-          <span className="visuellement-cache">Téléphone</span>
-          <input name="telephone" type="tel" inputMode="tel" placeholder="Téléphone" autoComplete="tel" required />
-        </label>
+        <div className={`champ${erreur?.champ === 'telephone' ? ' champ--faux' : ''}`} style={{ marginTop: '0.7rem' }}>
+          <label className="visuellement-cache" htmlFor="invitation-telephone">
+            Téléphone
+          </label>
+          <input
+            id="invitation-telephone"
+            name="telephone"
+            type="tel"
+            inputMode="tel"
+            placeholder="Téléphone"
+            autoComplete="tel"
+            required
+            aria-describedby="invitation-telephone-pourquoi"
+          />
+          {/* Pourquoi on le demande : dit ici, avant qu'il ne le tape, et lu
+              avec le champ par un lecteur d'écran. */}
+          <span className="raison-champ" id="invitation-telephone-pourquoi">
+            {POURQUOI_LE_TELEPHONE}
+          </span>
+          {/* L'erreur reste collée à son champ, sous la raison. */}
+          {erreur?.champ === 'telephone' && <span className="erreur-champ">{erreur.message}</span>}
+        </div>
       )}
-      {avecTelephone && erreur?.champ === 'telephone' && <span className="erreur-champ">{erreur.message}</span>}
 
       <label className="champ champ--verrouille">
         <span className="visuellement-cache">Adresse e-mail</span>

@@ -296,6 +296,12 @@ saisie. L'onglet en donne la liste.
   affichent « — » dans la colonne Nom, l'adresse à côté ; les messages et la fenêtre de la
   corbeille le désignent par son adresse. La base ne change pas : elle reçoit des valeurs vides.
   Une invitation ancienne, annulée puis réactivée, garde son prénom, son nom et son téléphone.
+- **L'écran dit pourquoi le téléphone est demandé** (demande de Ludo, 14 décembre 2026) : sous
+  le champ, avant la saisie, « Pour que la commission puisse vous joindre. »
+  (`POURQUOI_LE_TELEPHONE`, `lib/accompagnants.ts`). La phrase est liée au champ
+  (`aria-describedby`) ; l'erreur du champ se range dessous, collée à lui. Le registre des
+  traitements (§ 5 quater) donne la même raison, mot pour mot : un test le vérifie. L'écran ne
+  dit pas encore qui voit le numéro ; l'invitation d'EMPLOI, qui ne le demande pas, ne change pas.
 - **Le stylo de sa propre ligne** (décision de Ludo, 14 décembre 2026, migration 0148) : un
   frère connecté modifie SA fiche, jamais celle d'un autre. Le stylo est juste avant la
   corbeille, sur sa ligne dans « Parrains » et dans « Inviter un Frère ». Un parrain a désormais
