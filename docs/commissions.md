@@ -271,7 +271,15 @@ saisie. L'onglet en donne la liste.
 - **L'ordre** : par département (Gironde, Landes, Lot-et-Garonne, Pays Basque, Béarn), puis par
   nom ; les invitations en attente à la fin de leur département (`rangerLesParrains`).
 - **« Inviter un parrain »**, en haut de l'onglet, ouvre la fenêtre d'invitation avec le rôle
-  « Parrain » déjà choisi. Retirer un parrain reste dans « Inviter un Frère ».
+  « Parrain » déjà choisi.
+- **La corbeille** (14 décembre 2026, migration 0145), à droite de chaque ligne, ouvre une
+  fenêtre de confirmation flottante et déplaçable. Supprimer un parrain, c'est le même retrait
+  que dans « Inviter un Frère » : il passe dans la liste des frères retirés, d'où il se
+  réactive ; son compte et ses autres rôles restent. Pour une invitation en attente, elle est
+  annulée. **Un parrain qui suit encore un candidat en suivi ne se supprime pas** (décision de
+  Ludo) : la fenêtre nomme les candidats, chacun menant à son accompagnement, et la base
+  refuse aussi le retrait depuis « Inviter un Frère » (`object_not_in_prerequisite_state`). On
+  désigne d'abord un autre parrain dans chaque Team. Le coach n'est pas concerné.
 - **Le téléphone, facultatif, dans la fenêtre d'invitation** (pour tous les rôles) : numérotation
   française, comme au parrainage d'Emploi. Il est gardé sur l'invitation, puis recopié sur la
   fiche du frère (`profil.telephone`) quand il entre dans la commission — **jamais par-dessus un

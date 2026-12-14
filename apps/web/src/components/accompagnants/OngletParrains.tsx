@@ -1,5 +1,9 @@
+import Link from 'next/link';
+import AuBoutDeLaPage from '@/components/AuBoutDeLaPage';
+import FenetreDeLOffre from '@/components/FenetreDeLOffre';
+import { Corbeille } from '@/components/Icones';
 import { libelleDepartement, type DepartementAccompagnants, type RoleAccompagnants } from '@/lib/accompagnants';
-import { compteDeCandidats } from '@/lib/accompagnants-parrains';
+import { compteDeCandidats, type ParrainVisible } from '@/lib/accompagnants-parrains';
 import { parrainsDeLaCommission } from '@/lib/accompagnants-serveur';
 import { telephone } from '@/lib/format';
 import InviterUnFrere from './InviterUnFrere';
@@ -25,6 +29,8 @@ const dateCourte = (iso: string | null) =>
       })
     : 'jamais';
 
+const ONGLET = '/commission/accompagnants?onglet=parrains';
+
 const nomDe = (p: { prenom: string | null; nom: string | null }) => [p.prenom, p.nom].filter(Boolean).join(' ') || '—';
 
 /**
@@ -40,17 +46,31 @@ const nomDe = (p: { prenom: string | null; nom: string | null }) => [p.prenom, p
  * invitations en attente à la fin de leur département.
  *
  * « Inviter un parrain » ouvre la fenêtre d'invitation, rôle « Parrain » déjà
- * choisi. Retirer un parrain reste dans l'onglet « Inviter un Frère ».
+ * choisi.
+ *
+ * La corbeille, à droite de chaque ligne (demande de Ludo, 14 décembre 2026),
+ * ouvre une fenêtre de confirmation flottante et déplaçable. Supprimer, c'est
+ * le retrait de l'onglet « Inviter un Frère » : le parrain passe dans la liste
+ * des frères retirés, d'où il se réactive ; pour une invitation en attente,
+ * elle est annulée. Un parrain qui suit encore un candidat ne part pas
+ * (décision de Ludo, 0145) : la fenêtre le dit et nomme les candidats.
  */
 export default async function OngletParrains({
   roles,
   departements,
+  retirer,
+  resultat,
 }: {
   /** Les rôles et départements que la personne connectée peut donner. */
   roles: RoleAccompagnants[];
   departements: DepartementAccompagnants[];
+  /** La ligne dont on demande la confirmation (`?retirer=`). */
+  retirer?: string;
+  /** Ce que l'écran dit après une suppression (`?retrait=`). */
+  resultat?: { ok: boolean; texte: string };
 }) {
   const parrains = await parrainsDeLaCommission();
+  const aSupprimer = retirer ? parrains.find((p) => p.id === retirer) : undefined;
 
   return (
     <main className="corps">
@@ -61,6 +81,11 @@ export default async function OngletParrains({
 
       <section className="carte">
         <h2>Les parrains</h2>
+        {resultat && (
+          <p className={resultat.ok ? 'maigre' : 'erreur'} role={resultat.ok ? 'status' : 'alert'}>
+            {resultat.texte}
+          </p>
+        )}
         {parrains.length === 0 ? (
           <p className="maigre">Aucun parrain pour l’instant.</p>
         ) : (
@@ -74,6 +99,9 @@ export default async function OngletParrains({
                   <th>Département</th>
                   <th>État</th>
                   <th>Candidats</th>
+                  <th>
+                    <span className="visuellement-cache">Supprimer</span>
+                  </th>
                 </tr>
               </thead>
               <tbody>
@@ -115,6 +143,23 @@ export default async function OngletParrains({
                           </span>
                         )}
                       </td>
+                      <td>
+                        <span className="gestes">
+                          <Link
+                            href={`${ONGLET}&retirer=${p.id}`}
+                            className="geste geste--retirer"
+                            aria-label={
+                              p.nature === 'membre'
+                                ? `Supprimer ${nomDe(p)} des parrains`
+                                : `Annuler l’invitation de ${nomDe(p)}`
+                            }
+                            title={p.nature === 'membre' ? 'Supprimer le parrain' : 'Annuler l’invitation'}
+                            scroll={false}
+                          >
+                            <Corbeille />
+                          </Link>
+                        </span>
+                      </td>
                     </tr>
                   );
                 })}
@@ -123,6 +168,87 @@ export default async function OngletParrains({
           </div>
         )}
       </section>
+
+      {aSupprimer && <FenetreDeSuppression parrain={aSupprimer} />}
     </main>
+  );
+}
+
+/**
+ * La confirmation de la corbeille : flottante, non modale, déplaçable par sa
+ * barre de titre (même cadre que l'effacement d'un parrain d'EMPLOI), rendue
+ * au bout de la page pour passer au-dessus du menu sur un téléphone. Elle se
+ * referme par « Annuler », la croix ou « Échap ».
+ *
+ * Elle dit ce qui part et ce qui reste. Un parrain qui suit encore un
+ * candidat ne se supprime pas : pas de bouton, la liste des candidats, chacun
+ * menant à son accompagnement où le pilote désigne un autre parrain. La base
+ * refait ce contrôle de toute façon (0145).
+ */
+function FenetreDeSuppression({ parrain }: { parrain: ParrainVisible }) {
+  const nom = nomDe(parrain);
+  const invitation = parrain.nature === 'invitee';
+  const retenu = !invitation && parrain.candidats.length > 0;
+  const titre = invitation
+    ? `Annuler l’invitation de ${nom}\u00a0?`
+    : retenu
+      ? `${nom} suit encore ${parrain.candidats.length > 1 ? 'des candidats' : 'un candidat'}`
+      : `Supprimer ${nom} des parrains\u00a0?`;
+
+  return (
+    <AuBoutDeLaPage>
+      <FenetreDeLOffre
+        titre={titre}
+        fermer={ONGLET}
+        classe="fenetre-effacement-parrain"
+        libelleFermer="Fermer sans rien supprimer"
+      >
+        {invitation ? (
+          <p>
+            Le lien qu’il a reçu ne fonctionnera plus. Il passe dans la liste des frères retirés, d’où vous pourrez
+            l’inviter de nouveau.
+          </p>
+        ) : retenu ? (
+          <>
+            <p>Il ne peut pas être supprimé tant qu’il est le parrain de :</p>
+            <ul className="parrains-retenus">
+              {parrain.candidats.map((c) => (
+                <li key={c.id}>
+                  <Link href={`/commission/accompagnants?onglet=accompagnements&acc=${c.id}`}>{nomDe(c)}</Link>
+                </li>
+              ))}
+            </ul>
+            <p className="aide">
+              Désignez d’abord un autre parrain dans la Team de chacun, puis revenez le supprimer.
+            </p>
+          </>
+        ) : (
+          <>
+            <p>
+              {nom} n’est plus parrain dans la commission ({libelleDepartement(parrain.departement)}). Il passe dans la
+              liste des frères retirés, d’où vous pourrez le réactiver.
+            </p>
+            <p className="aide">
+              Seul ce rôle est retiré : son compte, ses autres rôles et ses autres commissions restent intacts.
+            </p>
+          </>
+        )}
+
+        <div className="fenetre-gestes">
+          <Link href={ONGLET} className="bouton" scroll={false}>
+            {retenu ? 'Fermer' : 'Annuler'}
+          </Link>
+          {!retenu && (
+            <form method="post" action="/api/accompagnants/retirer">
+              <input type="hidden" name="id" value={parrain.id} />
+              <input type="hidden" name="retour" value="parrains" />
+              <button className="bouton bouton--danger" type="submit">
+                {invitation ? 'Annuler l’invitation' : 'Supprimer le parrain'}
+              </button>
+            </form>
+          )}
+        </div>
+      </FenetreDeLOffre>
+    </AuBoutDeLaPage>
   );
 }

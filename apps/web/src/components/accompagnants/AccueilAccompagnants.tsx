@@ -46,6 +46,10 @@ const RESULTATS: Record<string, { ok: boolean; texte: string }> = {
   droit: { ok: false, texte: 'Vous ne pouvez pas faire cela pour ce frère.' },
   soi: { ok: false, texte: 'Vous ne pouvez pas vous retirer vous-même de la commission.' },
   absent: { ok: false, texte: 'Ce frère n’est plus dans la liste.' },
+  suit: {
+    ok: false,
+    texte: 'Ce parrain suit encore un candidat : désignez d’abord un autre parrain dans sa Team, puis supprimez-le.',
+  },
   echec: { ok: false, texte: 'L’opération a échoué. Réessayez dans un instant.' },
 };
 
@@ -211,7 +215,9 @@ export default async function AccueilAccompagnants({
         )}
         {barre}
         {estCandidat && onglet === 'dossier' && <OngletMonDossier />}
-        {peutInviter && onglet === 'parrains' && <OngletParrains roles={roles} departements={departements} />}
+        {peutInviter && onglet === 'parrains' && (
+          <OngletParrains roles={roles} departements={departements} retirer={retirer} resultat={resultat} />
+        )}
         {peutInviter && onglet === 'dossiers' && <OngletDossiers dossier={dossier} decision={decision} />}
         {estCandidat && onglet === 'team' && moi && <OngletMaTeam moi={moi} />}
         {estFrere && onglet === 'accompagnements' && moi && <OngletAccompagnements acc={acc} moi={moi} />}
