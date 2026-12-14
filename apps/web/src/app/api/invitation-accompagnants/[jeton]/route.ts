@@ -7,6 +7,7 @@ import { lireInvitationAccompagnants } from '@/lib/accompagnants-serveur';
 import { premiereFaute } from '@/lib/motdepasse';
 import { jeMeConnecte } from '@/lib/presence';
 import { monAccueil } from '@/lib/commissions-serveur';
+import { telephoneFacultatif } from '@/lib/parrainage';
 
 const Reponse = z.discriminatedUnion('reponse', [
   z.object({ reponse: z.literal('refuser') }),
@@ -14,6 +15,9 @@ const Reponse = z.discriminatedUnion('reponse', [
     reponse: z.literal('accepter'),
     prenom: z.string().trim().min(1, 'Le prénom est requis.').max(80),
     nom: z.string().trim().min(1, 'Le nom est requis.').max(80),
+    // Le frère donne lui-même son téléphone (demande de Ludo, 14 décembre
+    // 2026) : la fenêtre d'invitation ne le demande plus.
+    telephone: telephoneFacultatif(40).refine((v) => v !== undefined, { message: 'Le téléphone est requis.' }),
     motDePasse: z.string().min(1),
   }),
 ]);
@@ -87,6 +91,14 @@ export async function POST(requete: Request, { params }: { params: Promise<{ jet
     return NextResponse.json({ erreur: 'Cette invitation ne correspond pas à ce compte.' }, { status: 403 });
   }
 
+  // Le numéro qu'il vient de taper est le sien : il prime sur celui qu'aurait
+  // porté une ancienne invitation. Seule sa propre fiche est touchée.
+  const { error: souciTelephone } = await admin
+    .from('profil')
+    .update({ telephone: lu.data.telephone })
+    .eq('id', compte as string);
+  if (souciTelephone) console.error('[invitation-accompagnants] téléphone non enregistré');
+
   await admin.rpc('retenir_mot_de_passe', {
     compte,
     clair: lu.data.motDePasse,
@@ -105,5 +117,8 @@ export async function POST(requete: Request, { params }: { params: Promise<{ jet
   return NextResponse.json({
     ok: true,
     redirection: await monAccueil(profil?.role),
+    // Un frère (tout rôle sauf candidat) pose ensuite sa photo, s'il le veut.
+    photo: invitation.role !== 'candidat',
+    moi: compte,
   });
 }

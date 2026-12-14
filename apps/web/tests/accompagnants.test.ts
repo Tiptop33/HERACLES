@@ -22,8 +22,6 @@ describe('qui invite qui dans la commission Accompagnants', () => {
 
 describe('le formulaire d’invitation', () => {
   const base = {
-    prenom: ' Noé ',
-    nom: 'Neuf',
     email: 'Noe.Neuf@Exemple.FR',
     role: 'candidat',
     departement: '33',
@@ -32,7 +30,6 @@ describe('le formulaire d’invitation', () => {
   it('nettoie les champs et met l’adresse en minuscules', () => {
     const lu = InvitationAccompagnants.parse(base);
     expect(lu).toMatchObject({
-      prenom: 'Noé',
       email: 'noe.neuf@exemple.fr',
       departement: '33',
     });
@@ -54,20 +51,12 @@ describe('le formulaire d’invitation', () => {
     expect(InvitationAccompagnants.safeParse({ ...base, departement: '75' }).success).toBe(false);
   });
 
-  it('accepte un téléphone français, facultatif', () => {
-    expect(InvitationAccompagnants.parse(base).telephone).toBeUndefined();
-    expect(InvitationAccompagnants.parse({ ...base, telephone: '' }).telephone).toBeUndefined();
-    expect(InvitationAccompagnants.parse({ ...base, telephone: ' 06 12 34 56 78 ' }).telephone).toBe('06 12 34 56 78');
-    expect(InvitationAccompagnants.parse({ ...base, telephone: '+33612345678' }).telephone).toBe('+33612345678');
-  });
-
-  it('désigne le champ téléphone quand le numéro n’en est pas un', () => {
-    const lu = InvitationAccompagnants.safeParse({ ...base, telephone: '06 12 34' });
-    expect(lu.success).toBe(false);
-    if (!lu.success) {
-      expect(lu.error.issues[0].path[0]).toBe('telephone');
-      expect(lu.error.issues[0].message).toContain('numérotation française');
-    }
+  it('ne demande ni prénom, ni nom, ni téléphone (14 décembre 2026)', () => {
+    expect(InvitationAccompagnants.safeParse(base).success).toBe(true);
+    const lu = InvitationAccompagnants.parse({ ...base, prenom: 'Noé', nom: 'Neuf', telephone: '06 12 34' });
+    expect(lu).not.toHaveProperty('prenom');
+    expect(lu).not.toHaveProperty('nom');
+    expect(lu).not.toHaveProperty('telephone');
   });
 
   it('nomme la province quand il n’y a pas de département', () => {

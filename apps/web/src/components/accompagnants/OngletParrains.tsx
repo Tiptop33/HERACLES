@@ -180,6 +180,9 @@ export default async function OngletParrains({
                             }
                             title={p.nature === 'membre' ? 'Supprimer le parrain' : 'Annuler l’invitation'}
                             scroll={false}
+                            // Sur chaque corbeille : l'aide désigne la première, et
+                            // cliquer n'importe laquelle clôt sa visite.
+                            data-aide="accompagnants-corbeille-du-parrain"
                           >
                             <Corbeille />
                           </Link>
@@ -211,7 +214,8 @@ export default async function OngletParrains({
  * refait ce contrôle de toute façon (0145).
  */
 function FenetreDeSuppression({ parrain }: { parrain: ParrainVisible }) {
-  const nom = nomDe(parrain);
+  // Une invitation n'a plus de nom (14 décembre 2026) : son adresse le remplace.
+  const nom = [parrain.prenom, parrain.nom].filter(Boolean).join(' ') || parrain.email;
   const invitation = parrain.nature === 'invitee';
   const retenu = !invitation && parrain.candidats.length > 0;
   const titre = invitation

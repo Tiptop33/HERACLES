@@ -285,12 +285,23 @@ saisie. L'onglet en donne la liste.
   fiche du frère (`profil.telephone`) quand il entre dans la commission — **jamais par-dessus un
   numéro qu'il a déjà donné**. Il le corrige ensuite dans « Mon compte ». Une invitation annulée
   puis réactivée le garde.
+- **Ni prénom, ni nom, ni téléphone dans la fenêtre d'invitation** (demande de Ludo, 14 décembre
+  2026, remplace le point précédent) : l'adresse, le rôle et le département suffisent. Le frère
+  les donne lui-même en ouvrant son compte, sur l'écran du lien : prénom, nom, **téléphone
+  (obligatoire, numérotation française)**, mot de passe ; puis, pour tout rôle sauf candidat,
+  une dernière étape « Votre photo » (le composant `MaPhoto` de Paramètres › Ma photo,
+  facultative, « Continuer » pour entrer). Le téléphone tapé prime sur celui d'une ancienne
+  invitation. Un frère qui avait déjà un compte entre tout de suite, sans cet écran : il
+  corrige sa fiche dans « Mon compte » et sa photo dans Paramètres. Une invitation en attente n'a donc plus de nom : les listes
+  affichent « — » dans la colonne Nom, l'adresse à côté ; les messages et la fenêtre de la
+  corbeille le désignent par son adresse. La base ne change pas : elle reçoit des valeurs vides.
+  Une invitation ancienne, annulée puis réactivée, garde son prénom, son nom et son téléphone.
 - **La fenêtre d'invitation passe au bout de la page** (`createPortal`) : sur un téléphone, son
   titre et sa croix disparaissaient sous le bandeau du menu.
 - **L'aide** (SAM, 14 décembre 2026) : un bouton « Aide » sur tous les écrans de la commission,
-  pour ceux qui ont l'onglet « Parrains », avec quatre parcours vers cet onglet — voir la liste,
-  saisir un parrain, trouver un téléphone, voir les candidats d'un parrain. Sans Claude. Détail
-  dans `docs/aide.md`, « Dans la commission Accompagnants ».
+  pour ceux qui ont l'onglet « Parrains », avec cinq parcours vers cet onglet — voir la liste,
+  saisir un parrain, trouver un téléphone, voir les candidats d'un parrain, supprimer un parrain
+  (la corbeille). Sans Claude. Détail dans `docs/aide.md`, « Dans la commission Accompagnants ».
 
 Côté base, `accompagnants_inviter()` gagne un huitième argument ; l'ancienne signature reste et
 appelle la nouvelle, pour que l'application en service pendant une mise à jour continue

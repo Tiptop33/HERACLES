@@ -14,7 +14,8 @@ const MOTIFS: Record<string, string> = {
 
 /**
  * Invitation dans la commission ACCOMPAGNANTS : le même écran que celle
- * d'EMPLOI (acceptation, profil, mot de passe), une autre route derrière.
+ * d'EMPLOI (acceptation, profil, mot de passe), une autre route derrière ;
+ * le téléphone en plus, puis la photo pour un frère (14 décembre 2026).
  */
 export default async function InvitationAccompagnants({ params }: { params: Promise<{ jeton: string }> }) {
   const { jeton } = await params;
@@ -53,6 +54,7 @@ export default async function InvitationAccompagnants({ params }: { params: Prom
           loge={`la commission Accompagnants (${libelleDepartement(invitation.departement)})`}
           role={LIBELLE_ROLE_ACCOMPAGNANTS[invitation.role]}
           inviteur={invitation.invite_par_nom}
+          avecTelephone
         />
       </div>
     </main>

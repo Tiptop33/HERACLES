@@ -370,7 +370,7 @@ const DES_ACCOMPAGNANTS: readonly Parcours[] = [
         ancre: 'accompagnants-parrains',
         ecran: ONGLET_PARRAINS,
         texte:
-          'Voici les parrains de la commission, rangés par département puis par nom : adresse, téléphone, date d’entrée et candidats suivis. Une invitation pas encore acceptée s’affiche « Invité le … », à la fin de son département. Qui dirige la commission les voit tous ; un pilote, ceux de son département.',
+          'Voici les parrains de la commission, rangés par département puis par nom : adresse, téléphone, date d’entrée et candidats suivis. Une invitation pas encore acceptée s’affiche « Invité le … », à la fin de son département, sans nom tant que le frère n’a pas ouvert son compte. Qui dirige la commission les voit tous ; un pilote, ceux de son département.',
         court: 'Les parrains, par département puis par nom. « Invité le … » : invitation pas encore acceptée.',
         siAbsent: LISTE_VIDE,
       },
@@ -397,9 +397,11 @@ const DES_ACCOMPAGNANTS: readonly Parcours[] = [
         // visite, et laisse la place à la saisie.
         ancre: 'accompagnants-invitation',
         ecran: ONGLET_PARRAINS,
+        // La fenêtre ne demande que l'adresse, le rôle et le département
+        // (14 décembre 2026) : un test tient ce texte accordé à ses champs.
         texte:
-          'Saisissez son prénom, son nom, son adresse e-mail et son département. Le téléphone est facultatif : prévenez-le que vous donnez son numéro. « Envoyer l’invitation » lui envoie un lien valable 7 jours ; d’ici là, il figure dans la liste avec « Invité le … ».',
-        court: 'Prénom, nom, adresse, département ; téléphone facultatif. Puis « Envoyer l’invitation ».',
+          'Saisissez son adresse e-mail et choisissez son département : cela suffit. « Envoyer l’invitation » lui envoie un lien valable 7 jours. En ouvrant son compte, il donne lui-même son prénom, son nom et son téléphone ; d’ici là, il figure dans la liste sous son adresse, avec « Invité le … ».',
+        court: 'Son adresse e-mail et son département suffisent. Puis « Envoyer l’invitation ».',
         siAbsent: FENETRE_FERMEE,
       },
     ],
@@ -415,7 +417,7 @@ const DES_ACCOMPAGNANTS: readonly Parcours[] = [
         ancre: 'accompagnants-telephone-du-parrain',
         ecran: ONGLET_PARRAINS,
         texte:
-          'Le téléphone de chaque parrain est ici, à côté de son adresse. Sur un téléphone, touchez le numéro pour l’appeler. Un tiret : aucun numéro n’a été donné — le parrain l’ajoute lui-même dans « Mon compte ».',
+          'Le téléphone de chaque parrain est ici, à côté de son adresse. Sur un téléphone, touchez le numéro pour l’appeler. Un tiret : pas encore de numéro — le parrain le donne en ouvrant son compte, et le corrige dans « Mon compte ».',
         court: 'Touchez le numéro pour appeler. Un tiret : pas de numéro — il l’ajoute dans « Mon compte ».',
         siAbsent: LISTE_VIDE,
       },
@@ -435,6 +437,25 @@ const DES_ACCOMPAGNANTS: readonly Parcours[] = [
           'Pour chaque parrain : le nombre de candidats qu’il parraine dans une Team, puis chacun avec la date de son dernier échange. L’étiquette « Pas d’échange depuis un mois » signale un suivi à relancer — la même règle qu’au tableau de bord. Une invitation en attente n’a pas encore de candidats.',
         court: 'Ses candidats et leur dernier échange. « Pas d’échange depuis un mois » : suivi à relancer.',
         siAbsent: LISTE_VIDE,
+      },
+    ],
+  },
+  {
+    // Comme tous les gestes qui retirent (`docs/aide.md`) : l'aide s'arrête à
+    // la corbeille. La fenêtre de confirmation, c'est la personne qui l'ouvre.
+    id: 'accompagnants-supprimer-un-parrain',
+    titre: 'Supprimer un parrain, ou annuler son invitation',
+    motsCles: ['supprimer un parrain', 'retirer un parrain', 'enlever un parrain', 'effacer un parrain', 'corbeille', 'parrain parti', 'annuler une invitation', 'annuler l’invitation', 'frères retirés'],
+    destination: ONGLET_PARRAINS,
+    etapes: [
+      MENU_PARRAINS,
+      {
+        ancre: 'accompagnants-corbeille-du-parrain',
+        ecran: ONGLET_PARRAINS,
+        texte:
+          'La corbeille, au bout de chaque ligne, ouvre une fenêtre de confirmation : rien ne part avant. Supprimer un parrain lui retire ce rôle : il passe dans les frères retirés, onglet « Inviter un Frère », d’où il se réactive — cela se défait. Son compte et ses autres rôles restent. S’il suit encore un candidat, il ne part pas : la fenêtre nomme ses candidats, désignez-leur d’abord un autre parrain. Sur une invitation en attente, la corbeille l’annule.',
+        court: 'La corbeille ouvre une confirmation. Il passe dans les frères retirés, d’où il se réactive.',
+        siAbsent: 'Aucune corbeille : la liste est vide, il n’y a aucun parrain pour l’instant.',
       },
     ],
   },
