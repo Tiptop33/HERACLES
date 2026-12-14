@@ -53,5 +53,8 @@ enable_signup = true
 
 [auth.email]
 enable_signup = true
+# Les liens envoyés par courriel valent 30 minutes, comme en service
+# (`infra/supabase/composer-surcharge.mjs`, GOTRUE_MAILER_OTP_EXP).
+otp_expiry = 1800
 enable_confirmations = true
 double_confirm_changes = true

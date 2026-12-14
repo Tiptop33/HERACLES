@@ -9,10 +9,14 @@ type Erreur = { champ: string | null; message: string };
 
 export default function FormulaireNouveauMotDePasse({
   erreurInitiale,
+  jeton: jetonDuLien,
 }: {
   erreurInitiale?: Erreur | null;
+  /** Le jeton du lien reçu par courriel ; `null` quand la session est déjà ouverte. */
+  jeton?: string | null;
 }) {
   const router = useRouter();
+  const [jeton, setJeton] = useState<string | null>(jetonDuLien ?? null);
   const [motDePasse, setMotDePasse] = useState('');
   const [confirmation, setConfirmation] = useState('');
   const [erreur, setErreur] = useState<Erreur | null>(erreurInitiale ?? null);
@@ -41,10 +45,17 @@ export default function FormulaireNouveauMotDePasse({
       const reponse = await fetch('/api/nouveau-mot-de-passe', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ motDePasse, confirmation }),
+        body: JSON.stringify({ motDePasse, confirmation, ...(jeton ? { jeton } : {}) }),
       });
 
       const resultat = await reponse.json();
+      if (resultat.jetonConsomme) {
+        // Le jeton a servi : la session qu'il a ouverte prend le relais. Le
+        // renvoyer ferait échouer l'essai suivant (« lien plus valable »), et
+        // l'adresse ne doit plus le montrer.
+        setJeton(null);
+        window.history.replaceState(null, '', '/nouveau-mot-de-passe');
+      }
       if (!reponse.ok) {
         setErreur({ champ: resultat.champ ?? null, message: resultat.erreur ?? "L'enregistrement a échoué." });
         return;
@@ -62,6 +73,7 @@ export default function FormulaireNouveauMotDePasse({
   return (
     <form onSubmit={soumettre} action="/api/nouveau-mot-de-passe" method="post" noValidate>
       {erreur && erreur.champ === null && <p className="erreur">{erreur.message}</p>}
+      {jeton && <input type="hidden" name="jeton" value={jeton} />}
 
       <ChampMotDePasse
         nom="motDePasse"

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  courrielDeConnexion,
   CLES_MODIFIABLES,
   SECTIONS_DE_LA_FICHE,
   autoriserUnLien,
@@ -219,5 +220,13 @@ describe('les initiales', () => {
   it('prennent la première lettre du prénom et du nom', () => {
     expect(initialesDe('inès', 'moreau')).toBe('IM');
     expect(initialesDe(null, null)).toBe('·');
+  });
+});
+
+describe('courrielDeConnexion', () => {
+  it('dit combien de temps vaut le lien : 30 minutes, comme GOTRUE_MAILER_OTP_EXP', () => {
+    const courriel = courrielDeConnexion('https://oaf-heracles.fr/connexion/lien/ouvrir?jeton=abc');
+    expect(courriel.texte).toMatch(/ne sert qu’une fois, et pendant 30 minutes/);
+    expect(courriel.texte).toContain('https://oaf-heracles.fr/connexion/lien/ouvrir?jeton=abc');
   });
 });

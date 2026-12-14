@@ -69,9 +69,26 @@ const lignes = [
 // qu'une liste noire laisse toujours entrouvert.
 const CHEMINS = ['/auth/v1', '/rest/v1', '/storage/v1'];
 
+// La durée de validité des liens envoyés par courriel, en secondes : 30
+// minutes, ce qu'annoncent les écrans « Mot de passe oublié » et « Ce lien
+// n'est plus valable ». GoTrue la lit dans `GOTRUE_MAILER_OTP_EXP`, que la
+// composition de Supabase ne transmet pas : sans cette ligne, c'est sa valeur
+// par défaut qui s'appliquait — 24 heures.
+//
+// Elle vaut pour tous les jetons de courriel de GoTrue : réinitialisation,
+// lien de connexion des candidats, et jeton d'invitation. Ce dernier n'est
+// pas celui qui fait foi — l'écran d'invitation s'ouvre sur le jeton
+// d'HERACLES (7 jours), et GoTrue y renvoie la personne même quand le sien a
+// expiré.
+const DUREE_DES_LIENS = 30 * 60;
+
 for (const service of services) {
   lignes.push(`  ${service}:`);
   lignes.push(`    container_name: ${prefixe}-${service}`);
+  if (service === 'auth') {
+    lignes.push('    environment:');
+    lignes.push(`      GOTRUE_MAILER_OTP_EXP: "${DUREE_DES_LIENS}"`);
+  }
   if (service === 'kong') {
     lignes.push('    ports: !override');
     lignes.push(`      - "127.0.0.1:${portKong}:8000/tcp"`);

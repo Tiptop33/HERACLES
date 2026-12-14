@@ -47,12 +47,23 @@ l'erreur la plus fréquente.
 
 | Canal | Ce qu'il envoie | Qui envoie | Par où | Ce qu'il lit |
 | --- | --- | --- | --- | --- |
-| **Authentification** | invitations, réinitialisation de mot de passe | GoTrue, dans la pile Supabase | SMTP | `SMTP_*` dans `/opt/supabase-heracles[-essai]/.env` |
-| **Application** | lien au parrain, lien au candidat, lien au Secrétaire d'une loge du réseau | Next.js — `apps/web/src/lib/courriel.ts` | API HTTPS | `BREVO_API_KEY`, `COURRIEL_EXPEDITEUR`, `COURRIEL_NOM_EXPEDITEUR` |
+| **Authentification** | invitations | GoTrue, dans la pile Supabase | SMTP | `SMTP_*` dans `/opt/supabase-heracles[-essai]/.env` |
+| **Application** | lien au parrain, lien au candidat, lien au Secrétaire d'une loge du réseau, **lien « Mot de passe oublié »** | Next.js — `apps/web/src/lib/courriel.ts` | API HTTPS | `BREVO_API_KEY`, `COURRIEL_EXPEDITEUR`, `COURRIEL_NOM_EXPEDITEUR` |
 
 Sans le premier, **personne n'entre** : on n'entre qu'invité. Sans le second,
 le parcours « nouveau candidat » fonctionne encore — le lien s'affiche au
 référent, qui le transmet à la main (`docs/parrainage.md`).
+
+**Le lien « Mot de passe oublié » est passé du premier canal au second le
+14 décembre 2026.** Envoyé par GoTrue, il passait par un échange PKCE lié au
+navigateur qui l'avait demandé : ouvert sur un autre appareil (le téléphone
+qui lit le courriel), dans un autre navigateur, ou après qu'une messagerie
+l'avait ouvert pour le vérifier, il échouait toujours, et l'on retombait sur
+l'écran de connexion. HERACLES fabrique désormais le jeton (`generateLink`),
+l'envoie lui-même, et le lien mène droit à l'écran « Choisissez un mot de
+passe » ; il vaut 30 minutes, et n'est consommé qu'à l'enregistrement
+(`apps/web/src/lib/motdepasse-serveur.ts`). Sans `BREVO_API_KEY` — un poste de
+développement —, l'application rend la main à GoTrue, comme avant.
 
 Le candidat ne reçoit **rien** quand le référent saisit son adresse dans
 *Nouveau candidat* : elle est seulement gardée pour pré-remplir le formulaire

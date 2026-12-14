@@ -307,7 +307,9 @@ Ni l'un ni l'autre n'est recopié d'un modèle à nous : les deux sont
 
 - La **surcharge** parce que la liste des services de Supabase change d'une
   version à l'autre, et qu'en nommer un qui n'existe pas fait échouer tout le
-  démarrage.
+  démarrage. Elle porte aussi la durée des liens envoyés par courriel
+  (`GOTRUE_MAILER_OTP_EXP`, 30 minutes), que la composition de Supabase ne
+  transmet pas : sans elle, GoTrue les laisse valables 24 heures.
 - Le **`.env`** parce que la composition lit une trentaine de variables, que la
   liste bouge elle aussi, et qu'une variable absente du fichier n'arrive pas
   absente mais **vide**. Un booléen vide fait tomber le service qui l'attend

@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import Logo from '@/components/Logo';
+import { jetonPlausible } from '@/lib/motdepasse';
 import { profilCourant } from '@/lib/profil';
 import FormulaireNouveauMotDePasse from './FormulaireNouveauMotDePasse';
 
@@ -42,14 +43,18 @@ const ERREURS = {
 export default async function NouveauMotDePasse({
   searchParams,
 }: {
-  searchParams: Promise<{ erreur?: string }>;
+  searchParams: Promise<{ erreur?: string; jeton?: string }>;
 }) {
-  const { erreur } = await searchParams;
+  const { erreur, jeton } = await searchParams;
   const initiale = erreur && erreur in ERREURS ? ERREURS[erreur as keyof typeof ERREURS] : null;
 
-  // On n'arrive ici qu'avec la session ouverte par le lien de réinitialisation.
-  // Sans elle, le lien a expiré — ou n'a jamais existé.
-  const profil = await profilCourant();
+  // On arrive ici par le lien « Mot de passe oublié », qui porte son jeton :
+  // il ne sera consommé qu'à l'enregistrement, et s'ouvre donc sur n'importe
+  // quel appareil (`lib/motdepasse-serveur.ts`). Sans jeton, c'est la session
+  // d'un ancien lien qui compte ; sans l'un ni l'autre, le lien a expiré — ou
+  // n'a jamais existé.
+  const jetonDuLien = jetonPlausible(jeton) ? jeton : null;
+  const profil = jetonDuLien ? null : await profilCourant();
 
   return (
     <main className="entree">
@@ -58,10 +63,10 @@ export default async function NouveauMotDePasse({
           <Logo />
         </div>
 
-        {profil ? (
+        {jetonDuLien || profil ? (
           <>
             <h1 className="entree-titre">Choisissez un mot de passe</h1>
-            <FormulaireNouveauMotDePasse erreurInitiale={initiale} />
+            <FormulaireNouveauMotDePasse erreurInitiale={initiale} jeton={jetonDuLien} />
           </>
         ) : (
           <>

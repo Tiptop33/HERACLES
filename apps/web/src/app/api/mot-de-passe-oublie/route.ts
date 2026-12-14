@@ -1,10 +1,11 @@
-import { NextResponse } from 'next/server';
+import { NextResponse, after } from 'next/server';
 import { z } from 'zod';
-import { supabaseServer } from '@/lib/supabase-server';
-import { lireCorps, retourAvecCode, vientDUnFormulaire } from '@/lib/formulaire';
+import { courrielConfigure } from '@/lib/courriel';
+import { envoyerParGoTrue, envoyerUnLienDeReinitialisation } from '@/lib/motdepasse-serveur';
+import { lireCorps, origine, retourAvecCode, vientDUnFormulaire } from '@/lib/formulaire';
 
 const Formulaire = z.object({
-  email: z.email("L'adresse e-mail n'est pas valide."),
+  email: z.email("L'adresse e-mail n'est pas valide.").max(320),
 });
 
 export async function POST(requete: Request) {
@@ -17,17 +18,27 @@ export async function POST(requete: Request) {
     return NextResponse.json({ erreur: "L'adresse e-mail n'est pas valide." }, { status: 400 });
   }
 
-  const supabase = await supabaseServer();
-  // Le lien ouvre la session puis conduit à l'écran « Choisissez un mot de
-  // passe » — et non à l'accueil, où la personne n'aurait rien changé.
-  const racine = process.env.NEXT_PUBLIC_APP_URL ?? '';
-  await supabase.auth.resetPasswordForEmail(lu.data.email, {
-    redirectTo: `${racine}/auth/callback?suite=${encodeURIComponent('/nouveau-mot-de-passe')}`,
-  });
+  const adresse = lu.data.email;
+  const racine = origine(requete);
 
-  // La réponse est la même que l'adresse soit inscrite ou non — et l'erreur
-  // éventuelle de Supabase est délibérément ignorée. Répondre « adresse
-  // inconnue » transformerait ce formulaire en annuaire des comptes.
+  if (courrielConfigure()) {
+    // Le lien conduit droit à l'écran « Choisissez un mot de passe », et
+    // s'ouvre sur n'importe quel appareil (`lib/motdepasse-serveur.ts`). Il se
+    // fabrique après la réponse : sa durée ne doit pas dire si l'adresse a un
+    // compte.
+    after(async () => {
+      try {
+        await envoyerUnLienDeReinitialisation(adresse, racine);
+      } catch (souci) {
+        console.error('[mot-de-passe-oublie] échec inattendu', (souci as Error).name);
+      }
+    });
+  } else {
+    await envoyerParGoTrue(adresse, racine);
+  }
+
+  // La réponse est la même que l'adresse soit inscrite ou non. Répondre
+  // « adresse inconnue » transformerait ce formulaire en annuaire des comptes.
   if (natif) return retourAvecCode(requete, '/mot-de-passe-oublie', { envoye: '1' });
 
   return NextResponse.json({ ok: true });

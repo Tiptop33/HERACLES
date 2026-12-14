@@ -4,8 +4,9 @@
  * Brevo et non SMTP : c'est le service que l'application Bubble employait
  * déjà, il s'appelle par une simple requête HTTPS — aucune dépendance à
  * ajouter —, et une clé d'API se révoque sans toucher au mot de passe d'une
- * boîte. Les courriels d'authentification, eux, restent à GoTrue et à son
- * SMTP : ce module ne s'en occupe pas.
+ * boîte. Les invitations, elles, restent à GoTrue et à son SMTP. Le lien
+ * « Mot de passe oublié » passe ici depuis le 14 décembre 2026
+ * (`motdepasse-serveur.ts`).
  *
  * Trois variables, côté serveur seulement :
  *
