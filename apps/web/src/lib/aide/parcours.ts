@@ -1933,3 +1933,17 @@ export function texteDeLEtape(etape: Etape, largeur: number): string {
 export function cheminDe(adresse: string): string {
   return adresse.split(/[?#]/)[0];
 }
+
+/**
+ * Vrai si l'on est sur l'écran `voulu`.
+ *
+ * Presque partout, un écran est un chemin : on compare les chemins, sans les
+ * paramètres. La commission Accompagnants, elle, tient tous ses onglets à la
+ * même adresse (`?onglet=parrains`) : son écran ne se reconnaît qu'à
+ * l'adresse entière, que la page donne à l'aide (`adresse`). Sans elle, on
+ * s'en tient au chemin, comme avant.
+ */
+export function surLEcran(voulu: string, chemin: string, adresse?: string): boolean {
+  if (adresse && voulu.includes('?')) return adresse === voulu;
+  return chemin === cheminDe(voulu);
+}

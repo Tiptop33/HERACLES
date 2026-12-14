@@ -1,4 +1,4 @@
-import type { Parcours } from './parcours';
+import type { Etape, Parcours } from './parcours';
 
 /**
  * L'aide des formulaires publics : la fiche que remplit le candidat
@@ -29,8 +29,14 @@ export const CATALOGUES = ['candidature', 'parrainage'] as const;
  * même modèle, pour les mêmes raisons : la page a sa propre barre, sans la
  * colonne des référents, et tout s'y fait sur un seul écran. Pas de Claude
  * non plus : une question tapée par un candidat ne quitte pas son navigateur.
+ *
+ * Celui de la commission Accompagnants (`/commission/accompagnants`) est le
+ * premier de ces catalogues à marcher d'un écran à l'autre : la commission a
+ * son propre menu, et ses onglets tiennent tous à la même adresse
+ * (`?onglet=`). Il n'est monté que pour ceux qui ont l'onglet « Parrains » —
+ * qui dirige la commission, et les pilotes. Pas de Claude non plus.
  */
-export type Catalogue = (typeof CATALOGUES)[number] | 'compte' | 'candidat';
+export type Catalogue = (typeof CATALOGUES)[number] | 'compte' | 'candidat' | 'accompagnants';
 
 /** Un parcours d'une seule étape, sans écran où aller : tout est sur la page. */
 function surLaPage(
@@ -327,11 +333,119 @@ const CANDIDAT: readonly Parcours[] = [
   ),
 ];
 
+const ACCOMPAGNANTS = '/commission/accompagnants';
+/** L'onglet « Parrains » de la commission (migration 0144). */
+const ONGLET_PARRAINS = `${ACCOMPAGNANTS}?onglet=parrains`;
+
+/**
+ * La première étape de tous les parcours de l'onglet « Parrains » : l'entrée
+ * du menu, présente sur tous les écrans de la commission. Le menu est à
+ * gauche sur une tablette et un ordinateur, en bandeau en haut d'un téléphone.
+ */
+const MENU_PARRAINS: Etape = {
+  ancre: 'menu-accompagnants:parrains',
+  texte: 'Tout part d’ici : dans le menu de gauche, cliquez sur « Parrains ».',
+  court: 'Tout part d’ici : dans le bandeau du haut, touchez « Parrains ».',
+};
+
+const LISTE_VIDE =
+  'La liste est vide : aucun parrain pour l’instant. « Inviter un parrain », en haut de l’onglet, en ajoute un.';
+const FENETRE_FERMEE =
+  'La fenêtre d’invitation n’est pas ouverte : cliquez d’abord sur « Inviter un parrain », en haut de l’onglet.';
+
+/**
+ * La commission Accompagnants : l'onglet « Parrains ». Chaque parcours part du
+ * menu, puis désigne ce qu'on cherche dans l'onglet. Les textes parlent de
+ * l'écran, jamais d'une personne : le personnage désigne la ligne qui la porte.
+ */
+const DES_ACCOMPAGNANTS: readonly Parcours[] = [
+  {
+    id: 'accompagnants-liste-des-parrains',
+    titre: 'Voir la liste des parrains',
+    motsCles: ['parrains', 'liste des parrains', 'qui sont les parrains', 'tous les parrains', 'annuaire', 'invitation en attente', 'département'],
+    destination: ONGLET_PARRAINS,
+    etapes: [
+      MENU_PARRAINS,
+      {
+        ancre: 'accompagnants-parrains',
+        ecran: ONGLET_PARRAINS,
+        texte:
+          'Voici les parrains de la commission, rangés par département puis par nom : adresse, téléphone, date d’entrée et candidats suivis. Une invitation pas encore acceptée s’affiche « Invité le … », à la fin de son département. Qui dirige la commission les voit tous ; un pilote, ceux de son département.',
+        court: 'Les parrains, par département puis par nom. « Invité le … » : invitation pas encore acceptée.',
+        siAbsent: LISTE_VIDE,
+      },
+    ],
+  },
+  {
+    id: 'accompagnants-inviter-un-parrain',
+    titre: 'Saisir un parrain : l’inviter',
+    motsCles: ['saisir un parrain', 'inviter un parrain', 'ajouter un parrain', 'nouveau parrain', 'créer un parrain', 'enregistrer un parrain', 'entrer un parrain', 'invitation', 'lien'],
+    destination: ONGLET_PARRAINS,
+    // « Emmène-moi » s'arrête au bouton : la suite est dans la fenêtre qu'il ouvre.
+    arrivee: 1,
+    etapes: [
+      MENU_PARRAINS,
+      {
+        ancre: 'accompagnants-inviter-un-parrain',
+        ecran: ONGLET_PARRAINS,
+        texte:
+          'Saisir un parrain, c’est l’inviter. Cliquez sur « Inviter un parrain » : la fenêtre d’invitation s’ouvre, le rôle « Parrain » déjà choisi.',
+        court: 'Saisir un parrain, c’est l’inviter : touchez « Inviter un parrain ».',
+      },
+      {
+        // La fenêtre entière : le premier clic dans un de ses champs clôt la
+        // visite, et laisse la place à la saisie.
+        ancre: 'accompagnants-invitation',
+        ecran: ONGLET_PARRAINS,
+        texte:
+          'Saisissez son prénom, son nom, son adresse e-mail et son département. Le téléphone est facultatif : prévenez-le que vous donnez son numéro. « Envoyer l’invitation » lui envoie un lien valable 7 jours ; d’ici là, il figure dans la liste avec « Invité le … ».',
+        court: 'Prénom, nom, adresse, département ; téléphone facultatif. Puis « Envoyer l’invitation ».',
+        siAbsent: FENETRE_FERMEE,
+      },
+    ],
+  },
+  {
+    id: 'accompagnants-telephone-d-un-parrain',
+    titre: 'Trouver le téléphone d’un parrain',
+    motsCles: ['téléphone', 'numéro', 'portable', 'appeler un parrain', 'joindre un parrain', 'contacter un parrain', 'coordonnées', 'adresse e-mail', 'courriel'],
+    destination: ONGLET_PARRAINS,
+    etapes: [
+      MENU_PARRAINS,
+      {
+        ancre: 'accompagnants-telephone-du-parrain',
+        ecran: ONGLET_PARRAINS,
+        texte:
+          'Le téléphone de chaque parrain est ici, à côté de son adresse. Sur un téléphone, touchez le numéro pour l’appeler. Un tiret : aucun numéro n’a été donné — le parrain l’ajoute lui-même dans « Mon compte ».',
+        court: 'Touchez le numéro pour appeler. Un tiret : pas de numéro — il l’ajoute dans « Mon compte ».',
+        siAbsent: LISTE_VIDE,
+      },
+    ],
+  },
+  {
+    id: 'accompagnants-candidats-d-un-parrain',
+    titre: 'Voir les candidats d’un parrain, et ceux sans échange depuis un mois',
+    motsCles: ['candidats d’un parrain', 'ses candidats', 'qui parraine qui', 'team', 'suivi', 'dernier échange', 'pas d’échange', 'sans échange', 'relancer', 'alerte'],
+    destination: ONGLET_PARRAINS,
+    etapes: [
+      MENU_PARRAINS,
+      {
+        ancre: 'accompagnants-candidats-du-parrain',
+        ecran: ONGLET_PARRAINS,
+        texte:
+          'Pour chaque parrain : le nombre de candidats qu’il parraine dans une Team, puis chacun avec la date de son dernier échange. L’étiquette « Pas d’échange depuis un mois » signale un suivi à relancer — la même règle qu’au tableau de bord. Une invitation en attente n’a pas encore de candidats.',
+        court: 'Ses candidats et leur dernier échange. « Pas d’échange depuis un mois » : suivi à relancer.',
+        siAbsent: LISTE_VIDE,
+      },
+    ],
+  },
+];
+
 const PAR_CATALOGUE: Record<Catalogue, readonly Parcours[]> = {
   candidature: CANDIDATURE,
   parrainage: PARRAINAGE,
   compte: COMPTE,
   candidat: CANDIDAT,
+  accompagnants: DES_ACCOMPAGNANTS,
 };
 
 /** L'exemple montré dans le champ de question, pour dire quoi demander. */
@@ -340,6 +454,7 @@ export const EXEMPLES: Record<Catalogue, string> = {
   parrainage: 'que veut dire le degré d’urgence',
   compte: 'comment changer ma photo',
   candidat: 'comment écrire à mon référent',
+  accompagnants: 'comment saisir un parrain',
 };
 
 export function parcoursDuCatalogue(catalogue: Catalogue): readonly Parcours[] {

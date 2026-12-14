@@ -8258,6 +8258,15 @@ button.fenetre-offre-fermer {
   margin: 0;
 }
 
+/* La corbeille de l'onglet « Parrains » : les candidats qui retiennent un
+   parrain, chacun menant à son accompagnement (14 décembre 2026). */
+.parrains-retenus {
+  margin: 0;
+  padding-left: 1.2rem;
+  display: grid;
+  gap: 0.25rem;
+}
+
 .flottante.fenetre-inviter-un-frere {
   width: min(460px, calc(100vw - 32px));
 }

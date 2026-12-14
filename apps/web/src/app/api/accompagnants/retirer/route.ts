@@ -15,19 +15,27 @@ import { supabaseServer } from '@/lib/supabase-server';
  * commissions ne sont pas touchés.
  */
 
-const Retrait = z.object({ id: z.uuid() });
+const Retrait = z.object({
+  id: z.uuid(),
+  // L'onglet d'où l'on vient, pour y revenir : « Inviter un Frère » par défaut,
+  // ou « Parrains » (corbeille de l'onglet, 14 décembre 2026).
+  retour: z.enum(['inviter', 'parrains']).optional(),
+});
 
 const CODES: Record<string, string> = {
   '42501': 'droit',
   '23514': 'soi',
   P0002: 'absent',
+  // Un parrain qui suit encore un candidat ne part pas (0145).
+  '55000': 'suit',
 };
 
 export async function POST(requete: Request) {
+  let onglet: 'inviter' | 'parrains' = 'inviter';
   const vers = (resultat: string) => {
     const adresse = new URL('/commission/accompagnants', origine(requete));
-    // On revient sur l'onglet « Inviter un Frère », d'où l'on est parti.
-    adresse.searchParams.set('onglet', 'inviter');
+    // On revient sur l'onglet d'où l'on est parti.
+    adresse.searchParams.set('onglet', onglet);
     adresse.searchParams.set('retrait', resultat);
     return NextResponse.redirect(adresse, 303);
   };
@@ -35,6 +43,7 @@ export async function POST(requete: Request) {
   try {
     const lu = Retrait.safeParse(await lireCorps(requete));
     if (!lu.success) return vers('absent');
+    onglet = lu.data.retour ?? 'inviter';
 
     const supabase = await supabaseServer();
     const {

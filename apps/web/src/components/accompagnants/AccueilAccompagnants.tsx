@@ -7,6 +7,7 @@ import {
   type MembreVisible,
 } from '@/lib/accompagnants-serveur';
 import Link from 'next/link';
+import Aide from '@/components/aide/Aide';
 import { Corbeille } from '@/components/Icones';
 import { cheminMascaron } from '@/lib/logo';
 import { supabaseServer } from '@/lib/supabase-server';
@@ -47,6 +48,10 @@ const RESULTATS: Record<string, { ok: boolean; texte: string }> = {
   droit: { ok: false, texte: 'Vous ne pouvez pas faire cela pour ce frère.' },
   soi: { ok: false, texte: 'Vous ne pouvez pas vous retirer vous-même de la commission.' },
   absent: { ok: false, texte: 'Ce frère n’est plus dans la liste.' },
+  suit: {
+    ok: false,
+    texte: 'Ce parrain suit encore un candidat : désignez d’abord un autre parrain dans sa Team, puis supprimez-le.',
+  },
   echec: { ok: false, texte: 'L’opération a échoué. Réessayez dans un instant.' },
 };
 
@@ -193,6 +198,8 @@ export default async function AccueilAccompagnants({
             href={`${ACCUEIL}?onglet=${o.code}`}
             className={`accompagnants-menu-entree${onglet === o.code ? ' accompagnants-menu-entree--courante' : ''}`}
             aria-current={onglet === o.code ? 'page' : undefined}
+            // L'ancre de l'aide : le personnage désigne l'entrée (`docs/aide.md`).
+            data-aide={`menu-accompagnants:${o.code}`}
           >
             {o.libelle}
           </Link>
@@ -201,6 +208,14 @@ export default async function AccueilAccompagnants({
             2026) : il ouvre la fenêtre du fond d'écran, clair ou sombre. */}
         <ParametresAccompagnants moi={estFrere ? moi : undefined} dirige={dirige} />
       </nav>
+
+      {/* L'aide (décision de Ludo, 14 décembre 2026) : sur tous les écrans de
+          la commission, pour ceux qui ont l'onglet « Parrains » seulement —
+          ses parcours ne mènent que là. Hors du corps de page, dont
+          l'empilement est clos : le personnage doit pouvoir passer au-dessus
+          du menu pour en désigner une entrée. Sans Claude : la question tapée
+          ne quitte pas le navigateur. */}
+      {peutInviter && <Aide catalogue="accompagnants" adresse={onglet ? `${ACCUEIL}?onglet=${onglet}` : ACCUEIL} />}
 
       <div className="accompagnants-corps">
         {/* Le logo de l'OAF en filigrane, en grand au centre de la partie
@@ -212,7 +227,9 @@ export default async function AccueilAccompagnants({
         )}
         {barre}
         {estCandidat && onglet === 'dossier' && <OngletMonDossier />}
-        {peutInviter && onglet === 'parrains' && <OngletParrains roles={roles} departements={departements} />}
+        {peutInviter && onglet === 'parrains' && (
+          <OngletParrains roles={roles} departements={departements} retirer={retirer} resultat={resultat} />
+        )}
         {peutInviter && onglet === 'dossiers' && <OngletDossiers dossier={dossier} decision={decision} />}
         {estCandidat && onglet === 'team' && moi && <OngletMaTeam moi={moi} />}
         {estFrere && onglet === 'accompagnements' && moi && <OngletAccompagnements acc={acc} moi={moi} />}
