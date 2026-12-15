@@ -346,6 +346,16 @@ saisie. L'onglet en donne la liste.
   rend** : un test liste les écrans et les migrations de la commission qui lisent un téléphone,
   et casse dès qu'il s'en ajoute un ; il faut alors revoir `ROLES_AU_TELEPHONE_LISTE`, la phrase
   et le registre.
+- **« Mon compte » le dit aussi** (demande de Ludo, 15 décembre 2026) : sous le champ
+  « Téléphone », la même phrase, choisie d'après les rôles que la personne tient dans la
+  commission (`quiVoitMonTelephone()`, `lib/accompagnants.ts`) — candidat : celle du candidat,
+  qui prime sur les autres ; parrain, coach ou expert : celle des listes ; pilote ou responsable
+  seulement : « Personne d’autre ne le voit dans l’application. » Elle sert d'abord au frère qui
+  avait déjà un compte HERACLES : il entre dans la commission sans l'écran d'ouverture du compte.
+  **Rien pour un compte qui ne tient aucun rôle dans la commission** — tout compte d'EMPLOI, et
+  l'administrateur qui la dirige sans y tenir de rôle : leur page ne change pas. La page lit les
+  rôles sous la session (`accompagnants_mes_roles`). « Mon compte » ne dit pas pourquoi le numéro
+  est demandé ; la fenêtre du stylo ne dit ni pourquoi ni qui.
 - **Le téléphone du candidat, pour qui dirige la commission, son pilote et sa Team** (demandes
   de Ludo, 14 décembre 2026, migrations 0152 et 0153). Le numéro exigé du candidat « pour que la
   commission puisse le joindre » n'était montré à personne. Il l'est maintenant à ceux qui ont à

@@ -4,7 +4,18 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import type { Profil } from '@/lib/profil';
 
-export default function FormulaireProfil({ profil }: { profil: Profil }) {
+export default function FormulaireProfil({
+  profil,
+  quiVoitLeTelephone = null,
+}: {
+  profil: Profil;
+  /**
+   * Qui voit le téléphone de ce compte dans la commission ACCOMPAGNANTS
+   * (`quiVoitMonTelephone()`), ou `null` pour un compte qui n'y tient aucun
+   * rôle : la page ne dit alors rien de plus qu'avant.
+   */
+  quiVoitLeTelephone?: string | null;
+}) {
   const router = useRouter();
   const [erreur, setErreur] = useState<string | null>(null);
   const [enregistre, setEnregistre] = useState(false);
@@ -66,10 +77,26 @@ export default function FormulaireProfil({ profil }: { profil: Profil }) {
         <input name="nom" defaultValue={profil.nom ?? ''} autoComplete="family-name" />
       </label>
 
-      <label className="champ">
-        <span>Téléphone</span>
-        <input name="telephone" defaultValue={profil.telephone ?? ''} autoComplete="tel" />
-      </label>
+      {/* Un `div`, pas un `label` englobant : la phrase qui dit qui voit le
+          numéro se range sous le champ sans entrer dans son nom. Un lecteur
+          d'écran lit « Téléphone », puis la phrase comme description. */}
+      <div className="champ">
+        <label htmlFor="compte-telephone">Téléphone</label>
+        <input
+          id="compte-telephone"
+          name="telephone"
+          defaultValue={profil.telephone ?? ''}
+          autoComplete="tel"
+          aria-describedby={quiVoitLeTelephone ? 'compte-telephone-qui-le-voit' : undefined}
+        />
+        {/* Qui le voit dans la commission ACCOMPAGNANTS — pour qui y tient un
+            rôle ; rien pour les autres comptes. */}
+        {quiVoitLeTelephone && (
+          <span className="raison-champ" id="compte-telephone-qui-le-voit">
+            {quiVoitLeTelephone}
+          </span>
+        )}
+      </div>
 
       <label className="champ">
         <span>Ville</span>

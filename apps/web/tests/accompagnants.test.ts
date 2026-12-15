@@ -7,8 +7,11 @@ import {
   libelleDepartement,
   POURQUOI_LE_TELEPHONE,
   quiVoitLeTelephone,
+  quiVoitMonTelephone,
   ROLES_ACCOMPAGNANTS,
   ROLES_AU_TELEPHONE_LISTE,
+  type MonRole,
+  type RoleAccompagnants,
 } from '../src/lib/accompagnants';
 
 describe('qui invite qui dans la commission Accompagnants', () => {
@@ -183,6 +186,88 @@ describe('l’écran où le frère ouvre son compte', () => {
       })
       .map((nom) => nom.slice(0, 4));
     expect(lisent, aRevoir).toEqual(['0144', '0148', '0149', '0151', '0152', '0153']);
+  });
+});
+
+describe('« Mon compte » dit qui voit le téléphone, à qui tient un rôle dans la commission (15 décembre 2026)', () => {
+  const source = (chemin: string) => readFileSync(join(__dirname, '..', 'src', chemin), 'utf8');
+  const tient = (role: RoleAccompagnants | null, departement: string | null = '33', dirige = false): MonRole => ({
+    role,
+    departement,
+    dirige,
+  });
+  const LISTES = quiVoitLeTelephone('parrain');
+  const CANDIDAT = quiVoitLeTelephone('candidat');
+  const PERSONNE = quiVoitLeTelephone('pilote');
+
+  it('donne à chacun la phrase de son rôle — celle de l’écran où le compte s’ouvre', () => {
+    for (const role of ROLES_ACCOMPAGNANTS) {
+      expect(quiVoitMonTelephone([tient(role)]), role).toBe(quiVoitLeTelephone(role));
+    }
+    expect(new Set([LISTES, CANDIDAT, PERSONNE]).size).toBe(3);
+  });
+
+  it('avec plusieurs rôles, nomme tous ceux qui voient le numéro', () => {
+    // Pilote dans un département, parrain dans un autre : son numéro est dans
+    // la liste des parrains — « Personne d’autre » serait faux.
+    expect(quiVoitMonTelephone([tient('pilote', '33'), tient('parrain', '40')])).toBe(LISTES);
+    expect(quiVoitMonTelephone([tient('responsable', null, true), tient('expert')])).toBe(LISTES);
+    // La phrase du candidat nomme ceux de la phrase des listes, plus le parrain
+    // et le coach : elle prime, quel que soit l'ordre des rôles.
+    expect(quiVoitMonTelephone([tient('parrain'), tient('candidat')])).toBe(CANDIDAT);
+    expect(quiVoitMonTelephone([tient('candidat'), tient('coach')])).toBe(CANDIDAT);
+    for (const mot of ['ceux qui dirigent la commission', 'le pilote de votre département']) {
+      expect(LISTES).toContain(mot);
+      expect(CANDIDAT).toContain(mot);
+    }
+    // Pilote et responsable à la fois : aucune fonction ne rend leur numéro.
+    expect(quiVoitMonTelephone([tient('pilote'), tient('responsable', null, true)])).toBe(PERSONNE);
+  });
+
+  it('ne dit rien à qui ne tient aucun rôle : hors de la commission, la page ne change pas', () => {
+    expect(quiVoitMonTelephone([])).toBeNull();
+    // L'administrateur qui dirige la commission sans y tenir de rôle
+    // (`accompagnants_mes_roles` rend alors une ligne sans rôle).
+    expect(quiVoitMonTelephone([tient(null, null, true)])).toBeNull();
+  });
+
+  it('se calcule sur le serveur, d’après les rôles que la base rend sous la session', () => {
+    const page = source('app/mon-compte/page.tsx');
+    expect(page).toContain('mesRolesAccompagnants()');
+    expect(page).toContain('<FormulaireProfil profil={profil} quiVoitLeTelephone={quiVoitMonTelephone(mesRoles)} />');
+    // La lecture des rôles passe par la session (RLS), jamais par la clé de service.
+    const lecture =
+      /export async function mesRolesAccompagnants\(\)[\s\S]*?\n}\n/.exec(source('lib/accompagnants-serveur.ts'))?.[0] ?? '';
+    expect(lecture).toContain("supabaseServer()");
+    expect(lecture).toContain("rpc('accompagnants_mes_roles')");
+    expect(lecture).not.toContain('supabaseAdmin');
+  });
+
+  it('se range sous le champ Téléphone, liée à lui, et n’apparaît que si elle existe', () => {
+    const formulaire = source('app/mon-compte/FormulaireProfil.tsx');
+    // Le champ garde son nom d'envoi : la route /api/profil ne change pas.
+    expect(formulaire).toContain('<label htmlFor="compte-telephone">Téléphone</label>');
+    expect(formulaire).toMatch(/<input\s+id="compte-telephone"\s+name="telephone"/);
+    expect(formulaire).toContain("aria-describedby={quiVoitLeTelephone ? 'compte-telephone-qui-le-voit' : undefined}");
+    const phrase = /\{quiVoitLeTelephone && \(\s*<span className="raison-champ" id="compte-telephone-qui-le-voit">\s*\{quiVoitLeTelephone\}\s*<\/span>\s*\)\}/;
+    expect(formulaire).toMatch(phrase);
+    // Elle vient après le champ, avant « Ville ».
+    const ou = (motif: string) => formulaire.indexOf(motif);
+    expect(ou('id="compte-telephone-qui-le-voit"')).toBeGreaterThan(ou('name="telephone"'));
+    expect(ou('id="compte-telephone-qui-le-voit"')).toBeLessThan(ou('<span>Ville</span>'));
+    // Sans phrase, rien : la valeur par défaut du formulaire est « pas de phrase ».
+    expect(formulaire).toContain('quiVoitLeTelephone = null,');
+    // Seule la phrase « qui le voit » a été demandée ici : la raison reste à
+    // l'écran où le compte s'ouvre.
+    expect(formulaire).not.toContain('POURQUOI_LE_TELEPHONE');
+  });
+
+  it('est dit au registre des traitements', () => {
+    const registre = readFileSync(
+      join(__dirname, '..', '..', '..', 'docs', 'rgpd', 'registre-des-traitements.md'),
+      'utf8',
+    );
+    expect(registre).toContain('« Mon compte » dit qui voit le numéro');
   });
 });
 

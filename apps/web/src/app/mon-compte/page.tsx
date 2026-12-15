@@ -10,6 +10,8 @@ import Link from 'next/link';
 import { cookies } from 'next/headers';
 import { COOKIE_DU_FOND, lireLeFond } from '@/lib/fond-d-ecran';
 import { accueilDuRole, libelleDuRole } from '@/lib/roles';
+import { quiVoitMonTelephone } from '@/lib/accompagnants';
+import { mesRolesAccompagnants } from '@/lib/accompagnants-serveur';
 import FormulaireProfil from './FormulaireProfil';
 
 export const metadata = { title: 'Mon compte — HERACLES' };
@@ -33,7 +35,9 @@ export default async function MonCompte({
 }: {
   searchParams: Promise<{ erreur?: string; maj?: string; photo?: string }>;
 }) {
-  const [profil, maPhoto] = await Promise.all([exigerProfil(), lireMaPhoto()]);
+  // Les rôles tenus dans la commission ACCOMPAGNANTS : la base les rend sous
+  // la session de la personne, et rien pour qui n'y est pas.
+  const [profil, maPhoto, mesRoles] = await Promise.all([exigerProfil(), lireMaPhoto(), mesRolesAccompagnants()]);
   const { erreur, maj, photo } = await searchParams;
   const fond = lireLeFond((await cookies()).get(COOKIE_DU_FOND)?.value);
 
@@ -79,7 +83,7 @@ export default async function MonCompte({
       )}
 
       <div className="carte" style={{ marginTop: '1.5rem' }}>
-        <FormulaireProfil profil={profil} />
+        <FormulaireProfil profil={profil} quiVoitLeTelephone={quiVoitMonTelephone(mesRoles)} />
       </div>
 
       {/* Rien pour qui n'a pas de fiche de référent : il n'y aurait aucun
