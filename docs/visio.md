@@ -394,8 +394,13 @@ serveur, et la réactivité du site pendant la réunion.
 - **Les fenêtres se partagent le même côté de l'écran.** La réunion, le chat
   et l'aide s'ouvrent à droite : la dernière touchée passe devant. Sur un
   téléphone, ouvrir la réunion referme le chat et l'aide.
-- **Le guidage ne transporte pas la vidéo** : le guide qui regarde l'écran
-  d'un frère en réunion voit la fenêtre, pas les images (`docs/guidage.md`).
+- **Le guidage ne transporte ni l'image ni le son** : le guide qui regarde
+  l'écran d'un frère en réunion voit la fenêtre comme lui — les noms des
+  présents, les micros ouverts ou coupés — et n'entend rien
+  (`docs/guidage.md`). À la place de l'image d'une caméra ou d'un écran
+  partagé, son miroir montre une vignette sombre, où le navigateur dessine
+  les commandes d'un lecteur vide. Son repère, lui, passe devant la
+  fenêtre : il peut désigner un bouton de la réunion.
 - **Avec Traefik**, deux points : le laissez-passer figure dans ses journaux
   d'accès s'ils sont activés ; et pendant un changement de domaine, la visio
   est indisponible quelques minutes. Le serveur vidéo se déclare à Traefik
@@ -448,6 +453,11 @@ conteneur :
 - à travers la façade : aucune requête hors du site, aucun serveur tiers dans
   la liaison, et une mise en ligne d'HERACLES pendant une réunion, qui
   continue.
+- le guidage pendant une réunion (`docs/guidage.md`), aux trois largeurs : la
+  fenêtre de réunion se range au-dessus de la demande puis du bandeau « …
+  voit votre écran », le miroir du guide montre la fenêtre et les noms sans
+  image ni son, son repère se pose sur un bouton de la réunion, devant la
+  fenêtre, et le clic du frère passe au travers.
 
 **Pas éprouvé**, faute de pouvoir le faire d'ici :
 
