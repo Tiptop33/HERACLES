@@ -174,6 +174,12 @@ L'adresse du VPS est celle que porte `essai.oaf-heracles.cloud`.
    l'application.
 7. **Vérifie de l'extérieur**, en retentant chaque contrôle le temps que la
    configuration prenne effet.
+8. **Fait suivre la visio des frères**, si elle est installée
+   (`docs/visio.md`). L'adresse du serveur vidéo porte le nom du site :
+   `VISIO_URL` est récrite avec les autres adresses (étape 4), puis
+   `installer-visio.sh` est rejoué. Il redéclare le serveur vidéo à la façade
+   sous le nouveau nom et vérifie que l'application le joint. Avec Traefik, la
+   visio est indisponible entre l'étape 5 et celle-ci — quelques minutes.
 
 Il est **rejouable** : relancé avec les mêmes noms, il ne refait que ce qui
 manque.

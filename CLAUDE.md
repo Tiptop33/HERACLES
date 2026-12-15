@@ -186,6 +186,9 @@ les données d'un autre projet.
 
 Stack Docker `heracles-prod`, conteneurs préfixés `heracles-`, base `heracles`.
 
+La visio des frères (`docs/visio.md`) a son propre projet Docker, `heracles-visio`, et trois
+ports : 7880 sur `127.0.0.1`, 7881 (TCP) et 7882 (UDP) ouverts sur l'adresse publique.
+
 L'isolation vaut aussi pour l'**apparence** : HERACLES a sa propre identité visuelle. Ne pas
 reprendre la charte de MyCollabus — ni ses couleurs, ni ses composants. Ce sont deux produits
 pour deux publics : des professionnels du bâtiment d'un côté, des personnes en recherche
@@ -245,6 +248,10 @@ sert**, pas la liste des fichiers touchés.
   d'un frère connecté pour le guider ; l'accord à chaque fois, qui guide qui,
   le relais en mémoire, et ce que le miroir montre de plus que les droits du
   guide.
+- **Visio des frères** — `docs/visio.md` : dans ACCOMPAGNANTS, les réunions en
+  vidéo des frères ; les six salles et qui y entre, le laissez-passer, le
+  serveur vidéo installé à part sur le serveur (`installer-visio.sh`, deux
+  ports à ouvrir), ce qu'il retient, et les limites connues.
 - **Aide intégrée** — `docs/aide.md` : le bouton « Aide », le catalogue des
   parcours, les ancres `data-aide` et le personnage qui désigne. Tout écran qui
   porte une ancre la garde, ou le test de l'aide casse.

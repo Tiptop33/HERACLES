@@ -801,3 +801,53 @@ describe('l’installation tient avec l’application', () => {
     }
   });
 });
+
+// ---------------------------------------------------------------------------
+// La documentation : c'est elle que suit la personne qui installe la visio sur
+// le serveur. Une commande ou un port qui y différerait du script ne se verrait
+// qu'au moment de s'en servir.
+// ---------------------------------------------------------------------------
+
+describe('la documentation dit ce que fait le code', () => {
+  const depot = join(__dirname, '..', '..', '..');
+  const lire = (chemin: string) => readFileSync(join(depot, chemin), 'utf8');
+  const script = lire('infra/essai/installer-visio.sh');
+  const doc = lire('docs/visio.md');
+  const reglage = (nom: string) => new RegExp(`^${nom}=(.+)$`, 'm').exec(script)?.[1];
+
+  it('la commande d’installation est celle de l’en-tête du script, et son retrait aussi', () => {
+    const commande = `sudo ${reglage('DEPOT_AUTO')}/infra/essai/installer-visio.sh`;
+    expect(script).toContain(`#   ${commande}\n`);
+    expect(script).toContain(`#   ${commande} --retirer\n`);
+    expect(doc).toContain(`\n${commande}\n`);
+    expect(doc).toContain(`\n  ${commande} --retirer\n`);
+    // Le journal bavard se demande par le réglage que le script lit.
+    expect(script).toContain('JOURNAL="${HERACLES_VISIO_JOURNAL:-warn}"');
+    expect(doc).toContain(`\n  sudo HERACLES_VISIO_JOURNAL=info ${reglage('DEPOT_AUTO')}/infra/essai/installer-visio.sh\n`);
+    expect(doc).toContain('HERACLES_VISIO_IP=<adresse IPv4>');
+    expect(script).toContain('ADRESSE="${HERACLES_VISIO_IP:-}"');
+  });
+
+  it('les deux ports à ouvrir sont ceux du script, et les places celles de l’onglet', () => {
+    expect(doc).toContain(`| ${reglage('PORT_TCP')} | TCP |`);
+    expect(doc).toContain(`| ${reglage('PORT_UDP')} | UDP |`);
+    expect(doc).toContain(`« Salle pleine : ${PLACES_PAR_SALLE} frères en réunion. »`);
+    expect(phraseDePresence(Array.from({ length: PLACES_PAR_SALLE }, (_, i) => ({ id: String(i), nom: 'x', a_photo: false })))).toBe(
+      `Salle pleine : ${PLACES_PAR_SALLE} frères en réunion.`,
+    );
+    // Le laissez-passer : cinq minutes, dans le code comme dans la page.
+    expect(VALIDITE_DU_LAISSEZ_PASSER_S).toBe(5 * 60);
+    expect(doc.replace(/\s+/g, ' ')).toContain('qui ouvre une salle, une seule, pendant cinq minutes');
+  });
+
+  it('les sections que le code et le registre citent existent', () => {
+    // La composition du serveur vidéo renvoie à cette section pour ce que portent ses journaux.
+    expect(lire('infra/docker-compose.visio.yml')).toContain('docs/visio.md, « Ce que le serveur vidéo retient »');
+    expect(doc).toContain('\n## Ce que le serveur vidéo retient\n');
+    const registre = lire('docs/rgpd/registre-des-traitements.md');
+    expect(registre).toContain('\n## 5 duodecies. La commission Accompagnants : la visio des frères\n');
+    expect(registre).toContain('`docs/visio.md`, « Les garde-fous »');
+    expect(doc).toContain('\n## Les garde-fous\n');
+    expect(registre).toContain('`docs/visio.md`, « Ce que le serveur vidéo retient »');
+  });
+});
