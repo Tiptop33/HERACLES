@@ -1594,7 +1594,7 @@ describe('l’aide de la commission Accompagnants', () => {
     expect(PARTAGE).toContain('Un repère pourra vous montrer où cliquer : personne ne clique à votre place.');
     // Et rien, chez le guide, ne clique chez le frère : le miroir envoie un repère, pas un geste.
     const MIROIR = lire(join('guidage', 'MiroirDEcran.tsx'));
-    expect(MIROIR).toContain("fetch('/api/accompagnants/guidage/repere'");
+    expect(MIROIR).toContain('fetch(`${adresse}/repere`');
     expect(MIROIR).not.toMatch(/enableInteract/);
   });
 

@@ -1,3 +1,4 @@
+import { ADRESSE_GUIDER_DANS_EMPLOI } from './guidage-espaces';
 import type { Role } from './roles';
 
 /**
@@ -19,6 +20,12 @@ export type Entree = {
   vers: string | null;
   /** Le lot qui l'apportera — pour l'infobulle des entrées éteintes. */
   lot?: string;
+  /**
+   * Les rôles qui voient cette entrée. Absent : tous ceux qui voient sa
+   * famille. Même règle que pour la famille « Admin » : une porte qui ne
+   * s'ouvre pas n'a pas à être montrée.
+   */
+  rolesAutorises?: readonly Role[];
 };
 
 export type Famille = {
@@ -85,6 +92,12 @@ export const FAMILLES: readonly Famille[] = [
     entrees: [
       { libelle: 'Tableau de bord', vers: null, lot: 'lot 5' },
       { libelle: 'Bilan', vers: null, lot: 'lot 5' },
+      // Ajoutée le 15 décembre 2026, à la demande : voir l'écran d'un frère
+      // connecté pour le guider, comme dans ACCOMPAGNANTS (migration 0155,
+      // `docs/guidage.md`). En fin de famille, pour ne déplacer aucune entrée.
+      // Pour l'administration seulement : la base ne laisse guider qu'elle,
+      // et un référent n'a pas à voir une porte qui ne s'ouvre pas.
+      { libelle: 'Guider un frère', vers: ADRESSE_GUIDER_DANS_EMPLOI, rolesAutorises: ['admin'] },
     ],
   },
   {
@@ -140,9 +153,14 @@ export const PARAMETRES: Entree & { vers: string } = {
   vers: '/espace/parametres',
 };
 
-/** Les familles qu'un rôle a le droit de voir. */
+/** Les familles qu'un rôle a le droit de voir, et dans chacune les entrées qu'il a le droit de voir. */
 export function famillesDuRole(role: Role): Famille[] {
-  return FAMILLES.filter((f) => !f.rolesAutorises || f.rolesAutorises.includes(role));
+  const voit = (reserve?: readonly Role[]) => !reserve || reserve.includes(role);
+  return FAMILLES.filter((f) => voit(f.rolesAutorises)).map((f) =>
+    f.entrees.every((e) => voit(e.rolesAutorises))
+      ? f
+      : { ...f, entrees: f.entrees.filter((e) => voit(e.rolesAutorises)) },
+  );
 }
 
 /**

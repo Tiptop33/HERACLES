@@ -10,6 +10,7 @@ import {
   type FrereAGuider,
   type Guidage,
 } from '@/lib/accompagnants-guidage';
+import { ESPACES_DE_GUIDAGE, type CodeDEspace } from '@/lib/guidage-espaces';
 import MiroirDEcran from './MiroirDEcran';
 
 /** La liste des frères connectés se relit toutes les dix secondes. */
@@ -17,7 +18,6 @@ const INTERVALLE_LISTE_MS = 10_000;
 /** En attente d'une réponse : une question toutes les deux secondes. */
 const INTERVALLE_ETAT_MS = 2_000;
 
-const ADRESSE = '/api/accompagnants/guidage';
 const JSON_ = { 'Content-Type': 'application/json' };
 
 /**
@@ -29,8 +29,14 @@ const JSON_ = { 'Content-Type': 'application/json' };
  * Tant que cet onglet est ouvert, le guide donne son signe de vie. S'il le
  * quitte sans arrêter, le partage s'éteint de lui-même au bout de 90
  * secondes : personne n'est regardé par un écran que nul ne regarde.
+ *
+ * C'est aussi l'écran « Guider un frère » d'EMPLOI (famille Pilotage,
+ * migration 0155), pour les administrateurs : `espace` dit lequel. La liste
+ * est celle que la base rend pour cet espace ; l'écran, lui, est le même.
  */
-export default function OngletGuider() {
+export default function OngletGuider({ espace = 'accompagnants' }: { espace?: CodeDEspace }) {
+  const lieu = ESPACES_DE_GUIDAGE[espace];
+  const { adresse } = lieu;
   const [freres, setFreres] = useState<FrereAGuider[] | null>(null);
   const [guidage, setGuidage] = useState<Guidage | null>(null);
   const [muet, setMuet] = useState(false);
@@ -65,7 +71,7 @@ export default function OngletGuider() {
     const lire = async () => {
       if (document.visibilityState === 'hidden') return;
       try {
-        const r = await fetch(`${ADRESSE}?regarde=1`, { cache: 'no-store' });
+        const r = await fetch(`${adresse}?regarde=1`, { cache: 'no-store' });
         if (!r.ok || !vivant) return;
         const resultat = await r.json().catch(() => ({}));
         if (vivant) appliquer(lireGuidage(resultat.guidage));
@@ -80,7 +86,7 @@ export default function OngletGuider() {
       clearTimeout(premier);
       clearInterval(minuterie);
     };
-  }, [partage, appliquer]);
+  }, [partage, appliquer, adresse]);
 
   // La liste des frères connectés — inutile pendant le partage.
   useEffect(() => {
@@ -89,7 +95,7 @@ export default function OngletGuider() {
     const lire = async () => {
       if (document.visibilityState === 'hidden') return;
       try {
-        const r = await fetch(`${ADRESSE}/freres`, { cache: 'no-store' });
+        const r = await fetch(`${adresse}/freres`, { cache: 'no-store' });
         if (!r.ok || !vivant) return;
         const resultat = await r.json().catch(() => ({}));
         if (vivant && Array.isArray(resultat.freres)) setFreres(resultat.freres);
@@ -104,7 +110,7 @@ export default function OngletGuider() {
       clearTimeout(premier);
       clearInterval(minuterie);
     };
-  }, [partage]);
+  }, [partage, adresse]);
 
   const geste = useCallback(
     async (corps: object) => {
@@ -112,7 +118,7 @@ export default function OngletGuider() {
       setErreur(null);
       setMessage(null);
       try {
-        const r = await fetch(ADRESSE, { method: 'POST', headers: JSON_, body: JSON.stringify(corps) });
+        const r = await fetch(adresse, { method: 'POST', headers: JSON_, body: JSON.stringify(corps) });
         const resultat = await r.json().catch(() => ({}));
         if (!r.ok) {
           setErreur(typeof resultat.erreur === 'string' ? resultat.erreur : 'Cela n’a pas abouti. Réessayez.');
@@ -125,7 +131,7 @@ export default function OngletGuider() {
         setEnCours(false);
       }
     },
-    [appliquer],
+    [appliquer, adresse],
   );
 
   const duMiroir = useCallback(
@@ -143,7 +149,7 @@ export default function OngletGuider() {
 
   return (
     <main className="corps">
-      <div className="accompagnants-entete">
+      <div className={lieu.entete}>
         <h1>Guider un frère</h1>
       </div>
 
@@ -165,7 +171,7 @@ export default function OngletGuider() {
           <p className="maigre accompagnants-guidage-consigne">Cliquez dans son écran pour lui montrer où cliquer.</p>
           {muet && (
             <p className="maigre" role="status">
-              {nomDe(partage)} n’affiche plus l’espace Accompagnants : autre page, onglet masqué ou connexion coupée.
+              {nomDe(partage)} n’affiche plus l’espace {lieu.nom} : autre page, onglet masqué ou connexion coupée.
               L’écran reprendra à son retour.
             </p>
           )}
@@ -174,7 +180,7 @@ export default function OngletGuider() {
               {erreur}
             </p>
           )}
-          <MiroirDEcran id={partage.id} quand={duMiroir} />
+          <MiroirDEcran id={partage.id} quand={duMiroir} adresse={adresse} />
         </section>
       ) : (
         <section className="carte accompagnants-guidage" data-aide="accompagnants-guidage">
@@ -211,33 +217,37 @@ export default function OngletGuider() {
             <p className="maigre">Aucun frère à guider n’est connecté pour l’instant.</p>
           ) : (
             <ul className="accompagnants-guidage-liste">
-              {freres.map((f, i) => (
-                <li key={f.profil_id}>
-                  <span className="accompagnants-guidage-pastille" aria-hidden="true">
-                    {f.a_photo ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img src={`/api/accompagnants/photo/${f.profil_id}`} alt="" width={36} height={36} />
-                    ) : (
-                      initialesDe(f)
-                    )}
-                  </span>
-                  <span className="accompagnants-guidage-nom">
-                    {nomDe(f)}
-                    {f.occupe && <span className="maigre"> — déjà en partage d’écran</span>}
-                  </span>
-                  <button
-                    type="button"
-                    className="bouton bouton--petit"
-                    disabled={enCours || f.occupe || moiGuide || !!jeGuide}
-                    onClick={() => geste({ geste: 'demander', frere: f.profil_id })}
-                    aria-label={`Voir l’écran de ${nomDe(f)}`}
-                    // L'aide désigne un seul bouton : celui du premier frère libre.
-                    data-aide={i === designe ? 'accompagnants-guidage-voir' : undefined}
-                  >
-                    Voir son écran
-                  </button>
-                </li>
-              ))}
+              {freres.map((f, i) => {
+                // La photo de cet espace, s'il en a une : sinon, ses initiales.
+                const photo = lieu.photo(f);
+                return (
+                  <li key={f.profil_id}>
+                    <span className="accompagnants-guidage-pastille" aria-hidden="true">
+                      {photo ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={photo} alt="" width={36} height={36} />
+                      ) : (
+                        initialesDe(f)
+                      )}
+                    </span>
+                    <span className="accompagnants-guidage-nom">
+                      {nomDe(f)}
+                      {f.occupe && <span className="maigre"> — déjà en partage d’écran</span>}
+                    </span>
+                    <button
+                      type="button"
+                      className="bouton bouton--petit"
+                      disabled={enCours || f.occupe || moiGuide || !!jeGuide}
+                      onClick={() => geste({ geste: 'demander', frere: f.profil_id })}
+                      aria-label={`Voir l’écran de ${nomDe(f)}`}
+                      // L'aide désigne un seul bouton : celui du premier frère libre.
+                      data-aide={i === designe ? 'accompagnants-guidage-voir' : undefined}
+                    >
+                      Voir son écran
+                    </button>
+                  </li>
+                );
+              })}
             </ul>
           )}
         </section>

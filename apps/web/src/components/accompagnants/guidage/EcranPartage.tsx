@@ -12,6 +12,7 @@ import {
   type Guidage,
   type LieuDeRepere,
 } from '@/lib/accompagnants-guidage';
+import { ESPACES_DE_GUIDAGE, type CodeDEspace } from '@/lib/guidage-espaces';
 
 /** Hors partage : une question toutes les cinq secondes, pour voir arriver une demande. */
 const INTERVALLE_MS = 5_000;
@@ -34,13 +35,16 @@ const REPERE_MS = 6_000;
 /** Le repère à l'écran : l'élément que le guide a désigné, retrouvé dans la page. */
 type RepereAffiche = LieuDeRepere & { numero: number; cible: Element };
 
-const ADRESSE = '/api/accompagnants/guidage';
 const JSON_ = { 'Content-Type': 'application/json' };
 
 /**
  * Le côté du frère dans un guidage (demande de Ludo, 14 décembre 2026,
  * migration 0150). Posé sur tous les écrans de l'espace ACCOMPAGNANTS, pour
  * tous les frères ; il n'affiche rien tant que personne ne demande rien.
+ *
+ * Depuis le 15 décembre 2026 (migration 0155), posé aussi sur tous les écrans
+ * de l'espace EMPLOI, pour les référents et les administrateurs : `espace` dit
+ * lequel. Ce qui suit vaut pour les deux, chacun dans son espace.
  *
  *   * une demande arrive : une fenêtre flottante, non modale, dit qui veut
  *     voir l'écran et ce qu'il verra — « Accepter » ou « Refuser ». Sans
@@ -52,15 +56,16 @@ const JSON_ = { 'Content-Type': 'application/json' };
  *   * le guide peut montrer où cliquer : un anneau se pose sur l'élément qu'il
  *     désigne, avec « … vous montre ici ». Personne ne clique à la place du
  *     frère : le repère ne prend aucun clic, et s'efface au sien ;
- *   * rien n'est enregistré hors de l'espace ACCOMPAGNANTS : ce composant
- *     n'existe que là. Quitter l'espace suspend l'envoi ; y revenir le reprend
- *     tant que le guidage vit.
+ *   * rien n'est enregistré hors de l'espace : ce composant n'existe que
+ *     là. Quitter l'espace suspend l'envoi ; y revenir le reprend tant que le
+ *     guidage vit.
  *
  * Les mots de passe sont masqués à l'enregistrement. Le reste — ce qui est
  * affiché, ce qui est tapé — est vu par le guide : la fenêtre de demande le
  * dit avant l'accord.
  */
-export default function EcranPartage() {
+export default function EcranPartage({ espace = 'accompagnants' }: { espace?: CodeDEspace }) {
+  const { adresse, nom: nomDeLEspace } = ESPACES_DE_GUIDAGE[espace];
   const [guidage, setGuidage] = useState<Guidage | null>(null);
   const [fin, setFin] = useState<string | null>(null);
   const [enCours, setEnCours] = useState(false);
@@ -95,7 +100,7 @@ export default function EcranPartage() {
     const lire = async () => {
       if (document.visibilityState === 'hidden') return;
       try {
-        const r = await fetch(ADRESSE, { cache: 'no-store' });
+        const r = await fetch(adresse, { cache: 'no-store' });
         if (!r.ok || !vivant) return;
         const resultat = await r.json().catch(() => ({}));
         if (vivant) appliquer(lireGuidage(resultat.guidage));
@@ -115,7 +120,7 @@ export default function EcranPartage() {
       clearInterval(minuterie);
       document.removeEventListener('visibilitychange', auRetour);
     };
-  }, [partageId, appliquer]);
+  }, [partageId, appliquer, adresse]);
 
   // En partage : enregistrer l'écran et l'envoyer.
   useEffect(() => {
@@ -150,7 +155,7 @@ export default function EcranPartage() {
       enVol = true;
       dernierEnvoi = maintenant;
       try {
-        const r = await fetch(`${ADRESSE}/ecran`, {
+        const r = await fetch(`${adresse}/ecran`, {
           method: 'POST',
           headers: JSON_,
           body: JSON.stringify({ id: partageId, evenements: lot, repere_vu: repereVu }),
@@ -215,7 +220,7 @@ export default function EcranPartage() {
       cesser?.();
       setRepere(null);
     };
-  }, [partageId, appliquer]);
+  }, [partageId, appliquer, adresse]);
 
   // Le message de fin s'efface seul.
   useEffect(() => {
@@ -229,7 +234,7 @@ export default function EcranPartage() {
       setEnCours(true);
       setErreur(null);
       try {
-        const r = await fetch(ADRESSE, { method: 'POST', headers: JSON_, body: JSON.stringify(corps) });
+        const r = await fetch(adresse, { method: 'POST', headers: JSON_, body: JSON.stringify(corps) });
         const resultat = await r.json().catch(() => ({}));
         if (!r.ok) {
           setErreur(typeof resultat.erreur === 'string' ? resultat.erreur : 'Cela n’a pas abouti. Réessayez.');
@@ -242,7 +247,7 @@ export default function EcranPartage() {
         setEnCours(false);
       }
     },
-    [appliquer],
+    [appliquer, adresse],
   );
 
   if (guidage?.etat === 'demande') {
@@ -250,7 +255,7 @@ export default function EcranPartage() {
       <section className="accompagnants-partage accompagnants-partage--demande" role="dialog" aria-modal="false" aria-label="Demande de partage d’écran">
         <h2>{nomDe(guidage)} souhaite voir votre écran</h2>
         <p>
-          Pour vous guider : tout ce que vous affichez et tapez dans l’espace Accompagnants lui sera visible, et
+          Pour vous guider : tout ce que vous affichez et tapez dans l’espace {nomDeLEspace} lui sera visible, et
           rien d’autre. Vous arrêtez quand vous voulez.
         </p>
         <p>Un repère pourra vous montrer où cliquer : personne ne clique à votre place.</p>

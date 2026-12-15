@@ -8,6 +8,12 @@ s'affiche chez celui qui le guide, jusqu'à ce que l'un des deux arrête.
 Le vocabulaire : le **guide** est celui qui regarde ; le **frère** est celui
 dont l'écran s'affiche.
 
+Depuis le 15 décembre 2026 (migration 0155), la même fonction existe dans
+**EMPLOI**, à l'entrée « Guider un frère » de la famille « Pilotage ». Les
+écrans, les délais et les garde-fous sont les mêmes ; ce qui change — qui
+guide qui, la présence, la trace — est dit dans « Dans EMPLOI », plus bas.
+Tout ce qui précède cette section décrit ACCOMPAGNANTS.
+
 ## Ce que chacun voit
 
 **Le guide** — onglet « Guider un frère » du menu :
@@ -112,8 +118,10 @@ La règle est dans la base (`accompagnants.peut_guider`), pas dans l'écran.
 - **Le guide désigne, il n'agit pas.** Son clic ne traverse jamais : chez le
   frère, il ne devient qu'un anneau, qui ne prend aucun clic.
 - **Un guidage à la fois** par personne, de chaque côté.
-- **Seulement l'espace Accompagnants.** L'enregistrement n'existe que là :
-  EMPLOI, le portail ou les autres onglets du navigateur ne sont jamais vus.
+- **Seulement l'espace où le frère a accepté.** L'enregistrement n'existe que
+  là : un guidage d'ACCOMPAGNANTS ne montre jamais EMPLOI, et l'inverse ; le
+  portail, « Mon compte » et les autres onglets du navigateur ne sont jamais
+  vus.
 - **Les mots de passe sont masqués** à l'enregistrement.
 - **Extinction automatique** : 90 secondes après que le guide a cessé de
   regarder (onglet quitté, page fermée), deux minutes sans signe du frère, ou
@@ -178,13 +186,99 @@ navigateur du frère ◀── réponse de son prochain envoi d'écran ───
   guidage est accepté et de quel côté est l'appelant : le frère seul dépose,
   le guide seul lit — et le guide seul pose un repère, que le frère seul
   reçoit.
+- **Les routes** sont écrites une fois, dans `apps/web/src/lib/guidage-serveur.ts`
+  (`routesDuGuidage(espace)`) : les fichiers de `api/accompagnants/guidage/`
+  et de `api/guidage/` (EMPLOI) n'y font que choisir leur espace. Les clés du
+  relais portent l'espace (`accompagnants:<id>`, `emploi:<id>`) : deux
+  guidages ne se croisent pas.
 - **Les écrans** : `components/accompagnants/guidage/` — `EcranPartage`
-  (frère), `OngletGuider` et `MiroirDEcran` (guide).
+  (frère), `OngletGuider` et `MiroirDEcran` (guide). Ils reçoivent leur
+  espace (`espace="emploi"`, « accompagnants » par défaut) ; ce qui diffère
+  d'un espace à l'autre — l'adresse des routes, le nom affiché, la photo —
+  tient dans `apps/web/src/lib/guidage-espaces.ts`.
 
 Le guide interroge une fois par seconde ; le frère envoie ce qui a changé au
 plus tard 400 ms après, et un signe de vie chaque seconde quand rien ne
 change. Une page entière pèse environ 300 Ko (la feuille de styles y est
 incluse) ; la suite, quelques centaines d'octets par geste.
+
+## Dans EMPLOI
+
+Demande du 15 décembre 2026 : avoir « Guider un frère » dans EMPLOI, rangé
+dans « Pilotage » (migration 0155).
+
+**Où.** L'entrée « Guider un frère » est la dernière de la famille
+« Pilotage » de la colonne ; elle ouvre `/espace/guider`. Seuls les
+administrateurs la voient, et la page renvoie les autres à leur accueil. Le
+côté du frère — la demande, le bandeau, le repère — est posé sur tout
+l'atelier d'EMPLOI (`app/espace/layout.tsx`), donc sur chaque écran de
+`/espace`. La page d'un candidat ne le porte pas.
+
+**Qui guide qui.**
+
+| Le guide | Les frères qu'il peut guider |
+| --- | --- |
+| un administrateur qui a la commission EMPLOI | les référents et les administrateurs d'EMPLOI connectés |
+| un référent | personne |
+
+Jamais soi-même, jamais un candidat. La règle est dans la base
+(`public.peut_guider_dans_emploi`), pas dans l'écran : la liste revient vide
+à un référent, et sa demande est refusée. C'est le choix le plus fermé — il
+n'y a pas de « pilote » dans EMPLOI. L'ouvrir à un référent pour les référents
+de sa loge se déciderait à part (voir l'encadré plus bas).
+
+**Qui est « connecté ».** Celui dont la session est ouverte et dont l'espace
+EMPLOI a donné signe de vie depuis moins de deux minutes — la même règle que
+les pastilles « Aussi en ligne » (`profil.connecte_depuis`, `profil.vu_le`,
+migration 0058). Le nom et la photo sont ceux de la fiche de référent ; un
+administrateur sans fiche porte le nom de son compte, sans photo.
+
+**La trace.** EMPLOI n'a pas de journal. La ligne d'un partage **accepté**
+reste donc douze mois dans `public.guidage_emploi` : le guide, le frère, les
+instants de la demande, de l'accord et de la fin. Aucun écran ne la lit ;
+elle se consulte en base, à la demande. Une demande refusée, retirée ou
+expirée n'a rien montré : sa ligne part au bout d'un jour.
+
+**Ce que le miroir montre.** L'écart décrit plus haut n'existe pas ici
+aujourd'hui : un administrateur d'EMPLOI lit déjà les fiches, les suivis, les
+messages et les documents des candidats de toutes les loges — ce qu'un
+référent peut afficher dans `/espace`. La vérification a porté sur ces quatre
+lectures (`est_admin()` dans chacune), pas sur chaque écran un à un.
+
+> ⚠️ **Si l'on ouvre un jour le guidage à un référent** (guider les référents
+> de sa loge), cet écart revient : un référent ne lit que les candidats de sa
+> loge, et verrait dans le miroir ceux qu'un autre affiche. Il faudra alors
+> reprendre cette section et la fiche du registre (5 terdecies).
+
+**Les pièces.**
+
+- la base : `public.guidage_emploi` (fermée, RLS sans policy) ; fonctions
+  `emploi_freres_a_guider`, `emploi_demander_guidage`,
+  `emploi_repondre_guidage`, `emploi_terminer_guidage`, `emploi_guidage` ;
+- les routes : `/api/guidage`, `/api/guidage/freres`, `/api/guidage/ecran`,
+  `/api/guidage/repere` ;
+- la page : `app/espace/guider/page.tsx` ; l'entrée du menu :
+  `lib/navigation.ts` (`rolesAutorises: ['admin']`) ;
+- la place de la fenêtre : `globals.css`, « EMPLOI — guider un frère » — en
+  bas à gauche du contenu, après la colonne ; sur un téléphone, au-dessus de
+  la barre d'onglets.
+
+**Ce qui n'est pas fait.**
+
+- **Pas de parcours dans l'aide** d'EMPLOI pour cet écran : le bouton « Aide »
+  n'en parle pas encore.
+- **Un compte qui vient de se connecter compte comme présent deux minutes**,
+  même s'il est parti dans une autre commission : il figure dans la liste, la
+  demande part, mais il ne la voit pas et elle expire seule.
+- **Chaque écran d'EMPLOI ouvert interroge le serveur toutes les cinq
+  secondes** pour savoir si une demande l'attend (une vérification de session
+  et une requête en base). Négligeable à l'échelle des référents ; à revoir si
+  le nombre de comptes connectés change d'ordre de grandeur.
+- **Les noms dans le code** : les trois composants restent sous
+  `components/accompagnants/guidage/` et leurs classes CSS gardent le préfixe
+  `accompagnants-`, bien qu'EMPLOI s'en serve. Les déplacer est un renommage
+  sans effet à l'écran, à faire quand aucun autre chantier ne touche ces
+  fichiers.
 
 ## Limites connues
 
@@ -244,3 +338,11 @@ l'une d'elles demande de reprendre le texte (`docs/aide.md`, « L'onglet
   l'anneau de ce repère, seule sinon, sans envoi de plus).
 - `apps/web/tests/aide.test.ts` : les ancres de l'onglet, et les textes de
   l'aide comparés à l'écran et à la migration.
+- `supabase/tests/0155_guidage_dans_emploi.test.sql` : EMPLOI — l'administrateur
+  seul guide, la liste (ni soi, ni candidat, ni absent, ni compte sans
+  EMPLOI), l'accord et sa trace, les expirations, le droit qui disparaît, un
+  jour et douze mois de conservation, la table fermée.
+- `apps/web/tests/guidage-emploi.test.ts` : EMPLOI — chaque route liée à son
+  espace, la session avant la base, le frère seul dépose et le guide seul lit,
+  les deux espaces cloisonnés dans le relais, l'entrée du menu réservée à
+  l'administration, la page fermée aux autres, les mêmes délais qu'en 0150.

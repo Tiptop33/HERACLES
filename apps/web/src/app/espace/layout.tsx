@@ -4,6 +4,7 @@ import Aide from '@/components/aide/Aide';
 import { renfortDisponible } from '@/lib/aide/renfort-serveur';
 import Barre from '@/components/Barre';
 import Colonne from '@/components/Colonne';
+import EcranPartage from '@/components/accompagnants/guidage/EcranPartage';
 import FenetreNouveauCandidat from '@/components/FenetreNouveauCandidat';
 import { CHEMIN_DU_PORTAIL, destinationApresConnexion } from '@/lib/commissions';
 import { mesCommissions } from '@/lib/commissions-serveur';
@@ -86,6 +87,14 @@ export default async function EspaceLayout({ children }: { children: React.React
       {/* `renfort` : Claude n'est proposé que si le serveur a sa clé — un
           bouton qui échoue à chaque clic ne rend service à personne. */}
       <Aide role={profil.role} renfort={renfortDisponible()} />
+
+      {/* « Guider un frère » (migration 0155), le côté de celui qu'on guide :
+          la demande d'un administrateur, puis le bandeau « … voit votre
+          écran ». Sur tous les écrans de l'espace, pour les référents et les
+          administrateurs — un candidat n'arrive jamais jusqu'ici. Rien ne
+          s'affiche tant que personne ne demande rien, et rien n'est partagé
+          sans l'accord donné dans cette fenêtre. */}
+      <EcranPartage espace="emploi" />
     </div>
   );
 }
