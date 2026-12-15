@@ -202,9 +202,10 @@ jobs:
 
       - name: Types
         working-directory: apps/web
-        # Ni Vitest ni `next build` ne vérifient les types des tests : Vitest
-        # les exécute sans les contrôler, et la construction les exclut. Seul
-        # `tsc` couvre tout le projet, tests compris.
+        # Vitest exécute les tests sans contrôler leurs types : c'est `tsc`
+        # qui couvre tout le projet, tests compris. Avec Next.js 16.5.1,
+        # `next build` lance lui aussi ce `tsc` ; l'étape reste, pour que
+        # l'erreur soit dite ici, avant les tests et la construction.
         run: npx tsc --noEmit -p .
 
       - name: Tests unitaires
