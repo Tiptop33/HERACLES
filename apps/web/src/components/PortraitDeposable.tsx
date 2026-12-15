@@ -69,6 +69,9 @@ export default function PortraitDeposable({
       // Un rechargement franc plutôt que `router.refresh()` : le portrait est
       // rendu par le serveur, et `maj` doit entrer dans son adresse pour que
       // le navigateur redemande l'image — il la garde cinq minutes.
+      // La règle de lint arrivée avec Next.js 16.5 préfère `router.push()` :
+      // elle ne s'applique pas ici, pour la raison qui précède.
+      // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- rechargement franc voulu
       window.location.href = `${retour}?maj=${resultat.maj ?? ''}`;
     } catch {
       setErreur('La connexion au serveur a échoué. Réessayez.');
