@@ -284,7 +284,7 @@ traitements.
 
 | | |
 | --- | --- |
-| **Finalité** | Permettre aux frères de la commission de se réunir en vidéo, à plusieurs, dans une salle de la commission ou de leur département (demande du 14 décembre 2026, migration 0152 ; `docs/visio.md`). |
+| **Finalité** | Permettre aux frères de la commission de se réunir en vidéo, à plusieurs, dans une salle de la commission ou de leur département (demande du 14 décembre 2026, migration 0154 ; `docs/visio.md`). |
 | **Base légale** | ⚖️ *Intérêt légitime de l'association (coordination entre bénévoles) ; chaque frère choisit d'entrer, puis d'ouvrir son micro et sa caméra, coupés à l'entrée : à confirmer.* |
 | **Personnes concernées** | Les frères de la commission Accompagnants (responsable, pilote, parrain, coach, expert, administrateur qui a la case). **Pas les candidats**, qui n'ont aucune salle. ⚠️ *Un frère peut toutefois y parler d'un candidat, ou montrer son dossier en partageant son écran : voir « Données sensibles ».* |
 | **Données** | **En direct seulement, sans enregistrement** : la voix, l'image de la caméra, l'écran partagé. À l'écran des frères de la salle : prénom, nom, photo ou initiales de chacun, son micro et sa caméra ouverts ou non, qui parle. Dans l'onglet « Visio » : qui se trouve dans chaque salle à l'instant. Vus par le serveur vidéo, pour acheminer : l'identifiant du compte, l'adresse IP, le navigateur et le système. **Rien en base** : la migration ne crée aucune table, et l'entrée en réunion n'est pas inscrite au journal de la commission. |

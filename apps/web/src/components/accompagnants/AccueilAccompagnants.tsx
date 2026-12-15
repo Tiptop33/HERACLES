@@ -149,7 +149,7 @@ export default async function AccueilAccompagnants({
   const estExpert = mesRoles.some((r) => r.role === 'expert');
   const departementsPilotes = mesRoles.flatMap((r) => (r.role === 'pilote' && r.departement ? [r.departement] : []));
   const pilote = dirige || departementsPilotes.length > 0;
-  // La visio des frères (0152) : pour eux seuls, et seulement si le serveur
+  // La visio des frères (0154) : pour eux seuls, et seulement si le serveur
   // vidéo est installé — sans lui, ni l'onglet ni la fenêtre n'existent.
   const visio = estFrere && visioInstallee();
 
@@ -200,7 +200,7 @@ export default async function AccueilAccompagnants({
     // Voir l'écran d'un frère connecté pour le guider (0150) : qui dirige, et les pilotes.
     ...(pilote ? [{ code: 'guider', libelle: 'Guider un frère' }] : []),
     ...(dirige ? [{ code: 'journal', libelle: 'Journal' }] : []),
-    // Les salles de réunion des frères, et qui s'y trouve (0152).
+    // Les salles de réunion des frères, et qui s'y trouve (0154).
     ...(visio ? [{ code: 'visio', libelle: 'Visio' }] : []),
   ];
   const inviter = peutInviter && onglet === 'inviter';
@@ -359,7 +359,7 @@ export default async function AccueilAccompagnants({
           0150) : la demande de partage d'écran, puis le bandeau tant qu'il
           dure. Rien ne s'affiche tant que personne ne demande rien. */}
       {estFrere && <EcranPartage />}
-      {/* La réunion en visio (demande du 14 décembre 2026, 0152) : sa fenêtre
+      {/* La réunion en visio (demande du 14 décembre 2026, 0154) : sa fenêtre
           flotte au-dessus de l'espace et reste ouverte d'un onglet à l'autre.
           Rien ne s'affiche tant qu'on n'a pas rejoint une salle. */}
       {visio && <FenetreDeVisio />}

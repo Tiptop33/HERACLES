@@ -8,7 +8,7 @@ import {
 } from './accompagnants-visio';
 
 /**
- * La visio des frères, côté serveur (migration 0152, `docs/visio.md`) : les
+ * La visio des frères, côté serveur (migration 0154, `docs/visio.md`) : les
  * réglages, le laissez-passer et la présence dans les salles.
  *
  * Le serveur vidéo est un LiveKit installé à part sur le VPS

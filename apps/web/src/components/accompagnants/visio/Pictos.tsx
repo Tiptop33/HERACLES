@@ -1,5 +1,5 @@
 /**
- * Les pictogrammes de la visio des frères (migration 0152) : le trait du chat
+ * Les pictogrammes de la visio des frères (migration 0154) : le trait du chat
  * et de l'aide, à la couleur du texte. Décoratifs — c'est le bouton qui porte
  * le libellé que lit un lecteur d'écran.
  */

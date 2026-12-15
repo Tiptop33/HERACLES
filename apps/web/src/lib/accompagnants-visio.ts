@@ -3,7 +3,7 @@ import { DEPARTEMENTS_ACCOMPAGNANTS } from './accompagnants';
 
 /**
  * La visio des frères de la commission ACCOMPAGNANTS (demande du 14 décembre
- * 2026, migration 0152) : ce que l'écran et les routes partagent, sans
+ * 2026, migration 0154) : ce que l'écran et les routes partagent, sans
  * dépendance serveur — les salles, la lecture tolérante de ce qui revient de
  * la base et du serveur vidéo, les phrases de l'écran, et les deux règles
  * d'affichage de la réunion (qui est à l'écran, sur quelle grille).

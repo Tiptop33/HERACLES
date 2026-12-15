@@ -4,7 +4,7 @@ import { presenceDansLesSalles, reglagesDeVisio } from '@/lib/accompagnants-visi
 import { supabaseServer } from '@/lib/supabase-server';
 
 /**
- * Les salles de visio du frère connecté, et qui s'y trouve (migration 0152,
+ * Les salles de visio du frère connecté, et qui s'y trouve (migration 0154,
  * `docs/visio.md`). L'onglet « Visio » l'appelle toutes les dix secondes tant
  * qu'il est à l'écran.
  *

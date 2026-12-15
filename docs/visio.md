@@ -1,6 +1,6 @@
 # La visio des frères
 
-Demande de Ludo, 14 décembre 2026 (migration 0152). Dans la commission
+Demande de Ludo, 14 décembre 2026 (migration 0154). Dans la commission
 ACCOMPAGNANTS, les frères se réunissent en vidéo, à plusieurs, dans une salle
 de la commission ou de leur département. On ne planifie rien et l'on n'invite
 personne : on entre, on sort, et l'écran dit qui est là.
@@ -133,7 +133,7 @@ Le serveur vidéo ne connaît personne : il laisse entrer quiconque présente un
 laissez-passer signé avec le secret qu'il partage avec HERACLES. **C'est donc
 HERACLES qui décide qui entre**, et il ne signe que ce que la base lui rend.
 
-- **La base** (migration 0152) : aucune table. `accompagnants.salles_de_visio`
+- **La base** (migration 0154) : aucune table. `accompagnants.salles_de_visio`
   porte la règle ; `accompagnants_salles_de_visio()` liste les salles de la
   personne connectée ; `accompagnants_entrer_en_visio(salle)` rend son compte,
   son prénom, son nom et si elle a une photo — ou rien, si la salle ne lui est
@@ -416,7 +416,7 @@ ancre `data-aide` : rien n'a été ajouté sans demande (`docs/aide.md`).
 
 ## Tests
 
-- `supabase/tests/0152_visio_des_accompagnants.test.sql` : qui a quelles
+- `supabase/tests/0154_visio_des_accompagnants.test.sql` : qui a quelles
   salles — qui dirige, le frère d'un département, celui de deux, le rôle de
   candidat seul, le frère retiré, l'anonyme —, et ce que l'entrée rend.
 - `apps/web/tests/accompagnants-visio.test.ts` : les salles, la lecture

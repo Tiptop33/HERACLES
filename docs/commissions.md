@@ -415,7 +415,7 @@ onglet « Guider un frère » : la liste des frères connectés, « Voir son
 désigne, il ne clique jamais à sa place. Tout est décrit dans
 `docs/guidage.md`.
 
-## La visio des frères (migration 0152)
+## La visio des frères (migration 0154)
 
 Demande du 14 décembre 2026. Les frères ont un onglet « Visio » : la salle de
 la commission et celle de leur département — toutes, pour qui dirige —, avec

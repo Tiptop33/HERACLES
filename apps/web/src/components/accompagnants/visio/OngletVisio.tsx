@@ -23,7 +23,7 @@ const ADRESSE = '/api/accompagnants/visio/salles';
 
 /**
  * L'onglet « Visio » de la commission ACCOMPAGNANTS (demande du 14 décembre
- * 2026, migration 0152, `docs/visio.md`) : les salles ouvertes au frère — la
+ * 2026, migration 0154, `docs/visio.md`) : les salles ouvertes au frère — la
  * commission, et son département ; toutes, pour qui dirige — et qui s'y trouve.
  *
  * « Rejoindre » ne fait rien ici : il demande à la fenêtre de la réunion, qui

@@ -89,7 +89,7 @@ const parArrivee = (a: Frere, b: Frere) => a.arrive - b.arrive || a.id.localeCom
 
 /**
  * La fenêtre de la réunion en visio des frères (demande du 14 décembre 2026,
- * migration 0152, `docs/visio.md`). Posée sur tout l'espace ACCOMPAGNANTS,
+ * migration 0154, `docs/visio.md`). Posée sur tout l'espace ACCOMPAGNANTS,
  * hors du corps de page : elle reste ouverte, et la réunion continue, quand on
  * passe d'un onglet à l'autre — c'est fait pour consulter un dossier en
  * parlant. Quitter l'espace, ou recharger la page, fait quitter la réunion.

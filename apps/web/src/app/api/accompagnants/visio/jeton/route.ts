@@ -4,7 +4,7 @@ import { laissezPasser, presenceDansLesSalles, reglagesDeVisio } from '@/lib/acc
 import { supabaseServer } from '@/lib/supabase-server';
 
 /**
- * Le laissez-passer d'une salle de visio (migration 0152, `docs/visio.md`) :
+ * Le laissez-passer d'une salle de visio (migration 0154, `docs/visio.md`) :
  * POST `{ salle }`, au moment où le frère clique sur « Rejoindre ».
  *
  * La session d'abord ; puis la base, appelée AVEC la session (jamais

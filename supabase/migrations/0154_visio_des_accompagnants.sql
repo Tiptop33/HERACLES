@@ -1,4 +1,4 @@
--- 0152_visio_des_accompagnants.sql
+-- 0154_visio_des_accompagnants.sql
 -- La visioconférence des frères de la commission ACCOMPAGNANTS (demande de
 -- Ludo, 14 décembre 2026) : les frères se réunissent en vidéo, à plusieurs,
 -- dans une salle de la commission ou d'un département.
