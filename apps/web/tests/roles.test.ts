@@ -44,6 +44,8 @@ describe('libelleDuRole', () => {
   });
 
   it('dit « Candidat », jamais « Chercheur » : `chercheur` n’est que la valeur enregistrée', () => {
+    // La valeur de la base reste `chercheur` ; l'écran dit « Candidat », le
+    // seul mot du projet pour la personne accompagnée.
     expect(libelleDuRole('chercheur')).toBe('Candidat');
     expect(libelleDuRole(null)).toBe('Candidat');
     expect(libelleDuRole(undefined)).toBe('Candidat');

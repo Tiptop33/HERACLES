@@ -113,6 +113,29 @@ celles d'Emploi. Migration 0133 :
   toucher aux fonctions de 0132. Il arrive dans `/commission/accompagnants`, jamais sur la page
   d'un candidat d'Emploi (`destinationApresConnexion`, et `/espace` le renvoie).
 - **Un frère qui a déjà un compte** reçoit la commission tout de suite et un courriel le prévient.
+- **« Mon compte » dit ce que le frère est dans la commission** (décisions de Ludo, 15 décembre
+  2026). La page annonçait le seul rôle d'Emploi du compte ; un frère invité par la commission
+  n'en a pas — son compte naît `chercheur`, la valeur par défaut de la base — et lisait « Vous
+  êtes inscrit comme Chercheur ». Trois cas désormais (`annonceDuCompte()`, `lib/mon-compte.ts`) :
+  - **le compte né dans la commission** (ni référent ni administrateur, un rôle dans la
+    commission, pas la commission Emploi) : « Dans la commission Accompagnants, vous êtes
+    **Parrain** (Gironde). Ce rôle vous a été donné par la commission : il ne se modifie pas
+    depuis cette page. » Plusieurs rôles se suivent — « **Parrain** (Gironde) et **Coach**
+    (Landes) » —, un rôle tenu dans deux départements n'est dit qu'une fois, et le responsable
+    n'a pas de département. À côté du mot « HERACLES », les rôles sans département :
+    « HERACLES · Parrain, Coach » ;
+  - **le compte d'Emploi qui tient aussi un rôle dans la commission** (le référent devenu
+    pilote, le candidat d'Emploi entré ensuite) : sa phrase d'Emploi, inchangée, puis « Dans la
+    commission Accompagnants, vous êtes **Pilote** (Gironde). » L'en-tête ne change pas ;
+  - **tout autre compte** : comme avant — y compris l'administrateur qui dirige la commission
+    sans y tenir de rôle.
+
+  Partout, la valeur `chercheur` se lit **« Candidat »** : c'est le seul mot du projet pour la
+  personne accompagnée, et un test (`tests/roles.test.ts`) casse si « Chercheur » revient dans un
+  écran. La page lit les commissions et les rôles sous la session
+  (`mes_commissions`, `accompagnants_mes_roles`) ; si l'une des deux lectures échoue, elle
+  retombe sur le rôle d'Emploi du compte. Un frère retiré de la commission n'y tient plus de
+  rôle : il lit « Candidat », ce qu'il n'est pas — cas laissé tel quel, à trancher.
 - **L'accueil** `/commission/accompagnants`, pour qui peut inviter : un menu à gauche (onglet
   « Inviter un Frère »), le titre ACCOMPAGNANTS avec le bouton « Inviter » sur la même ligne, et le
   cadre « Membres de la commission ». « Inviter » ouvre une fenêtre flottante et déplaçable ;
@@ -356,24 +379,6 @@ saisie. L'onglet en donne la liste.
   l'administrateur qui la dirige sans y tenir de rôle : leur page ne change pas. La page lit les
   rôles sous la session (`accompagnants_mes_roles`). « Mon compte » ne dit pas pourquoi le numéro
   est demandé ; la fenêtre du stylo ne dit ni pourquoi ni qui.
-- **« Mon compte » annonce le rôle tenu dans la commission** (choix de Ludo, 15 décembre 2026).
-  La page écrit un rôle en tête (« HERACLES · … ») et dans la phrase « Vous êtes inscrit
-  comme … ». Elle ne connaissait que `profil.role`, le rôle d'EMPLOI ; or un compte né d'une
-  invitation de la commission n'en reçoit pas, et garde la valeur par défaut, `chercheur` : un
-  parrain ou un pilote lisait donc « Chercheur », mot que le vocabulaire d'HERACLES écarte.
-  Depuis, `roleDeMonCompte()` (`lib/accompagnants.ts`) décide du libellé :
-  - **référent ou administrateur d'EMPLOI** : « Référent », « Administrateur », comme avant, même
-    s'il tient aussi un rôle dans la commission ;
-  - **tout autre compte qui tient un rôle dans la commission** : ce rôle (« Parrain », « Pilote »,
-    « Responsable de la commission »…) ; plusieurs rôles se suivent dans l'ordre de la commission,
-    chacun une fois et sans le département (« Parrain et Coach ») ;
-  - **tout autre compte** : « Candidat » — `libelleDuRole()` (`lib/roles.ts`) ne dit plus
-    « Chercheur », et un test casse si le mot revient dans un écran.
-
-  La valeur enregistrée (`chercheur`) et l'adresse `/espace/chercheur` ne changent pas. La suite de
-  la phrase (« Ce choix ne se modifie pas depuis cette page : écrivez-nous s'il faut le changer. »)
-  est restée telle quelle : elle parle d'un « choix » que le membre de la commission n'a pas fait,
-  et ne donne pas d'adresse où écrire.
 - **Le téléphone du candidat, pour qui dirige la commission, son pilote et sa Team** (demandes
   de Ludo, 14 décembre 2026, migrations 0152 et 0153). Le numéro exigé du candidat « pour que la
   commission puisse le joindre » n'était montré à personne. Il l'est maintenant à ceux qui ont à
