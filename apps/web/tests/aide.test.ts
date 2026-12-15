@@ -1366,20 +1366,20 @@ describe('l’aide de « Guider un frère » dans EMPLOI', () => {
     // « seule l'administration guide », il faudrait les reprendre.
     const entree = (role: Role) =>
       famillesDuRole(role)
-        .find((f) => f.nom === 'Pilotage')
+        .find((f) => f.nom === 'Admin')
         ?.entrees.some((e) => e.vers === ADRESSE_GUIDER_DANS_EMPLOI) ?? false;
     expect(entree('admin')).toBe(true);
     expect(entree('referent')).toBe(false);
   });
 
-  it('part de l’entrée de Pilotage, mène à la page et s’arrête au bouton', () => {
+  it('part de l’entrée de la famille Admin, mène à la page et s’arrête au bouton', () => {
     for (const id of DE_GUIDER) {
       const p = parcours(id);
       expect(p.destination, id).toBe(ADRESSE_GUIDER_DANS_EMPLOI);
       expect(p.etapes[0].ancre, id).toBe(`menu:${ADRESSE_GUIDER_DANS_EMPLOI}`);
       expect(p.etapes[0].ecran, id).toBeUndefined();
-      expect(p.etapes[0].texte, id).toMatch(/famille « Pilotage »/);
-      expect(p.etapes[0].court, id).toMatch(/Sous « Plus », famille « Pilotage »/);
+      expect(p.etapes[0].texte, id).toMatch(/famille « Admin »/);
+      expect(p.etapes[0].court, id).toMatch(/Sous « Plus », famille « Admin »/);
       for (const e of p.etapes.slice(1)) expect(e.ecran, id).toBe(ADRESSE_GUIDER_DANS_EMPLOI);
       // « Emmène-moi » ouvre la page et désigne : aucune adresse n'envoie de demande.
       expect(etapeDArrivee(p), id).toBe(p.etapes.length - 1);

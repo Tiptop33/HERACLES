@@ -32,7 +32,7 @@ describe('les cinq familles', () => {
     // 26 novembre 2026. « Réunion » et « Documents », passées de Réseau à
     // Admin le 27 novembre 2026, ne changent pas le compte. « Parrains »
     // ajoutée à Suivi le 9 décembre 2026. « Guider un frère » ajoutée à
-    // Pilotage le 15 décembre 2026.
+    // Pilotage le 15 décembre 2026, passée dans Admin le même jour.
     expect(total).toBe(22);
   });
 
@@ -53,13 +53,9 @@ describe('famillesDuRole', () => {
     expect(famillesDuRole('admin').map((f) => f.nom)).toContain('Admin');
   });
 
-  it('réserve « Guider un frère » à l’administration, sans rien ôter d’autre à un référent', () => {
-    const pilotage = (role: 'referent' | 'admin') =>
-      famillesDuRole(role)
-        .find((f) => f.nom === 'Pilotage')!
-        .entrees.map((e) => e.libelle);
-    expect(pilotage('referent')).toEqual(['Tableau de bord', 'Bilan']);
-    expect(pilotage('admin')).toEqual(['Tableau de bord', 'Bilan', 'Guider un frère']);
+  it('range « Guider un frère » dans Admin, donc hors de vue d’un référent', () => {
+    const admin = famillesDuRole('admin').find((f) => f.nom === 'Admin')!;
+    expect(admin.entrees[admin.entrees.length - 1].libelle).toBe('Guider un frère');
     const adresses = famillesDuRole('referent').flatMap((f) => f.entrees.map((e) => e.vers));
     expect(adresses).not.toContain('/espace/guider');
   });
@@ -236,6 +232,8 @@ describe('Réunion', () => {
       "Secteur d'activité",
       'Comptes',
       'Connexions',
+      // Venue de Pilotage le 15 décembre 2026, en fin de famille.
+      'Guider un frère',
     ]);
   });
 

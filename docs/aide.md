@@ -598,15 +598,15 @@ réservées à l'administration — la seule à avoir l'entrée :
 
 | Parcours | Étapes |
 | --- | --- |
-| **Guider un frère : voir son écran** (`guider-un-frere`) | Pilotage › « Guider un frère », puis le bouton « Voir son écran » d'un frère |
+| **Guider un frère : voir son écran** (`guider-un-frere`) | Admin › « Guider un frère », puis le bouton « Voir son écran » d'un frère |
 | **Un frère n'est pas dans la liste des frères à guider** (`frere-absent-de-la-liste`) | l'entrée, puis la carte « Frères connectés » |
 | **Ce que le frère voit et accepte quand je le guide** (`accord-du-frere-guide`) | l'entrée, puis la carte |
 | **Arrêter de voir l'écran d'un frère** (`arreter-le-guidage`) | l'entrée, puis le bouton « Arrêter » du partage |
 
 Ce qui diffère d'ACCOMPAGNANTS :
 
-- **la première étape** désigne l'entrée de la colonne, famille « Pilotage » ;
-  sur un téléphone, « Sous « Plus », famille « Pilotage », touchez « Guider un
+- **la première étape** désigne l'entrée de la colonne, famille « Admin » ;
+  sur un téléphone, « Sous « Plus », famille « Admin », touchez « Guider un
   frère » » ;
 - **la liste** : les référents et les administrateurs de la commission Emploi
   connectés, jamais un candidat ni un compte sans Emploi — pas de pilote ni de
@@ -627,8 +627,9 @@ commission le faisait déjà.
 `aide.test.ts` compare les textes à la migration 0155 (deux minutes,
 90 secondes, douze mois, qui figure dans la liste), aux mots de la fenêtre
 du frère (`EcranPartage.tsx`) et au nom de l'espace (`guidage-espaces.ts`) ;
-il vérifie aussi que l'entrée de Pilotage reste réservée à l'administration —
-si elle s'ouvrait aux référents, les textes seraient à reprendre.
+il vérifie aussi que l'entrée, dans la famille Admin, reste réservée à
+l'administration — si elle s'ouvrait aux référents, les textes seraient à
+reprendre.
 
 **La recherche.** « comment guider un frère », « voir l'écran d'un
 référent », « partage d'écran », « aider un référent à distance »,
@@ -648,6 +649,16 @@ page, le seul bouton « Voir son écran » — et aucune demande n'est envoyée 
 l'entrée désignée et la bulle courte parle de « Plus » ; à 820 px, la bulle
 tient dans l'écran et le bouton est désigné. En référente, la question ne
 propose aucun de ces parcours.
+
+**Le même jour, l'entrée passe dans « Admin »**, à la demande : elle ferme
+désormais la famille Admin, après « Connexions », et Pilotage retrouve ses
+deux entrées. Les parcours n'ont changé que de famille : la première étape
+dit « famille « Admin » », et, sur un téléphone, « Sous « Plus », famille
+« Admin », touchez « Guider un frère » ». La famille Admin ne se montrant
+qu'à l'administration, les parcours restent les siens, sans autre réglage.
+Revu dans Chromium aux trois largeurs : le personnage désigne l'entrée en
+fin de famille Admin, puis le bouton « Voir son écran » ; une référente n'a
+ni la famille ni ces parcours.
 
 ## Récapitulatif — état au 11 novembre 2026
 
