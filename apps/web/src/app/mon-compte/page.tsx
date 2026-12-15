@@ -5,13 +5,16 @@ import EnTete from '@/components/EnTete';
 import FenetreDeRetraitDePhoto from '@/components/FenetreDeRetraitDePhoto';
 import PortraitDeposable from '@/components/PortraitDeposable';
 import { initiales } from '@/lib/format';
+import { mesCommissions } from '@/lib/commissions-serveur';
+import { annonceDuCompte } from '@/lib/mon-compte';
 import { exigerProfil, lireMaPhoto } from '@/lib/profil';
 import Link from 'next/link';
 import { cookies } from 'next/headers';
 import { COOKIE_DU_FOND, lireLeFond } from '@/lib/fond-d-ecran';
 import { accueilDuRole } from '@/lib/roles';
-import { quiVoitMonTelephone, roleDeMonCompte } from '@/lib/accompagnants';
+import { quiVoitMonTelephone } from '@/lib/accompagnants';
 import { mesRolesAccompagnants } from '@/lib/accompagnants-serveur';
+import AnnonceDuRole from './AnnonceDuRole';
 import FormulaireProfil from './FormulaireProfil';
 
 export const metadata = { title: 'Mon compte — HERACLES' };
@@ -35,18 +38,23 @@ export default async function MonCompte({
 }: {
   searchParams: Promise<{ erreur?: string; maj?: string; photo?: string }>;
 }) {
-  // Les rôles tenus dans la commission ACCOMPAGNANTS : la base les rend sous
-  // la session de la personne, et rien pour qui n'y est pas.
-  const [profil, maPhoto, mesRoles] = await Promise.all([exigerProfil(), lireMaPhoto(), mesRolesAccompagnants()]);
+  // Les rôles tenus dans la commission ACCOMPAGNANTS, et les commissions du
+  // compte : la base les rend sous la session de la personne, et rien pour qui
+  // n'y est pas. Une lecture qui échoue rend une liste vide, et la page
+  // retombe sur le rôle d'EMPLOI du compte.
+  const [profil, maPhoto, mesRoles, commissions] = await Promise.all([
+    exigerProfil(),
+    lireMaPhoto(),
+    mesRolesAccompagnants(),
+    mesCommissions(),
+  ]);
   const { erreur, maj, photo } = await searchParams;
   const fond = lireLeFond((await cookies()).get(COOKIE_DU_FOND)?.value);
+  // Ce que la personne est dans HERACLES : son rôle d'EMPLOI, ses rôles dans
+  // la commission ACCOMPAGNANTS, ou les deux.
+  const annonce = annonceDuCompte(profil.role, commissions, mesRoles);
 
   const message = erreur && erreur in ERREURS ? ERREURS[erreur] : null;
-
-  // Le rôle annoncé, en tête et dans la phrase : celui tenu dans la commission
-  // pour qui n'est ni référent ni administrateur, « Candidat » sinon — jamais
-  // « Chercheur », qui n'est que la valeur enregistrée.
-  const role = roleDeMonCompte(profil.role, mesRoles);
 
   /**
    * Le grain qui force le navigateur à redemander la photo.
@@ -73,13 +81,10 @@ export default async function MonCompte({
         <span aria-hidden="true">←</span> Retour
       </Link>
 
-      <EnTete profil={profil} role={role} />
+      <EnTete profil={profil} libelle={annonce.enTete} />
 
       <h1>Mon compte</h1>
-      <p className="discret">
-        Vous êtes inscrit comme <strong>{role}</strong>. Ce choix ne se
-        modifie pas depuis cette page : écrivez-nous s&apos;il faut le changer.
-      </p>
+      <AnnonceDuRole annonce={annonce} />
 
       {message && (
         <p className="erreur" role="alert">

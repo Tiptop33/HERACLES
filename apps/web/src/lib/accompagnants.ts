@@ -1,5 +1,4 @@
 import { z } from 'zod';
-import { libelleDuRole } from './roles';
 
 /**
  * La commission ACCOMPAGNANTS (migration 0133).
@@ -111,35 +110,6 @@ export function quiVoitMonTelephone(mesRoles: MonRole[]): string | null {
   if (roles.includes('candidat')) return quiVoitLeTelephone('candidat');
   const auxListes = roles.find((r) => ROLES_AU_TELEPHONE_LISTE.includes(r));
   return quiVoitLeTelephone(auxListes ?? roles[0]);
-}
-
-/**
- * Le rôle que « Mon compte » annonce — en tête (« HERACLES · … ») et dans la
- * phrase « Vous êtes inscrit comme … » (choix de Ludo, 15 décembre 2026).
- *
- * Ces deux endroits ne connaissaient que `profil.role`, le rôle d'EMPLOI. Or
- * un compte né d'une invitation de la commission n'en reçoit pas (0133) : il
- * garde la valeur par défaut, `chercheur`, et un parrain ou un pilote lisait
- * donc « Chercheur ».
- *
- *   * référent ou administrateur : le rôle d'EMPLOI, comme avant, même s'il
- *     tient aussi un rôle dans la commission ;
- *   * tout autre compte qui tient un ou plusieurs rôles dans la commission :
- *     ces rôles, dans l'ordre de `ROLES_ACCOMPAGNANTS`, chacun une seule fois
- *     (un parrain de deux départements est « Parrain »), sans le département ;
- *   * tout autre compte : « Candidat ».
- *
- * Les rôles viennent de `accompagnants_mes_roles` : la base ne rend que ceux
- * de la personne connectée, et rien si la commission ne lui est pas ouverte.
- */
-export function roleDeMonCompte(roleEmploi: string | null | undefined, mesRoles: MonRole[]): string {
-  if (roleEmploi === 'referent' || roleEmploi === 'admin') return libelleDuRole(roleEmploi);
-  const tenus = ROLES_ACCOMPAGNANTS.filter((role) => mesRoles.some((m) => m.role === role)).map(
-    (role) => LIBELLE_ROLE_ACCOMPAGNANTS[role],
-  );
-  if (tenus.length === 0) return libelleDuRole(roleEmploi);
-  if (tenus.length === 1) return tenus[0];
-  return `${tenus.slice(0, -1).join(', ')} et ${tenus[tenus.length - 1]}`;
 }
 
 /**
