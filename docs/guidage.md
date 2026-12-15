@@ -9,7 +9,7 @@ Le vocabulaire : le **guide** est celui qui regarde ; le **frère** est celui
 dont l'écran s'affiche.
 
 Depuis le 15 décembre 2026 (migration 0155), la même fonction existe dans
-**EMPLOI**, à l'entrée « Guider un frère » de la famille « Pilotage ». Les
+**EMPLOI**, à l'entrée « Guider un frère » de la famille « Admin ». Les
 écrans, les délais et les garde-fous sont les mêmes ; ce qui change — qui
 guide qui, la présence, la trace — est dit dans « Dans EMPLOI », plus bas.
 Tout ce qui précède cette section décrit ACCOMPAGNANTS.
@@ -205,11 +205,13 @@ incluse) ; la suite, quelques centaines d'octets par geste.
 ## Dans EMPLOI
 
 Demande du 15 décembre 2026 : avoir « Guider un frère » dans EMPLOI, rangé
-dans « Pilotage » (migration 0155).
+dans « Pilotage » (migration 0155). Passé dans « Admin » le même jour, à la
+demande.
 
-**Où.** L'entrée « Guider un frère » est la dernière de la famille
-« Pilotage » de la colonne ; elle ouvre `/espace/guider`. Seuls les
-administrateurs la voient, et la page renvoie les autres à leur accueil. Le
+**Où.** L'entrée « Guider un frère » est la dernière de la famille « Admin »
+de la colonne, après « Connexions » ; elle ouvre `/espace/guider`. Cette
+famille ne se montre qu'aux administrateurs, et la page renvoie les autres à
+leur accueil. Le
 côté du frère — la demande, le bandeau, le repère — est posé sur tout
 l'atelier d'EMPLOI (`app/espace/layout.tsx`), donc sur chaque écran de
 `/espace`. La page d'un candidat ne le porte pas.
@@ -325,7 +327,7 @@ l'une d'elles demande de reprendre le texte (`docs/aide.md`, « L'onglet
 
 Dans EMPLOI, le bouton « Aide » a les quatre mêmes parcours, pour
 l'administration seulement : ils partent de l'entrée de la famille
-« Pilotage », disent la règle d'EMPLOI (référents et administrateurs connectés)
+« Admin », disent la règle d'EMPLOI (référents et administrateurs connectés)
 et la trace gardée douze mois, et sont comparés à la migration 0155
 (`docs/aide.md`, « Mise à jour du 15 décembre 2026 »).
 

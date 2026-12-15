@@ -245,7 +245,7 @@ sert**, pas la liste des fichiers touchés.
   d'Admin › Comptes, l'aiguillage après la connexion, le portail, et ce qui
   reste à faire avant d'en ouvrir une deuxième.
 - **Guider un frère** — `docs/guidage.md` : dans ACCOMPAGNANTS et, depuis le
-  15 décembre 2026, dans EMPLOI (Pilotage), voir l'écran d'un frère connecté
+  15 décembre 2026, dans EMPLOI (Admin), voir l'écran d'un frère connecté
   pour le guider ; l'accord à chaque fois, qui guide qui dans chaque espace,
   le relais en mémoire, et ce que le miroir montre de plus que les droits du
   guide.

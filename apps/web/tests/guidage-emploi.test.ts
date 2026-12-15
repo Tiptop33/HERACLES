@@ -291,23 +291,25 @@ describe('guidage : les routes, pour l’un comme pour l’autre', () => {
 describe('guider un frère, dans EMPLOI', () => {
   const MIGRATION = migration('0155_guidage_dans_emploi.sql');
 
-  it('a son entrée en fin de famille Pilotage, pour l’administration seulement', () => {
-    const pilotage = (role: 'referent' | 'admin') =>
-      famillesDuRole(role)
-        .find((f) => f.nom === 'Pilotage')!
-        .entrees.map((e) => e.libelle);
-    expect(pilotage('admin')).toEqual(['Tableau de bord', 'Bilan', 'Guider un frère']);
+  it('a son entrée en fin de famille Admin, que seule l’administration voit', () => {
+    // Rangée d'abord dans Pilotage, passée dans Admin le même jour, à la demande.
+    const admin = FAMILLES.find((f) => f.nom === 'Admin')!;
+    expect(admin.rolesAutorises).toEqual(['admin']);
+    const derniere = admin.entrees[admin.entrees.length - 1];
+    expect(derniere).toEqual({ libelle: 'Guider un frère', vers: ADRESSE_GUIDER_DANS_EMPLOI });
+    // Nulle part ailleurs : une seule porte.
+    const portes = FAMILLES.filter((f) => f.entrees.some((e) => e.vers === ADRESSE_GUIDER_DANS_EMPLOI));
+    expect(portes.map((f) => f.nom)).toEqual(['Admin']);
     // Un référent ne guide personne : la porte ne lui est pas montrée.
-    expect(pilotage('referent')).toEqual(['Tableau de bord', 'Bilan']);
-    const entree = FAMILLES.flatMap((f) => f.entrees).find((e) => e.libelle === 'Guider un frère')!;
-    expect(entree.vers).toBe(ADRESSE_GUIDER_DANS_EMPLOI);
-    expect(entree.rolesAutorises).toEqual(['admin']);
-    // Aucune autre famille ne perd d'entrée au passage.
-    for (const role of ['referent', 'admin'] as const) {
-      for (const f of famillesDuRole(role).filter((x) => x.nom !== 'Pilotage')) {
-        expect(f.entrees, `${role} · ${f.nom}`).toEqual(FAMILLES.find((x) => x.nom === f.nom)!.entrees);
-      }
-    }
+    const duReferent = famillesDuRole('referent').flatMap((f) => f.entrees.map((e) => e.vers));
+    expect(duReferent).not.toContain(ADRESSE_GUIDER_DANS_EMPLOI);
+    const deLAdministration = famillesDuRole('admin').flatMap((f) => f.entrees.map((e) => e.vers));
+    expect(deLAdministration).toContain(ADRESSE_GUIDER_DANS_EMPLOI);
+    // Pilotage retrouve ses deux entrées d'avant.
+    expect(FAMILLES.find((f) => f.nom === 'Pilotage')!.entrees.map((e) => e.libelle)).toEqual([
+      'Tableau de bord',
+      'Bilan',
+    ]);
   });
 
   it('l’écran est réservé à l’administration, et c’est celui d’ACCOMPAGNANTS', () => {

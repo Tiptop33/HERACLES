@@ -77,15 +77,15 @@ const REFERENTS = '/espace/referents';
 const FRANCE_TRAVAIL = '/espace/france-travail';
 const OFFRES_INTERNES = '/espace/offres-internes';
 const PARRAINS = '/espace/parrains';
-/** « Pilotage › Guider un frère » (migration 0155, `docs/guidage.md`, « Dans EMPLOI »). */
+/** « Admin › Guider un frère » (migration 0155, `docs/guidage.md`, « Dans EMPLOI »). */
 const GUIDER = '/espace/guider';
 
-// « Guider un frère » est dans la famille Pilotage, et réservé à
-// l'administration (migration 0155) : ses parcours le sont aussi.
+// « Guider un frère » est dans la famille Admin, réservée à l'administration
+// comme le guidage lui-même (migration 0155) : ses parcours le sont aussi.
 const MENU_GUIDER: Etape = {
   ancre: `menu:${GUIDER}`,
-  texte: 'Tout part d’ici : dans la colonne de gauche, famille « Pilotage », cliquez sur « Guider un frère ».',
-  court: 'Sous « Plus », famille « Pilotage », touchez « Guider un frère ».',
+  texte: 'Tout part d’ici : dans la colonne de gauche, famille « Admin », cliquez sur « Guider un frère ».',
+  court: 'Sous « Plus », famille « Admin », touchez « Guider un frère ».',
 };
 
 const SANS_FRERE_A_GUIDER =
