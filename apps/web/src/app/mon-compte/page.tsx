@@ -9,8 +9,8 @@ import { exigerProfil, lireMaPhoto } from '@/lib/profil';
 import Link from 'next/link';
 import { cookies } from 'next/headers';
 import { COOKIE_DU_FOND, lireLeFond } from '@/lib/fond-d-ecran';
-import { accueilDuRole, libelleDuRole } from '@/lib/roles';
-import { quiVoitMonTelephone } from '@/lib/accompagnants';
+import { accueilDuRole } from '@/lib/roles';
+import { quiVoitMonTelephone, roleDeMonCompte } from '@/lib/accompagnants';
 import { mesRolesAccompagnants } from '@/lib/accompagnants-serveur';
 import FormulaireProfil from './FormulaireProfil';
 
@@ -43,6 +43,11 @@ export default async function MonCompte({
 
   const message = erreur && erreur in ERREURS ? ERREURS[erreur] : null;
 
+  // Le rôle annoncé, en tête et dans la phrase : celui tenu dans la commission
+  // pour qui n'est ni référent ni administrateur, « Candidat » sinon — jamais
+  // « Chercheur », qui n'est que la valeur enregistrée.
+  const role = roleDeMonCompte(profil.role, mesRoles);
+
   /**
    * Le grain qui force le navigateur à redemander la photo.
    *
@@ -68,11 +73,11 @@ export default async function MonCompte({
         <span aria-hidden="true">←</span> Retour
       </Link>
 
-      <EnTete profil={profil} />
+      <EnTete profil={profil} role={role} />
 
       <h1>Mon compte</h1>
       <p className="discret">
-        Vous êtes inscrit comme <strong>{libelleDuRole(profil.role)}</strong>. Ce choix ne se
+        Vous êtes inscrit comme <strong>{role}</strong>. Ce choix ne se
         modifie pas depuis cette page : écrivez-nous s&apos;il faut le changer.
       </p>
 
