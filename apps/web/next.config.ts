@@ -15,6 +15,21 @@ const nextConfig: NextConfig = {
   outputFileTracingIncludes: {
     '/api/**': ['./src/lib/documents/ressources/**/*'],
   },
+
+  // Deux nouveautés arrivées entre Next.js 16.3 et 16.5, coupées ici pour que
+  // la montée de version ne change que la version :
+  //  - `next dev` écrit de lui-même un fichier AGENTS.md (des consignes pour
+  //    les assistants de code) et le réécrit à chaque démarrage. Les consignes
+  //    de ce dépôt vivent dans CLAUDE.md, et nulle part ailleurs ;
+  //  - `next build`, lancé par un assistant de code, interroge le registre npm
+  //    et peut s'arrêter une première fois pour proposer une montée de version.
+  //    Une construction ne doit dépendre que du code.
+  // Ni la vérification automatique ni la construction sur le serveur n'étaient
+  // concernées : seuls `next dev` et les sessions d'assistant l'étaient.
+  agentRules: false,
+  experimental: {
+    agentUpgrade: false,
+  },
 };
 
 export default nextConfig;

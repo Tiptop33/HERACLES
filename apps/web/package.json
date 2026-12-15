@@ -15,7 +15,7 @@
     "@supabase/supabase-js": "^2.45.0",
     "livekit-client": "2.26.3",
     "mammoth": "^1.13.0",
-    "next": "16.2.9",
+    "next": "16.5.1",
     "pdf-lib": "^1.17.1",
     "pdfjs-dist": "^6.5.438",
     "pdfmake": "^0.3.14",
@@ -24,7 +24,7 @@
     "react-dom": "19.2.4",
     "rrweb": "2.4.0",
     "three": "^0.170.0",
-    "zod": "^4.4.3"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/node": "^22",
@@ -34,7 +34,7 @@
     "@types/react-dom": "^19",
     "@types/three": "^0.170.0",
     "eslint": "^9",
-    "eslint-config-next": "16.2.9",
+    "eslint-config-next": "16.5.1",
     "jszip": "^3.10.2",
     "typescript": "^5",
     "vitest": "^3.2.4"
