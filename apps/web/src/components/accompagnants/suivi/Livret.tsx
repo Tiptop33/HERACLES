@@ -115,7 +115,8 @@ export default function Livret({
           {libelleDepartement(c.departement)} · {c.parcours.map((p) => LIBELLE_PARCOURS[p]).join(' · ') || '—'} ·
           dossier validé le {dateFr(c.valide_le)}
         </p>
-        {/* Le téléphone : la base ne l'envoie qu'au pilote du département et à la Team (0152). */}
+        {/* Le téléphone : la base ne l'envoie qu'à qui dirige la commission, au pilote du
+            département et à la Team (0152, 0153). */}
         {c.telephone !== undefined && (
           <p className="candidat-telephone">
             <span className="maigre">Téléphone :</span> <TelephoneDuCandidat numero={c.telephone} />
