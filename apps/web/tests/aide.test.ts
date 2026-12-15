@@ -29,6 +29,7 @@ import {
   demandeDeRenfort,
   retenir,
 } from '../src/lib/aide/renfort';
+import { ADRESSE_GUIDER_DANS_EMPLOI, ESPACES_DE_GUIDAGE } from '../src/lib/guidage-espaces';
 import { FAMILLES, PARAMETRES, famillesDuRole } from '../src/lib/navigation';
 import { RUBRIQUES } from '../src/lib/parametres';
 import type { Role } from '../src/lib/roles';
@@ -110,7 +111,10 @@ describe('le catalogue de l’aide', () => {
           // Une rubrique encore éteinte n'a pas d'adresse, donc pas d'ancre.
           expect(RUBRIQUES.map((r) => r.vers), ou).toContain(ancre.slice(9));
         } else {
-          expect(SOURCES, ou).toContain(`data-aide="${ancre}"`);
+          // Posée telle quelle, ou sur la seule ligne que l'aide désigne : le
+          // premier « Voir son écran » libre du guidage, par exemple.
+          const surUneLigne = new RegExp(`data-aide=\\{[^}]*\\? '${ancre}' : undefined\\}`);
+          expect(SOURCES.includes(`data-aide="${ancre}"`) || surUneLigne.test(SOURCES), ou).toBe(true);
         }
       }
     }
@@ -1339,6 +1343,140 @@ describe('l’aide de la page du candidat', () => {
   });
 });
 
+describe('l’aide de « Guider un frère » dans EMPLOI', () => {
+  // Livré le 15 décembre 2026 (migration 0155, `docs/guidage.md`, « Dans EMPLOI »).
+  const DE_GUIDER = ['guider-un-frere', 'frere-absent-de-la-liste', 'accord-du-frere-guide', 'arreter-le-guidage'];
+  const parcours = (id: string) => PARCOURS.find((p) => p.id === id)!;
+  const derniere = (id: string) => parcours(id).etapes[parcours(id).etapes.length - 1];
+  const GUIDAGE = join(SRC, 'components', 'accompagnants', 'guidage');
+  const GUIDER = readFileSync(join(GUIDAGE, 'OngletGuider.tsx'), 'utf8');
+  const PARTAGE = readFileSync(join(GUIDAGE, 'EcranPartage.tsx'), 'utf8');
+  const MIGRATION = readFileSync(
+    join(SRC, '..', '..', '..', 'supabase', 'migrations', '0155_guidage_dans_emploi.sql'),
+    'utf8',
+  );
+  const pourLAdministration = (question: string) =>
+    chercherDesParcours(question, parcoursDuRole('admin')).map((p) => p.id);
+
+  it('réserve ses quatre parcours à l’administration, la seule à avoir l’entrée', () => {
+    for (const id of DE_GUIDER) expect(parcours(id).roles, id).toEqual(['admin']);
+    const duReferent = parcoursDuRole('referent').map((p) => p.id);
+    for (const id of DE_GUIDER) expect(duReferent, id).not.toContain(id);
+    // Si l'entrée s'ouvrait aux référents, ce test casse : les textes disent
+    // « seule l'administration guide », il faudrait les reprendre.
+    const entree = (role: Role) =>
+      famillesDuRole(role)
+        .find((f) => f.nom === 'Pilotage')
+        ?.entrees.some((e) => e.vers === ADRESSE_GUIDER_DANS_EMPLOI) ?? false;
+    expect(entree('admin')).toBe(true);
+    expect(entree('referent')).toBe(false);
+  });
+
+  it('part de l’entrée de Pilotage, mène à la page et s’arrête au bouton', () => {
+    for (const id of DE_GUIDER) {
+      const p = parcours(id);
+      expect(p.destination, id).toBe(ADRESSE_GUIDER_DANS_EMPLOI);
+      expect(p.etapes[0].ancre, id).toBe(`menu:${ADRESSE_GUIDER_DANS_EMPLOI}`);
+      expect(p.etapes[0].ecran, id).toBeUndefined();
+      expect(p.etapes[0].texte, id).toMatch(/famille « Pilotage »/);
+      expect(p.etapes[0].court, id).toMatch(/Sous « Plus », famille « Pilotage »/);
+      for (const e of p.etapes.slice(1)) expect(e.ecran, id).toBe(ADRESSE_GUIDER_DANS_EMPLOI);
+      // « Emmène-moi » ouvre la page et désigne : aucune adresse n'envoie de demande.
+      expect(etapeDArrivee(p), id).toBe(p.etapes.length - 1);
+    }
+  });
+
+  it('désigne les mêmes éléments qu’ACCOMPAGNANTS : l’écran est le même composant', () => {
+    expect(GUIDER).toContain("data-aide={i === designe ? 'accompagnants-guidage-voir' : undefined}");
+    expect(GUIDER.match(/className="carte accompagnants-guidage" data-aide="accompagnants-guidage"/g)).toHaveLength(2);
+    expect(GUIDER).toContain('data-aide="accompagnants-guidage-arreter"');
+    expect(derniere('guider-un-frere').ancre).toBe('accompagnants-guidage-voir');
+    expect(derniere('frere-absent-de-la-liste').ancre).toBe('accompagnants-guidage');
+    expect(derniere('accord-du-frere-guide').ancre).toBe('accompagnants-guidage');
+    expect(derniere('arreter-le-guidage').ancre).toBe('accompagnants-guidage-arreter');
+    // Sans bouton à désigner, l'aide dit pourquoi.
+    expect(derniere('guider-un-frere').siAbsent).toMatch(/aucun frère à guider n’est connecté/);
+    expect(derniere('arreter-le-guidage').siAbsent).toMatch(/rien à arrêter/);
+    expect(derniere('arreter-le-guidage').siAbsent).toMatch(/« Retirer la demande »/);
+    expect(GUIDER).toContain('Retirer la demande');
+  });
+
+  it('dit du guidage ce que la base d’EMPLOI et l’écran font vraiment', () => {
+    // Ces textes répètent des règles tenues ailleurs : si l'une change, le
+    // test casse — c'est le signal pour reprendre le texte de l'aide.
+    const voir = derniere('guider-un-frere');
+    expect(voir.texte).toMatch(/accepter ou de refuser/);
+    expect(voir.texte).toMatch(/sans pouvoir cliquer à sa place/);
+    expect(voir.texte).toMatch(/un clic dans son écran y pose un repère, « … vous montre ici »/);
+    expect(PARTAGE).toContain('vous montre ici');
+    expect(voir.texte).toMatch(/au bout de deux minutes/);
+    expect(MIGRATION).toContain("g.demande_le < now() - interval '2 minutes'");
+    expect(MIGRATION).toContain("g.vu_guide_le < now() - interval '90 seconds'");
+    expect(derniere('arreter-le-guidage').texte).toMatch(/au bout de 90 secondes/);
+
+    // L'espace nommé est celui que nomme la fenêtre du frère.
+    expect(ESPACES_DE_GUIDAGE.emploi.nom).toBe('Emploi');
+    expect(voir.texte).toMatch(/l’espace Emploi/);
+    expect(derniere('accord-du-frere-guide').texte).toMatch(/que son espace Emploi/);
+
+    // Qui figure dans la liste : la même règle que la base.
+    const liste = derniere('frere-absent-de-la-liste');
+    expect(MIGRATION).toContain("p.role in ('referent', 'admin')");
+    expect(liste.texte).toMatch(/les référents et les administrateurs de la commission Emploi/);
+    expect(liste.texte).toMatch(/Un candidat n’y figure jamais/);
+    expect(liste.texte).toMatch(/« Déjà en partage d’écran »/);
+    expect(GUIDER).toContain('déjà en partage d’écran');
+
+    // Ce que le frère voit : les mots mêmes de son écran ; et la trace d'EMPLOI.
+    const accord = derniere('accord-du-frere-guide');
+    for (const mot of ['Accepter', 'Refuser', 'Arrêter', 'voit votre écran']) {
+      expect(PARTAGE, mot).toContain(mot);
+      expect(accord.texte, mot).toContain(mot);
+    }
+    expect(PARTAGE).toContain('maskInputOptions: { password: true }');
+    expect(accord.texte).toMatch(/ni ses mots de passe/);
+    expect(accord.texte).toMatch(/Un repère peut lui montrer où cliquer : personne ne clique à sa place\./);
+    expect(MIGRATION).toContain("g.clos_le < now() - interval '12 months'");
+    expect(accord.texte).toMatch(/laisse une trace, gardée douze mois/);
+    expect(accord.texte).toMatch(/n’est enregistré nulle part/);
+    // EMPLOI n'a pas de journal : l'aide n'en parle pas.
+    for (const id of DE_GUIDER) {
+      for (const e of parcours(id).etapes) expect(e.texte, id).not.toMatch(/journal/);
+    }
+  });
+
+  it.each([
+    ['comment guider un frère', 'guider-un-frere'],
+    ['guider un référent', 'guider-un-frere'],
+    ['voir l’écran d’un référent', 'guider-un-frere'],
+    ['partage d’écran', 'guider-un-frere'],
+    ['aider un référent à distance', 'guider-un-frere'],
+    ['montrer à un frère où cliquer', 'guider-un-frere'],
+    ['prendre la main sur son écran', 'guider-un-frere'],
+    ['un frère n’apparaît pas dans la liste', 'frere-absent-de-la-liste'],
+    ['la liste des frères connectés est vide', 'frere-absent-de-la-liste'],
+    ['le frère sait-il que je vois son écran', 'accord-du-frere-guide'],
+    ['faut-il l’accord du frère', 'accord-du-frere-guide'],
+    ['arrêter le partage', 'arreter-le-guidage'],
+    ['comment ne plus voir son écran', 'arreter-le-guidage'],
+    ['retirer la demande', 'arreter-le-guidage'],
+  ])('pour l’administration, « %s » mène à %s', (question, attendu) => {
+    expect(pourLAdministration(question)[0]).toBe(attendu);
+  });
+
+  it('ne détourne pas les questions voisines', () => {
+    expect(pourLAdministration('qui est connecté')[0]).toBe('qui-est-connecte');
+    expect(pourLAdministration('changer mon mot de passe')[0]).toBe('mot-de-passe');
+    // Un seul mot utile, « guider » : le geste d'abord, puis la règle de la liste.
+    const guider = pourLAdministration('qui puis-je guider');
+    expect(guider[0]).toBe('guider-un-frere');
+    expect(guider).toContain('frere-absent-de-la-liste');
+    // Un référent n'a pas l'entrée : la recherche ne la lui propose pas.
+    const duReferent = chercherDesParcours('guider un frère', parcoursDuRole('referent')).map((p) => p.id);
+    for (const id of DE_GUIDER) expect(duReferent).not.toContain(id);
+  });
+});
+
 describe('l’aide de la commission Accompagnants', () => {
   const accompagnants = parcoursDuCatalogue('accompagnants');
   const parcours = (id: string) => accompagnants.find((p) => p.id === id)!;
@@ -1594,7 +1732,7 @@ describe('l’aide de la commission Accompagnants', () => {
     expect(PARTAGE).toContain('Un repère pourra vous montrer où cliquer : personne ne clique à votre place.');
     // Et rien, chez le guide, ne clique chez le frère : le miroir envoie un repère, pas un geste.
     const MIROIR = lire(join('guidage', 'MiroirDEcran.tsx'));
-    expect(MIROIR).toContain("fetch('/api/accompagnants/guidage/repere'");
+    expect(MIROIR).toContain('fetch(`${adresse}/repere`');
     expect(MIROIR).not.toMatch(/enableInteract/);
   });
 

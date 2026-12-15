@@ -455,6 +455,12 @@ onglet « Guider un frère » : la liste des frères connectés, « Voir son
 désigne, il ne clique jamais à sa place. Tout est décrit dans
 `docs/guidage.md`.
 
+Depuis le 15 décembre 2026 (migration 0155), EMPLOI a la même fonction :
+« Pilotage › Guider un frère », réservée aux administrateurs, pour guider un
+référent ou un administrateur connecté. Les deux espaces sont cloisonnés : un
+guidage d'ACCOMPAGNANTS ne montre jamais EMPLOI, et l'inverse
+(`docs/guidage.md`, « Dans EMPLOI »).
+
 ## La visio des frères (migration 0154)
 
 Demande du 14 décembre 2026. Les frères ont un onglet « Visio » : la salle de

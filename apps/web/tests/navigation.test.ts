@@ -31,8 +31,9 @@ describe('les cinq familles', () => {
     // 11 novembre 2026, plus « Comptes » et « Connexions » ajoutés à Admin le
     // 26 novembre 2026. « Réunion » et « Documents », passées de Réseau à
     // Admin le 27 novembre 2026, ne changent pas le compte. « Parrains »
-    // ajoutée à Suivi le 9 décembre 2026.
-    expect(total).toBe(21);
+    // ajoutée à Suivi le 9 décembre 2026. « Guider un frère » ajoutée à
+    // Pilotage le 15 décembre 2026.
+    expect(total).toBe(22);
   });
 
   it('ne propose plus « Action / Candidat »', () => {
@@ -50,6 +51,17 @@ describe('famillesDuRole', () => {
 
   it('la montre à un administrateur', () => {
     expect(famillesDuRole('admin').map((f) => f.nom)).toContain('Admin');
+  });
+
+  it('réserve « Guider un frère » à l’administration, sans rien ôter d’autre à un référent', () => {
+    const pilotage = (role: 'referent' | 'admin') =>
+      famillesDuRole(role)
+        .find((f) => f.nom === 'Pilotage')!
+        .entrees.map((e) => e.libelle);
+    expect(pilotage('referent')).toEqual(['Tableau de bord', 'Bilan']);
+    expect(pilotage('admin')).toEqual(['Tableau de bord', 'Bilan', 'Guider un frère']);
+    const adresses = famillesDuRole('referent').flatMap((f) => f.entrees.map((e) => e.vers));
+    expect(adresses).not.toContain('/espace/guider');
   });
 
   it('ne laisse aucune adresse d’administration à portée d’un référent', () => {

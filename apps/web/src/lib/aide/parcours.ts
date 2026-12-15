@@ -77,6 +77,21 @@ const REFERENTS = '/espace/referents';
 const FRANCE_TRAVAIL = '/espace/france-travail';
 const OFFRES_INTERNES = '/espace/offres-internes';
 const PARRAINS = '/espace/parrains';
+/** « Pilotage › Guider un frère » (migration 0155, `docs/guidage.md`, « Dans EMPLOI »). */
+const GUIDER = '/espace/guider';
+
+// « Guider un frère » est dans la famille Pilotage, et réservé à
+// l'administration (migration 0155) : ses parcours le sont aussi.
+const MENU_GUIDER: Etape = {
+  ancre: `menu:${GUIDER}`,
+  texte: 'Tout part d’ici : dans la colonne de gauche, famille « Pilotage », cliquez sur « Guider un frère ».',
+  court: 'Sous « Plus », famille « Pilotage », touchez « Guider un frère ».',
+};
+
+const SANS_FRERE_A_GUIDER =
+  'Aucun bouton « Voir son écran » ici : soit aucun frère à guider n’est connecté pour l’instant — la liste se met à jour toute seule —, soit un partage est déjà en cours, et la liste revient quand vous l’arrêtez.';
+const SANS_PARTAGE =
+  'Aucun écran n’est partagé en ce moment : il n’y a rien à arrêter. Tant que le frère n’a pas répondu, « Retirer la demande » annule votre demande.';
 
 /** La première étape de presque tous les parcours du suivi. */
 const MENU_CANDIDATS: Etape = {
@@ -1173,6 +1188,80 @@ export const PARCOURS: readonly Parcours[] = [
         ancre: 'eteint:Bilan',
         texte:
           'Le « Bilan » n’est pas encore en service : son entrée est grisée dans la famille « Pilotage ». Le registre des réunions, lui, compte déjà les présences de l’exercice.',
+      },
+    ],
+  },
+  // « Guider un frère », livré le 15 décembre 2026 (migration 0155). Les mêmes
+  // quatre questions que dans ACCOMPAGNANTS, avec les règles d'EMPLOI : seule
+  // l'administration guide, la trace d'un partage reste douze mois. L'aide
+  // s'arrête au bouton : la demande, c'est la personne qui l'envoie.
+  {
+    id: 'guider-un-frere',
+    titre: 'Guider un frère : voir son écran',
+    motsCles: ['guider un frère', 'guider un référent', 'guider', 'voir son écran', 'voir l’écran', 'écran d’un frère', 'écran d’un référent', 'partage d’écran', 'partager l’écran', 'aider un frère', 'aider un référent', 'à distance', 'prendre la main', 'montrer où cliquer', 'repère', 'désigner', 'pointer'],
+    roles: ['admin'],
+    destination: GUIDER,
+    etapes: [
+      MENU_GUIDER,
+      {
+        ancre: 'accompagnants-guidage-voir',
+        ecran: GUIDER,
+        texte:
+          'Cliquez sur « Voir son écran », sur la ligne du frère à guider : il reçoit votre demande, et choisit d’accepter ou de refuser. Dès qu’il accepte, son écran de l’espace Emploi s’affiche ici, en direct. Vous regardez sans pouvoir cliquer à sa place : un clic dans son écran y pose un repère, « … vous montre ici », pour lui montrer où cliquer. Sans réponse, la demande s’annule au bout de deux minutes.',
+        court: 'Touchez « Voir son écran » : le frère accepte, puis son écran s’affiche ici.',
+        siAbsent: SANS_FRERE_A_GUIDER,
+      },
+    ],
+  },
+  {
+    id: 'frere-absent-de-la-liste',
+    titre: 'Un frère n’est pas dans la liste des frères à guider',
+    motsCles: ['frère absent', 'référent absent', 'n’apparaît pas', 'pas dans la liste', 'frères connectés', 'frères à guider', 'qui puis-je guider', 'introuvable', 'déjà en partage'],
+    roles: ['admin'],
+    destination: GUIDER,
+    etapes: [
+      MENU_GUIDER,
+      {
+        ancre: 'accompagnants-guidage',
+        ecran: GUIDER,
+        texte:
+          'La liste ne montre que les référents et les administrateurs de la commission Emploi connectés en ce moment : elle se met à jour toute seule, et un frère y entre dans la minute qui suit son arrivée. Un candidat n’y figure jamais, ni un compte qui n’a pas la commission Emploi. « Déjà en partage d’écran » : ce frère est guidé par quelqu’un d’autre.',
+        court: 'Seuls les référents et administrateurs d’Emploi connectés y figurent.',
+      },
+    ],
+  },
+  {
+    id: 'accord-du-frere-guide',
+    titre: 'Ce que le frère voit et accepte quand je le guide',
+    motsCles: ['accord du frère', 'consentement', 'le frère sait', 'est-il prévenu', 'que voit le frère', 'bandeau', 'confidentialité', 'surveiller', 'il refuse', 'refus', 'trace du partage'],
+    roles: ['admin'],
+    destination: GUIDER,
+    etapes: [
+      MENU_GUIDER,
+      {
+        ancre: 'accompagnants-guidage',
+        ecran: GUIDER,
+        texte:
+          'Rien ne s’affiche sans son accord, demandé à chaque fois : une fenêtre lui dit qui veut voir son écran, avec « Accepter » et « Refuser ». Tant que le partage dure, un bandeau « … voit votre écran » reste chez lui, avec « Arrêter ». Un repère peut lui montrer où cliquer : personne ne clique à sa place. Vous ne voyez que son espace Emploi — ni ses autres onglets, ni ses mots de passe. Chaque partage accepté laisse une trace, gardée douze mois : qui a regardé l’écran de qui, et quand. L’écran, lui, n’est enregistré nulle part.',
+        court: 'Il accepte à chaque fois, garde un bandeau « … voit votre écran », et arrête quand il veut.',
+      },
+    ],
+  },
+  {
+    id: 'arreter-le-guidage',
+    titre: 'Arrêter de voir l’écran d’un frère',
+    motsCles: ['arrêter le partage', 'arrêter le guidage', 'fin du partage', 'terminer le partage', 'ne plus voir son écran', 'retirer la demande', 'annuler la demande de partage'],
+    roles: ['admin'],
+    destination: GUIDER,
+    etapes: [
+      MENU_GUIDER,
+      {
+        ancre: 'accompagnants-guidage-arreter',
+        ecran: GUIDER,
+        texte:
+          '« Arrêter » met fin au partage tout de suite : l’écran disparaît d’ici et le bandeau s’efface chez le frère, qui peut lui aussi arrêter à tout moment. Si vous quittez cette page sans arrêter, le partage s’éteint de lui-même au bout de 90 secondes.',
+        court: '« Arrêter » met fin au partage tout de suite, ici et chez le frère.',
+        siAbsent: SANS_PARTAGE,
       },
     ],
   },

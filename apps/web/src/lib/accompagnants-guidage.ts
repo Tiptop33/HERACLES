@@ -7,6 +7,9 @@ import { z } from 'zod';
  *
  * Le vocabulaire : le « guide » est celui qui regarde (qui dirige la
  * commission, ou un pilote) ; le « frère » est celui dont l'écran s'affiche.
+ *
+ * EMPLOI s'en sert aussi depuis la migration 0155 : rien ici ne dépend de la
+ * commission. Ce qui change de l'une à l'autre est dans `guidage-espaces.ts`.
  */
 
 /** Où en est un guidage, tel que la base le tient. */
@@ -27,7 +30,7 @@ export type Guidage = {
   a_photo: boolean;
 };
 
-/** Un frère connecté que je peux guider, tel que `accompagnants_freres_a_guider()` le rend. */
+/** Un frère connecté que je peux guider, tel que `accompagnants_freres_a_guider()` — ou `emploi_freres_a_guider()` — le rend. */
 export type FrereAGuider = {
   profil_id: string;
   prenom: string | null;
@@ -35,6 +38,8 @@ export type FrereAGuider = {
   a_photo: boolean;
   /** Déjà pris dans un guidage avec quelqu'un d'autre. */
   occupe: boolean;
+  /** Dans EMPLOI seulement : sa fiche de référent, où se lit sa photo. */
+  referent_id?: string | null;
 };
 
 export const estVivant = (g: Pick<Guidage, 'etat'> | null | undefined): boolean =>

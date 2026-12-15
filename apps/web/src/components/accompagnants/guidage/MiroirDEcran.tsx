@@ -59,9 +59,12 @@ type Rejoueur = {
 export default function MiroirDEcran({
   id,
   quand,
+  adresse,
 }: {
   /** Le guidage accepté dont on lit l'écran. */
   id: string;
+  /** Les routes de l'espace où l'on guide (`ESPACES_DE_GUIDAGE`) : l'écran se lit et le repère se pose dessous. */
+  adresse: string;
   /** Appelé à chaque lecture : l'état du guidage, et si l'écran du frère est muet. */
   quand: (guidage: Guidage | null, muet: boolean) => void;
 }) {
@@ -176,7 +179,7 @@ export default function MiroirDEcran({
       const perdu = () => {
         if (laMienne !== null) oter(laMienne);
       };
-      fetch('/api/accompagnants/guidage/repere', {
+      fetch(`${adresse}/repere`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ id, noeud: numeros.getId(cible), fx, fy, entier: cible === cliquable }),
@@ -250,7 +253,7 @@ export default function MiroirDEcran({
       enVol = true;
       try {
         const r = await fetch(
-          `/api/accompagnants/guidage/ecran?id=${id}&apres=${apres}&incarnation=${encodeURIComponent(incarnation)}`,
+          `${adresse}/ecran?id=${id}&apres=${apres}&incarnation=${encodeURIComponent(incarnation)}`,
           { cache: 'no-store' },
         );
         if (arrete) return;
@@ -301,7 +304,7 @@ export default function MiroirDEcran({
       observateur.disconnect();
       rejoueur?.destroy();
     };
-  }, [id]);
+  }, [id, adresse]);
 
   return (
     <div className="accompagnants-miroir" ref={cadre} aria-busy={!pret}>

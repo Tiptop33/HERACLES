@@ -448,23 +448,39 @@ describe('guidage : le repère que le guide pose', () => {
 describe('guidage : désigner n’est pas agir', () => {
   const PARTAGE = source('src/components/accompagnants/guidage/EcranPartage.tsx');
   const MIROIR = source('src/components/accompagnants/guidage/MiroirDEcran.tsx');
-  const ROUTE = source('src/app/api/accompagnants/guidage/repere/route.ts');
-  const ROUTE_ECRAN = source('src/app/api/accompagnants/guidage/ecran/route.ts');
+  // Le déroulé des routes est commun aux deux commissions depuis la migration
+  // 0155 (`lib/guidage-serveur.ts`) ; chaque fichier de route n'y choisit que
+  // son espace. `guidage-emploi.test.ts` éprouve ces routes en les appelant.
+  const SERVEUR = source('src/lib/guidage-serveur.ts');
+  const ROUTE = SERVEUR.slice(SERVEUR.indexOf('async function poserUnRepere('));
+  const ROUTE_ECRAN = SERVEUR.slice(
+    SERVEUR.indexOf('async function deposerLEcran('),
+    SERVEUR.indexOf('async function lireLEcran('),
+  );
   const STYLES = source('src/app/globals.css');
 
   it('la route du repère vérifie la session, puis que l’appelant guide bien ce partage accepté', () => {
+    expect(source('src/app/api/accompagnants/guidage/repere/route.ts')).toContain(
+      "export const POST = routesDuGuidage('accompagnants').poserUnRepere;",
+    );
+    expect(SERVEUR).toContain("guidage: 'accompagnants_guidage',");
     const session = ROUTE.indexOf('supabase.auth.getUser()');
-    const droit = ROUTE.indexOf("supabase.rpc('accompagnants_guidage'");
-    const pose = ROUTE.indexOf('designer(guidage.id');
+    const droit = ROUTE.indexOf('supabase.rpc(f.guidage');
+    const pose = ROUTE.indexOf('designer(ecranDe(guidage.id)');
     expect(session).toBeGreaterThan(0);
     expect(droit).toBeGreaterThan(session);
     expect(pose).toBeGreaterThan(droit);
     expect(ROUTE).toContain("guidage.id !== lu.data.id || guidage.cote !== 'guide' || guidage.etat !== 'accepte'");
     // Sous la session, donc sous la RLS : jamais la clé de service.
-    expect(ROUTE).not.toContain('supabaseAdmin');
+    expect(SERVEUR).not.toContain('supabaseAdmin');
     expect(ROUTE).toContain('PoseDeRepere.safeParse');
     // Seul le frère de ce partage reçoit le repère, avec son envoi d'écran.
-    expect(ROUTE_ECRAN.indexOf('repereApres(guidage.id')).toBeGreaterThan(ROUTE_ECRAN.indexOf("guidage.cote !== 'frere'"));
+    expect(source('src/app/api/accompagnants/guidage/ecran/route.ts')).toContain(
+      'export const POST = routes.deposerLEcran;',
+    );
+    expect(ROUTE_ECRAN.indexOf('repereApres(ecranDe(guidage.id)')).toBeGreaterThan(
+      ROUTE_ECRAN.indexOf("guidage.cote !== 'frere'"),
+    );
   });
 
   it('chez le frère, le repère ne prend aucun clic et n’en déclenche aucun', () => {
@@ -492,7 +508,8 @@ describe('guidage : désigner n’est pas agir', () => {
     const scene = STYLES.slice(STYLES.indexOf('.accompagnants-miroir-scene {'));
     expect(scene.slice(0, scene.indexOf('}'))).toContain('pointer-events: none');
     expect(MIROIR).toContain("boiteDuMiroir?.addEventListener('click', designer)");
-    expect(MIROIR).toContain("fetch('/api/accompagnants/guidage/repere'");
+    // Sous l'adresse de l'espace où l'on guide : `/api/accompagnants/guidage`, par défaut.
+    expect(MIROIR).toContain('fetch(`${adresse}/repere`');
     expect(MIROIR).not.toMatch(/enableInteract|\.click\(\)|dispatchEvent/);
     expect(MIROIR).toContain('UNSAFE_replayCanvas: false');
   });
