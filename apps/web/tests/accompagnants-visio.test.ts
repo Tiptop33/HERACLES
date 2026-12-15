@@ -1,4 +1,6 @@
 import { createHmac } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { beforeEach, describe, expect, it } from 'vitest';
 import {
   EntrerEnVisio,
@@ -702,5 +704,100 @@ describe('ce que l’onglet et la fenêtre se disent', () => {
     expect(autres).toEqual(['40']);
     lacherLAutre();
     expect(demanderAEntrer('40')).toBe(false);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// L'installation (infra/) et l'application : deux mondes que rien ne compile
+// ensemble. Ce qui doit rester d'accord entre eux est tenu ici.
+// ---------------------------------------------------------------------------
+
+describe('l’installation tient avec l’application', () => {
+  const depot = join(__dirname, '..', '..', '..');
+  const lire = (chemin: string) => readFileSync(join(depot, chemin), 'utf8');
+  const script = lire('infra/essai/installer-visio.sh');
+  const composition = lire('infra/docker-compose.visio.yml');
+  const reglage = (nom: string) => new RegExp(`^${nom}=(.+)$`, 'm').exec(script)?.[1];
+
+  it('le serveur vidéo accorde autant de places que l’application', () => {
+    // L'application refuse la personne de trop, en clair ; le serveur vidéo
+    // n'est que le filet. Une limite plus basse chez lui refuserait sans phrase.
+    expect(reglage('PLACES')).toBe(String(PLACES_PAR_SALLE));
+    expect(script).toContain('max_participants: $PLACES');
+  });
+
+  it('les trois réglages que le script pose sont ceux que l’application lit, et ils lui parviennent', () => {
+    const application = lire('infra/docker-compose.prod.yml');
+    const garde = /GARDE_COURRIEL="\$\(grep -E '\^\(([^)]+)\)=\.'/.exec(lire('infra/essai/deployer.sh'))?.[1].split('|');
+    for (const nom of ['VISIO_URL', 'VISIO_CLE', 'VISIO_SECRET']) {
+      expect(script).toContain(`regler "$f" ${nom} `);
+      // La composition de l'application les transmet à son conteneur…
+      expect(application).toContain(`${nom}: \${${nom}:-}`);
+      // … et `deployer.sh`, qui réécrit `.env.essai`, ne les perd pas.
+      expect(garde).toContain(nom);
+    }
+    // L'adresse que le script écrit est de celles que l'application accepte.
+    expect(script).toContain('regler "$f" VISIO_URL "wss://$APP/livekit"');
+    expect(
+      reglagesDeVisio({ VISIO_URL: 'wss://exemple.invalid/livekit', VISIO_CLE: 'heracles0123456789ab', VISIO_SECRET: 'a'.repeat(64) }),
+    ).toMatchObject({ adresseHttp: 'https://exemple.invalid/livekit' });
+    // La dernière vérification du script interroge le serveur vidéo comme l'application.
+    expect(script).toContain('url.replace(/^ws/, "http") + "/twirp/livekit.RoomService/ListRooms"');
+  });
+
+  it('le chemin /livekit/ est le même pour l’application, Traefik et Nginx', () => {
+    expect(composition).toContain('PathPrefix(`/livekit/`)');
+    expect(composition).toContain('stripprefix.prefixes=/livekit"');
+    expect(script).toContain('location /livekit/ {');
+    // La barre finale de proxy_pass retire le préfixe, comme le fait Traefik.
+    expect(script).toContain('proxy_pass http://127.0.0.1:$PORT_SIGNAL/;');
+    // Le laissez-passer voyage dans l'adresse : Nginx ne l'écrit pas dans son journal.
+    expect(/location \/livekit\/ \{[\s\S]*?access_log off;[\s\S]*?\n\}/.test(script)).toBe(true);
+  });
+
+  it('les ports que le script annonce sont ceux que la composition publie', () => {
+    const [signal, tcp, udp] = ['PORT_SIGNAL', 'PORT_TCP', 'PORT_UDP'].map(reglage);
+    expect([signal, tcp, udp]).toEqual(['7880', '7881', '7882']);
+    // L'entrée dans les salles ne sort pas de la machine : la façade la sert.
+    expect(composition).toContain(`"127.0.0.1:${signal}:${signal}/tcp"`);
+    expect(composition).toContain(`loadbalancer.server.port=${signal}"`);
+    // L'image et le son, eux, sont publics : ce sont les deux ports à ouvrir.
+    expect(composition).toContain(`"${tcp}:${tcp}/tcp"`);
+    expect(composition).toContain(`"${udp}:${udp}/udp"`);
+  });
+
+  it('le script et la composition parlent du même conteneur, dans son propre projet', () => {
+    expect(composition).toContain(`name: ${reglage('PROJET_VISIO')}`);
+    expect(composition).toContain(`container_name: ${reglage('CONTENEUR')}`);
+    // Un projet à part : `down --remove-orphans` d'une mise en ligne ne l'emporte pas.
+    expect(reglage('PROJET_VISIO')).not.toBe('heracles-essai-web');
+    expect(lire('infra/essai/mettre-a-jour.sh')).not.toContain('heracles-visio');
+  });
+
+  it('la ligne que Nginx inclut est celle que le script cherche et celle du modèle', () => {
+    const inclusion = 'include /etc/nginx/heracles-visio*.conf;';
+    expect(lire('infra/nginx/heracles.conf.example')).toContain(`    ${inclusion}\n\n    location / {\n`);
+    expect(script).toContain(`print "    ${inclusion}"`);
+    // Le fichier que le script écrit répond au motif de la ligne.
+    expect(reglage('INCLUS_NGINX')).toBe('/etc/nginx/heracles-visio.conf');
+  });
+
+  it('le serveur vidéo est épinglé et bridé', () => {
+    // Une étiquette se redéplace ; une empreinte, non.
+    expect(composition).toMatch(/image: livekit\/livekit-server:v\d+\.\d+\.\d+@sha256:[0-9a-f]{64}\n/);
+    expect(composition).toContain('read_only: true');
+    expect(composition).toMatch(/cap_drop:\n\s+- ALL\n/);
+    expect(composition).toContain('no-new-privileges:true');
+    // Le secret vit dans un fichier en 600, jamais dans la composition ni dans ses étiquettes.
+    expect(composition).not.toMatch(/SECRET/);
+  });
+
+  it('aucun secret dans les exemples : les trois réglages y sont vides', () => {
+    for (const exemple of ['.env.example', 'apps/web/.env.example']) {
+      const contenu = lire(exemple);
+      for (const nom of ['VISIO_URL', 'VISIO_CLE', 'VISIO_SECRET']) {
+        expect(contenu, `${exemple} : ${nom}`).toMatch(new RegExp(`^${nom}=$`, 'm'));
+      }
+    }
   });
 });

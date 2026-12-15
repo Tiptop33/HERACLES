@@ -1,0 +1,98 @@
+# Le serveur vidéo de la visio des frères — un LiveKit, seul dans son projet
+# Docker (docs/visio.md).
+#
+# Ce fichier ne se lance pas à la main : `infra/essai/installer-visio.sh` le
+# copie dans /opt/heracles-visio, à côté de la configuration qu'il fabrique
+# (clé, secret, adresse publique), et le démarre de là.
+#
+# POURQUOI UN PROJET À PART
+#
+# Chaque mise en ligne démonte puis remonte le projet de l'application
+# (`mettre-a-jour.sh`). Rangé avec elle, le serveur vidéo tomberait à chaque
+# fusion sur `main`, et la réunion en cours avec lui. Seul dans son projet, il
+# ne redémarre que lorsqu'on relance son installation.
+#
+# CE QUI SORT, ET RIEN D'AUTRE
+#
+#   7880/tcp  l'entrée dans les salles et l'API — sur 127.0.0.1 seulement :
+#             c'est la façade (Traefik ou Nginx) qui l'expose, en HTTPS, sous
+#             https://<site>/livekit/ ;
+#   7881/tcp  l'image et le son, quand l'UDP ne passe pas ;
+#   7882/udp  l'image et le son.
+#
+# Les deux derniers sont publics par nature : l'image et le son vont du
+# navigateur au serveur sans passer par la façade. Ils sont chiffrés
+# (DTLS-SRTP), et le serveur n'écoute que le porteur d'un laissez-passer signé
+# par HERACLES. Ces numéros sont aussi ceux que le serveur annonce aux
+# navigateurs (`livekit.yaml`) : on ne change pas l'un sans l'autre.
+
+name: heracles-visio
+
+services:
+  livekit:
+    # Version épinglée, empreinte comprise : un serveur qui voit passer l'image
+    # et la voix des frères ne change pas de version tout seul. Pour en
+    # changer : la nouvelle étiquette ET son empreinte
+    # (`docker buildx imagetools inspect livekit/livekit-server:vX.Y.Z`), puis
+    # relancer installer-visio.sh en dehors d'une réunion.
+    image: livekit/livekit-server:v1.14.0@sha256:b0d5e14b41154c43a4b0128f58f82be2aa2ed1eaddbc4bb9aec2913b4fc23df2
+    container_name: heracles-visio
+    restart: unless-stopped
+    command: ["--config", "/etc/livekit.yaml"]
+    volumes:
+      - "${VISIO_CONFIG:?VISIO_CONFIG manque : ce fichier se lance par infra/essai/installer-visio.sh}:/etc/livekit.yaml:ro"
+    ports:
+      - "127.0.0.1:7880:7880/tcp"
+      - "7881:7881/tcp"
+      - "7882:7882/udp"
+
+    # Le serveur vidéo n'écrit rien et n'a besoin d'aucun privilège : il lit sa
+    # configuration et relaie des paquets sur des ports ordinaires.
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+
+    # Le VPS porte aussi HERACLES et MyCollabus : une réunion ne doit pas leur
+    # prendre la machine. Le script d'installation règle le plafond sur la
+    # moitié des cœurs. Au-delà, c'est la vidéo qui saccade, pas le site.
+    cpus: ${VISIO_CPUS:-1}
+    mem_limit: 1g
+
+    # Journaux bornés : trois fichiers de dix mégaoctets, puis les plus anciens
+    # s'effacent. Ils ne portent ni image ni son ; ce qu'ils portent est dit
+    # dans docs/visio.md, « Ce que le serveur vidéo retient ».
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+    # Quand Traefik est la façade du VPS, c'est par ces étiquettes qu'il
+    # apprend l'existence du serveur vidéo — sur le nom du site, sous /livekit/.
+    # Avec Nginx elles restent inertes (`traefik.enable=false`), et c'est un
+    # fichier inclus dans sa configuration qui fait le même travail.
+    #
+    # `priority` est indispensable. Sans elle, Traefik départage deux routeurs
+    # par la longueur de leur règle : celle de l'application, qui énumère aussi
+    # les anciens noms du site, est la plus longue. Elle l'emporterait, et
+    # /livekit/ irait à l'application, qui répondrait « page introuvable ».
+    #
+    # Le routeur ne s'appuie sur rien de ce que déclare l'application (ses
+    # en-têtes, par exemple) : elle disparaît quelques secondes à chaque mise
+    # en ligne, et le serveur vidéo ne doit pas tomber avec elle.
+    labels:
+      - "traefik.enable=${TRAEFIK_ENABLE:-false}"
+      - "traefik.http.routers.heracles-visio.rule=Host(`${APP_DOMAIN:-exemple.invalid}`) && PathPrefix(`/livekit/`)"
+      - "traefik.http.routers.heracles-visio.entrypoints=websecure"
+      - "traefik.http.routers.heracles-visio.tls.certresolver=${TRAEFIK_CERTRESOLVER:-letsencrypt}"
+      - "traefik.http.routers.heracles-visio.priority=1000"
+      - "traefik.http.routers.heracles-visio.middlewares=heracles-visio-prefixe,heracles-visio-entetes"
+      - "traefik.http.routers.heracles-visio.service=heracles-visio"
+      - "traefik.http.services.heracles-visio.loadbalancer.server.port=7880"
+      # Le serveur vidéo ne connaît pas le préfixe : il est retiré en chemin.
+      - "traefik.http.middlewares.heracles-visio-prefixe.stripprefix.prefixes=/livekit"
+      - "traefik.http.middlewares.heracles-visio-entetes.headers.stsSeconds=31536000"
+      - "traefik.http.middlewares.heracles-visio-entetes.headers.stsIncludeSubdomains=true"
+      - "traefik.http.middlewares.heracles-visio-entetes.headers.contentTypeNosniff=true"

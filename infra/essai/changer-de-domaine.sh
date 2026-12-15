@@ -395,6 +395,14 @@ for f in "${ENV_APPLIS[@]}"; do
   regler "$f" NEXT_PUBLIC_SUPABASE_URL "https://$API"
   regler "$f" NEXT_PUBLIC_APP_URL      "https://$APP"
   regler "$f" APP_DOMAIN               "$APP"
+  # La visio des frères (docs/visio.md) : l'adresse du serveur vidéo porte le
+  # nom du site, et un navigateur ne suit pas une redirection pour s'y relier.
+  # Une adresse qui mène ailleurs — un serveur vidéo sur une autre machine —
+  # n'est pas touchée.
+  visio="$(valeur VISIO_URL "$f")"
+  if [[ -n "$visio" && "$(hote "$visio")" == "$ANCIEN_APP" ]]; then
+    regler "$f" VISIO_URL "wss://$APP/livekit"
+  fi
   if [[ ${#REDIRIGES[@]} -gt 0 ]]; then
     regler "$f" DOMAINES_REDIRIGES "$liste"
     # Entre apostrophes : Compose les lit telles quelles, et un `source` du
@@ -554,6 +562,19 @@ studio="$(curl -s -o /dev/null -w '%{http_code}' "https://$API/" || true)"
 if [[ "$studio" == "200" ]]; then
   rouge "https://$API/ répond 200 : Studio serait exposé. À fermer avant toute annonce."
   ECHECS=1
+fi
+
+# La visio des frères, si elle est installée (docs/visio.md) : le serveur
+# vidéo est déclaré à la façade sous le nom du site, et doit le suivre. Son
+# installation est rejouable : elle refait cette déclaration, puis vérifie que
+# l'application le joint sous le nouveau nom.
+if [[ -f /opt/heracles-visio/livekit.yaml && -x "$MAJ_DEPOT/infra/essai/installer-visio.sh" ]]; then
+  if "$MAJ_DEPOT/infra/essai/installer-visio.sh"; then
+    vert "la visio suit : wss://$APP/livekit"
+  else
+    rouge "La visio n'a pas suivi le changement de nom : voir ci-dessus."
+    ECHECS=1
+  fi
 fi
 
 if [[ $ECHECS -ne 0 ]]; then
