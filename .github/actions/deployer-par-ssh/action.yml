@@ -125,8 +125,14 @@ runs:
           # sans que ce run l'ait vérifiée. On ne peut pas le fermer d'ici
           # sans dire au serveur quel commit prendre — et il n'écoute rien, à
           # dessein. Alors on le CONSTATE : le lanceur écrit le commit qu'il a
-          # pris sur la ligne qui suit « ── Récupération de main ».
-          pris="$(awk '/^── Récupération de /{ if ((getline) > 0) print $1; exit }' "$journal")"
+          # pris sous « ── Récupération de main », avant le titre de l'étape
+          # suivante. On le cherche entre les deux, sans exiger qu'il soit sur
+          # la ligne d'après : un avertissement de git peut s'y glisser.
+          pris="$(awk '
+            /── Récupération de / { vu = 1; next }
+            vu && $1 ~ /^[0-9a-f]+$/ && length($1) >= 7 { print $1; exit }
+            vu && /──/ { exit }
+          ' "$journal")"
           if [[ -z "$TETE" || ! "$pris" =~ ^[0-9a-f]{7,64}$ ]]; then
             echo "Le serveur n'a pas dit quel commit il a pris : impossible de le comparer, après coup, à celui qui était attendu."
           elif [[ "$TETE" == "$pris"* ]]; then
