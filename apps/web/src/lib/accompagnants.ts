@@ -86,6 +86,33 @@ export type MonRole = {
 };
 
 /**
+ * Qui voit MON téléphone, dit sous le champ de « Mon compte » (demande de Ludo,
+ * 15 décembre 2026) : la phrase de `quiVoitLeTelephone()`, choisie d'après les
+ * rôles que la personne connectée tient dans la commission.
+ *
+ * Elle sert d'abord au frère qui avait déjà un compte HERACLES : il entre dans
+ * la commission sans l'écran d'ouverture du compte, et ne lisait donc nulle
+ * part qui voit son numéro.
+ *
+ *   * candidat : la phrase du candidat. Elle nomme tous ceux que nomme celle
+ *     des listes, plus le parrain et le coach : elle prime si la personne
+ *     tient aussi un autre rôle ;
+ *   * parrain, coach ou expert : la phrase des listes ;
+ *   * pilote ou responsable seulement : « Personne d’autre… » ;
+ *   * aucun rôle dans la commission : `null`, et « Mon compte » ne dit rien.
+ *     C'est le cas de tout compte hors de la commission, et de
+ *     l'administrateur qui la dirige sans y tenir de rôle. Leur page ne change
+ *     pas : ces phrases ne parlent que de la commission.
+ */
+export function quiVoitMonTelephone(mesRoles: MonRole[]): string | null {
+  const roles = mesRoles.map((r) => r.role).filter((r): r is RoleAccompagnants => r !== null);
+  if (roles.length === 0) return null;
+  if (roles.includes('candidat')) return quiVoitLeTelephone('candidat');
+  const auxListes = roles.find((r) => ROLES_AU_TELEPHONE_LISTE.includes(r));
+  return quiVoitLeTelephone(auxListes ?? roles[0]);
+}
+
+/**
  * Les rôles qu'elle peut donner, et dans quels départements. Même règle que
  * `accompagnants.peut_inviter` en base, qui reste seule juge :
  *   * qui dirige (responsable, ou administrateur qui a la commission) : tout ;
