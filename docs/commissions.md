@@ -113,6 +113,28 @@ celles d'Emploi. Migration 0133 :
   toucher aux fonctions de 0132. Il arrive dans `/commission/accompagnants`, jamais sur la page
   d'un candidat d'Emploi (`destinationApresConnexion`, et `/espace` le renvoie).
 - **Un frère qui a déjà un compte** reçoit la commission tout de suite et un courriel le prévient.
+- **« Mon compte » dit ce que le frère est dans la commission** (décisions de Ludo, 15 décembre
+  2026). La page annonçait le seul rôle d'Emploi du compte ; un frère invité par la commission
+  n'en a pas — son compte naît `chercheur`, la valeur par défaut de la base — et lisait « Vous
+  êtes inscrit comme Chercheur ». Trois cas désormais (`annonceDuCompte()`, `lib/mon-compte.ts`) :
+  - **le compte né dans la commission** (ni référent ni administrateur, un rôle dans la
+    commission, pas la commission Emploi) : « Dans la commission Accompagnants, vous êtes
+    **Parrain** (Gironde). Ce rôle vous a été donné par la commission : il ne se modifie pas
+    depuis cette page. » Plusieurs rôles se suivent — « **Parrain** (Gironde) et **Coach**
+    (Landes) » —, un rôle tenu dans deux départements n'est dit qu'une fois, et le responsable
+    n'a pas de département. À côté du mot « HERACLES », les rôles sans département :
+    « HERACLES · Parrain, Coach » ;
+  - **le compte d'Emploi qui tient aussi un rôle dans la commission** (le référent devenu
+    pilote, le candidat d'Emploi entré ensuite) : sa phrase d'Emploi, inchangée, puis « Dans la
+    commission Accompagnants, vous êtes **Pilote** (Gironde). » L'en-tête ne change pas ;
+  - **tout autre compte** : comme avant — y compris l'administrateur qui dirige la commission
+    sans y tenir de rôle.
+
+  Partout, la valeur `chercheur` se lit **« Candidat »** : c'est le seul mot du projet pour la
+  personne accompagnée. La page lit les commissions et les rôles sous la session
+  (`mes_commissions`, `accompagnants_mes_roles`) ; si l'une des deux lectures échoue, elle
+  retombe sur le rôle d'Emploi du compte. Un frère retiré de la commission n'y tient plus de
+  rôle : il lit « Candidat », ce qu'il n'est pas — cas laissé tel quel, à trancher.
 - **L'accueil** `/commission/accompagnants`, pour qui peut inviter : un menu à gauche (onglet
   « Inviter un Frère »), le titre ACCOMPAGNANTS avec le bouton « Inviter » sur la même ligne, et le
   cadre « Membres de la commission ». « Inviter » ouvre une fenêtre flottante et déplaçable ;

@@ -39,7 +39,9 @@ describe('libelleDuRole', () => {
   it('affiche un libellé lisible', () => {
     expect(libelleDuRole('referent')).toBe('Référent');
     expect(libelleDuRole('admin')).toBe('Administrateur');
-    expect(libelleDuRole('chercheur')).toBe('Chercheur');
-    expect(libelleDuRole(null)).toBe('Chercheur');
+    // La valeur de la base reste `chercheur` ; l'écran dit « Candidat », le
+    // seul mot du projet pour la personne accompagnée.
+    expect(libelleDuRole('chercheur')).toBe('Candidat');
+    expect(libelleDuRole(null)).toBe('Candidat');
   });
 });

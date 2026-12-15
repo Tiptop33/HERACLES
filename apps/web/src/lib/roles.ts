@@ -37,7 +37,15 @@ export function accueilDuRole(role: string | null | undefined): string {
   }
 }
 
-/** Libellé affichable d'un rôle. */
+/**
+ * Libellé affichable d'un rôle.
+ *
+ * La valeur `chercheur` de la base se lit « Candidat » à l'écran : c'est le
+ * mot du projet pour la personne accompagnée, et le seul (vocabulaire,
+ * `CLAUDE.md`). Un compte né dans la commission ACCOMPAGNANTS porte la même
+ * valeur sans être candidat d'EMPLOI : « Mon compte » lui annonce ses rôles
+ * dans la commission (`annonceDuCompte()`, `lib/mon-compte.ts`).
+ */
 export function libelleDuRole(role: string | null | undefined): string {
   switch (role) {
     case 'referent':
@@ -45,6 +53,6 @@ export function libelleDuRole(role: string | null | undefined): string {
     case 'admin':
       return 'Administrateur';
     default:
-      return 'Chercheur';
+      return 'Candidat';
   }
 }
