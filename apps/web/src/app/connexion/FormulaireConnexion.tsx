@@ -52,7 +52,11 @@ export default function FormulaireConnexion({
       const destination =
         suite && suite.startsWith('/') && !suite.startsWith('//') ? suite : resultat.redirection;
 
-      router.push(destination);
+      // `replace`, et non `push` : la page de connexion ne reste pas dans
+      // l'historique, « Précédent » ne ramène pas sur ce formulaire une fois
+      // connecté. Jusqu'à Next.js 16.2, le `refresh()` qui suit produisait cet
+      // effet de lui-même ; depuis 16.5 il garde l'entrée, il faut donc l'écrire.
+      router.replace(destination);
       router.refresh();
     } catch {
       setErreur({ champ: null, message: 'La connexion au serveur a échoué. Réessayez.' });

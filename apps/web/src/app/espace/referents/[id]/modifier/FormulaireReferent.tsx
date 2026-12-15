@@ -53,7 +53,9 @@ export default function FormulaireReferent({
         return;
       }
 
-      router.push(resultat.redirection ?? '/espace/referents');
+      // `replace`, et non `push` : le formulaire enregistré ne reste pas dans
+      // l'historique, « Précédent » n'y ramène pas.
+      router.replace(resultat.redirection ?? '/espace/referents');
       router.refresh();
     } catch {
       setErreur({ champ: null, message: 'La connexion au serveur a échoué. Réessayez.' });

@@ -61,7 +61,9 @@ export default function FormulaireNouveauMotDePasse({
         return;
       }
 
-      router.push(resultat.redirection ?? '/espace/referent');
+      // `replace`, et non `push` : le formulaire du mot de passe ne reste pas
+      // dans l'historique, « Précédent » n'y ramène pas.
+      router.replace(resultat.redirection ?? '/espace/referent');
       router.refresh();
     } catch {
       setErreur({ champ: null, message: 'La connexion au serveur a échoué. Réessayez.' });

@@ -68,7 +68,9 @@ export default function FormulaireInvitation({
         setEtape('photo');
         return true;
       }
-      router.push(resultat.redirection ?? '/connexion');
+      // `replace`, et non `push` : l'invitation à laquelle on vient de répondre
+      // ne reste pas dans l'historique, « Précédent » n'y ramène pas.
+      router.replace(resultat.redirection ?? '/connexion');
       router.refresh();
       return true;
     } catch {
@@ -137,7 +139,8 @@ export default function FormulaireInvitation({
           className="bouton bouton--marque bouton--pleine-largeur"
           style={{ marginTop: '0.8rem' }}
           onClick={() => {
-            router.push(suite.redirection);
+            // `replace` : même raison qu'après la réponse à l'invitation.
+            router.replace(suite.redirection);
             router.refresh();
           }}
         >
