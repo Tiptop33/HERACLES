@@ -68,7 +68,9 @@ export default function PortraitDeposable({
 
       // Un rechargement franc plutôt que `router.refresh()` : le portrait est
       // rendu par le serveur, et `maj` doit entrer dans son adresse pour que
-      // le navigateur redemande l'image — il la garde cinq minutes.
+      // le navigateur redemande l'image — il la garde cinq minutes. La règle
+      // d'ESLint qui réclame `router.push()` est donc écartée ici, exprès.
+      // eslint-disable-next-line @next/next/no-location-assign-relative-destination
       window.location.href = `${retour}?maj=${resultat.maj ?? ''}`;
     } catch {
       setErreur('La connexion au serveur a échoué. Réessayez.');

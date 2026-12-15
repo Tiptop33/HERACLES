@@ -138,9 +138,11 @@ Avant tout commit touchant à l'application :
 cd apps/web && npm run lint && npx tsc --noEmit -p . && npm test && npm run build
 ```
 
-`tsc` est le seul à vérifier les types des tests : Vitest les exécute sans les
-contrôler, et `next build` les exclut. Le CI fait la même vérification, dans
-le même ordre.
+Vitest exécute les tests sans contrôler leurs types : c'est `tsc` qui les
+vérifie. Avec Next.js 16.5.1, `next build` lance lui aussi le `tsc` du projet,
+tests compris : une erreur de type dans un test arrête donc la construction,
+celle de l'image du serveur comprise. Le CI fait la même vérification, dans le
+même ordre.
 
 ## ACCOMPAGNANTS : sur tous les écrans
 
