@@ -356,6 +356,24 @@ saisie. L'onglet en donne la liste.
   l'administrateur qui la dirige sans y tenir de rôle : leur page ne change pas. La page lit les
   rôles sous la session (`accompagnants_mes_roles`). « Mon compte » ne dit pas pourquoi le numéro
   est demandé ; la fenêtre du stylo ne dit ni pourquoi ni qui.
+- **« Mon compte » annonce le rôle tenu dans la commission** (choix de Ludo, 15 décembre 2026).
+  La page écrit un rôle en tête (« HERACLES · … ») et dans la phrase « Vous êtes inscrit
+  comme … ». Elle ne connaissait que `profil.role`, le rôle d'EMPLOI ; or un compte né d'une
+  invitation de la commission n'en reçoit pas, et garde la valeur par défaut, `chercheur` : un
+  parrain ou un pilote lisait donc « Chercheur », mot que le vocabulaire d'HERACLES écarte.
+  Depuis, `roleDeMonCompte()` (`lib/accompagnants.ts`) décide du libellé :
+  - **référent ou administrateur d'EMPLOI** : « Référent », « Administrateur », comme avant, même
+    s'il tient aussi un rôle dans la commission ;
+  - **tout autre compte qui tient un rôle dans la commission** : ce rôle (« Parrain », « Pilote »,
+    « Responsable de la commission »…) ; plusieurs rôles se suivent dans l'ordre de la commission,
+    chacun une fois et sans le département (« Parrain et Coach ») ;
+  - **tout autre compte** : « Candidat » — `libelleDuRole()` (`lib/roles.ts`) ne dit plus
+    « Chercheur », et un test casse si le mot revient dans un écran.
+
+  La valeur enregistrée (`chercheur`) et l'adresse `/espace/chercheur` ne changent pas. La suite de
+  la phrase (« Ce choix ne se modifie pas depuis cette page : écrivez-nous s'il faut le changer. »)
+  est restée telle quelle : elle parle d'un « choix » que le membre de la commission n'a pas fait,
+  et ne donne pas d'adresse où écrire.
 - **Le téléphone du candidat, pour qui dirige la commission, son pilote et sa Team** (demandes
   de Ludo, 14 décembre 2026, migrations 0152 et 0153). Le numéro exigé du candidat « pour que la
   commission puisse le joindre » n'était montré à personne. Il l'est maintenant à ceux qui ont à
