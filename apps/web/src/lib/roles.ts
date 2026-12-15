@@ -37,7 +37,18 @@ export function accueilDuRole(role: string | null | undefined): string {
   }
 }
 
-/** Libellé affichable d'un rôle. */
+/**
+ * Libellé affichable d'un rôle.
+ *
+ * `chercheur` est la valeur enregistrée (type SQL `role_utilisateur`, adresse
+ * `/espace/chercheur`) : elle ne change pas. À l'écran, le mot est
+ * « Candidat » — c'est celui du vocabulaire d'HERACLES, et celui que les
+ * écrans d'administration emploient déjà (`libelleRoleInvitation`). Le mot
+ * « Chercheur » ne s'affiche nulle part : `tests/roles.test.ts` le vérifie.
+ *
+ * Ce libellé est celui du rôle d'EMPLOI. « Mon compte » ne s'en contente pas :
+ * voir `roleDeMonCompte()` (`lib/accompagnants.ts`).
+ */
 export function libelleDuRole(role: string | null | undefined): string {
   switch (role) {
     case 'referent':
@@ -45,6 +56,6 @@ export function libelleDuRole(role: string | null | undefined): string {
     case 'admin':
       return 'Administrateur';
     default:
-      return 'Chercheur';
+      return 'Candidat';
   }
 }

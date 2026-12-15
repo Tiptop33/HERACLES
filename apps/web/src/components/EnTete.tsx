@@ -2,7 +2,12 @@ import Link from 'next/link';
 import { libelleDuRole } from '@/lib/roles';
 import type { Profil } from '@/lib/profil';
 
-export default function EnTete({ profil }: { profil: Profil }) {
+/**
+ * `role` : le libellé à écrire à côté de « HERACLES ». « Mon compte » y met
+ * le rôle tenu dans la commission (`roleDeMonCompte()`) ; à défaut, c'est le
+ * rôle d'EMPLOI du compte.
+ */
+export default function EnTete({ profil, role }: { profil: Profil; role?: string }) {
   const nom = [profil.prenom, profil.nom].filter(Boolean).join(' ') || 'Mon compte';
 
   return (
@@ -22,7 +27,7 @@ export default function EnTete({ profil }: { profil: Profil }) {
         <Link href="/" style={{ fontWeight: 700, textDecoration: 'none', color: 'inherit' }}>
           HERACLES
         </Link>
-        <span className="discret"> · {libelleDuRole(profil.role)}</span>
+        <span className="discret"> · {role ?? libelleDuRole(profil.role)}</span>
       </div>
 
       <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { libelleDuRole } from './roles';
 
 /**
  * La commission ACCOMPAGNANTS (migration 0133).
@@ -84,6 +85,62 @@ export type MonRole = {
   departement: string | null;
   dirige: boolean;
 };
+
+/**
+ * Qui voit MON téléphone, dit sous le champ de « Mon compte » (demande de Ludo,
+ * 15 décembre 2026) : la phrase de `quiVoitLeTelephone()`, choisie d'après les
+ * rôles que la personne connectée tient dans la commission.
+ *
+ * Elle sert d'abord au frère qui avait déjà un compte HERACLES : il entre dans
+ * la commission sans l'écran d'ouverture du compte, et ne lisait donc nulle
+ * part qui voit son numéro.
+ *
+ *   * candidat : la phrase du candidat. Elle nomme tous ceux que nomme celle
+ *     des listes, plus le parrain et le coach : elle prime si la personne
+ *     tient aussi un autre rôle ;
+ *   * parrain, coach ou expert : la phrase des listes ;
+ *   * pilote ou responsable seulement : « Personne d’autre… » ;
+ *   * aucun rôle dans la commission : `null`, et « Mon compte » ne dit rien.
+ *     C'est le cas de tout compte hors de la commission, et de
+ *     l'administrateur qui la dirige sans y tenir de rôle. Leur page ne change
+ *     pas : ces phrases ne parlent que de la commission.
+ */
+export function quiVoitMonTelephone(mesRoles: MonRole[]): string | null {
+  const roles = mesRoles.map((r) => r.role).filter((r): r is RoleAccompagnants => r !== null);
+  if (roles.length === 0) return null;
+  if (roles.includes('candidat')) return quiVoitLeTelephone('candidat');
+  const auxListes = roles.find((r) => ROLES_AU_TELEPHONE_LISTE.includes(r));
+  return quiVoitLeTelephone(auxListes ?? roles[0]);
+}
+
+/**
+ * Le rôle que « Mon compte » annonce — en tête (« HERACLES · … ») et dans la
+ * phrase « Vous êtes inscrit comme … » (choix de Ludo, 15 décembre 2026).
+ *
+ * Ces deux endroits ne connaissaient que `profil.role`, le rôle d'EMPLOI. Or
+ * un compte né d'une invitation de la commission n'en reçoit pas (0133) : il
+ * garde la valeur par défaut, `chercheur`, et un parrain ou un pilote lisait
+ * donc « Chercheur ».
+ *
+ *   * référent ou administrateur : le rôle d'EMPLOI, comme avant, même s'il
+ *     tient aussi un rôle dans la commission ;
+ *   * tout autre compte qui tient un ou plusieurs rôles dans la commission :
+ *     ces rôles, dans l'ordre de `ROLES_ACCOMPAGNANTS`, chacun une seule fois
+ *     (un parrain de deux départements est « Parrain »), sans le département ;
+ *   * tout autre compte : « Candidat ».
+ *
+ * Les rôles viennent de `accompagnants_mes_roles` : la base ne rend que ceux
+ * de la personne connectée, et rien si la commission ne lui est pas ouverte.
+ */
+export function roleDeMonCompte(roleEmploi: string | null | undefined, mesRoles: MonRole[]): string {
+  if (roleEmploi === 'referent' || roleEmploi === 'admin') return libelleDuRole(roleEmploi);
+  const tenus = ROLES_ACCOMPAGNANTS.filter((role) => mesRoles.some((m) => m.role === role)).map(
+    (role) => LIBELLE_ROLE_ACCOMPAGNANTS[role],
+  );
+  if (tenus.length === 0) return libelleDuRole(roleEmploi);
+  if (tenus.length === 1) return tenus[0];
+  return `${tenus.slice(0, -1).join(', ')} et ${tenus[tenus.length - 1]}`;
+}
 
 /**
  * Les rôles qu'elle peut donner, et dans quels départements. Même règle que

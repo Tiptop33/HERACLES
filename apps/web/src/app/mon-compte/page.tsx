@@ -9,7 +9,9 @@ import { exigerProfil, lireMaPhoto } from '@/lib/profil';
 import Link from 'next/link';
 import { cookies } from 'next/headers';
 import { COOKIE_DU_FOND, lireLeFond } from '@/lib/fond-d-ecran';
-import { accueilDuRole, libelleDuRole } from '@/lib/roles';
+import { accueilDuRole } from '@/lib/roles';
+import { quiVoitMonTelephone, roleDeMonCompte } from '@/lib/accompagnants';
+import { mesRolesAccompagnants } from '@/lib/accompagnants-serveur';
 import FormulaireProfil from './FormulaireProfil';
 
 export const metadata = { title: 'Mon compte — HERACLES' };
@@ -33,11 +35,18 @@ export default async function MonCompte({
 }: {
   searchParams: Promise<{ erreur?: string; maj?: string; photo?: string }>;
 }) {
-  const [profil, maPhoto] = await Promise.all([exigerProfil(), lireMaPhoto()]);
+  // Les rôles tenus dans la commission ACCOMPAGNANTS : la base les rend sous
+  // la session de la personne, et rien pour qui n'y est pas.
+  const [profil, maPhoto, mesRoles] = await Promise.all([exigerProfil(), lireMaPhoto(), mesRolesAccompagnants()]);
   const { erreur, maj, photo } = await searchParams;
   const fond = lireLeFond((await cookies()).get(COOKIE_DU_FOND)?.value);
 
   const message = erreur && erreur in ERREURS ? ERREURS[erreur] : null;
+
+  // Le rôle annoncé, en tête et dans la phrase : celui tenu dans la commission
+  // pour qui n'est ni référent ni administrateur, « Candidat » sinon — jamais
+  // « Chercheur », qui n'est que la valeur enregistrée.
+  const role = roleDeMonCompte(profil.role, mesRoles);
 
   /**
    * Le grain qui force le navigateur à redemander la photo.
@@ -64,11 +73,11 @@ export default async function MonCompte({
         <span aria-hidden="true">←</span> Retour
       </Link>
 
-      <EnTete profil={profil} />
+      <EnTete profil={profil} role={role} />
 
       <h1>Mon compte</h1>
       <p className="discret">
-        Vous êtes inscrit comme <strong>{libelleDuRole(profil.role)}</strong>. Ce choix ne se
+        Vous êtes inscrit comme <strong>{role}</strong>. Ce choix ne se
         modifie pas depuis cette page : écrivez-nous s&apos;il faut le changer.
       </p>
 
@@ -79,7 +88,7 @@ export default async function MonCompte({
       )}
 
       <div className="carte" style={{ marginTop: '1.5rem' }}>
-        <FormulaireProfil profil={profil} />
+        <FormulaireProfil profil={profil} quiVoitLeTelephone={quiVoitMonTelephone(mesRoles)} />
       </div>
 
       {/* Rien pour qui n'a pas de fiche de référent : il n'y aurait aucun
