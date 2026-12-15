@@ -388,10 +388,12 @@ TRAEFIK_ENABLE=false
 # alternance (docs/france-travail.md) aussi. Et les anciens noms du site,
 # qu'un changement de domaine renvoie vers le nouveau
 # (infra/essai/changer-de-domaine.sh) : les perdre, ce serait couper les
-# liens déjà envoyés.
+# liens déjà envoyés. Et les réglages de la visio des frères, que pose
+# infra/essai/installer-visio.sh (docs/visio.md) : sans eux l'onglet « Visio »
+# disparaîtrait, alors que le serveur vidéo tourne toujours.
 GARDE_COURRIEL=""
 if [[ -f "$DEPOT/.env.essai" ]]; then
-  GARDE_COURRIEL="$(grep -E '^(BREVO_API_KEY|COURRIEL_EXPEDITEUR|COURRIEL_NOM_EXPEDITEUR|RELANCE_SECRET|ANTHROPIC_API_KEY|FRANCE_TRAVAIL_CLIENT_ID|FRANCE_TRAVAIL_CLIENT_SECRET|FRANCE_TRAVAIL_DEPARTEMENTS|RECEPTION_OFFRES_SECRET|LA_BONNE_ALTERNANCE_CLE|DOMAINES_REDIRIGES|TRAEFIK_HOTES_REDIRIGES|TRAEFIK_MOTIF_REDIRECTION)=.' \
+  GARDE_COURRIEL="$(grep -E '^(BREVO_API_KEY|COURRIEL_EXPEDITEUR|COURRIEL_NOM_EXPEDITEUR|RELANCE_SECRET|ANTHROPIC_API_KEY|FRANCE_TRAVAIL_CLIENT_ID|FRANCE_TRAVAIL_CLIENT_SECRET|FRANCE_TRAVAIL_DEPARTEMENTS|RECEPTION_OFFRES_SECRET|LA_BONNE_ALTERNANCE_CLE|DOMAINES_REDIRIGES|TRAEFIK_HOTES_REDIRIGES|TRAEFIK_MOTIF_REDIRECTION|VISIO_URL|VISIO_CLE|VISIO_SECRET)=.' \
     "$DEPOT/.env.essai" || true)"
 fi
 

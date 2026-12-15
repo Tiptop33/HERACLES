@@ -157,6 +157,11 @@ c'est ce qui remet le cache de l'API d'aplomb :
 sudo /opt/heracles-essai-depot/infra/essai/mettre-a-jour.sh
 ```
 
+Sur une machine neuve, si la visio des frères était installée, relancer aussi
+son installation (`docs/visio.md`) : le serveur vidéo n'est pas dans l'archive
+— il ne garde rien —, et sans lui l'onglet « Visio » s'afficherait sur des
+salles où l'on n'entre pas.
+
 **6. Compter**, et comparer au manifeste. Si les nombres ne correspondent pas,
 la restauration n'est pas finie — ne pas rouvrir l'application dessus.
 

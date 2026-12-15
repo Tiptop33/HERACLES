@@ -422,6 +422,18 @@ onglet « Guider un frère » : la liste des frères connectés, « Voir son
 désigne, il ne clique jamais à sa place. Tout est décrit dans
 `docs/guidage.md`.
 
+## La visio des frères (migration 0154)
+
+Demande du 14 décembre 2026. Les frères ont un onglet « Visio » : la salle de
+la commission et celle de leur département — toutes, pour qui dirige —, avec
+les frères qui s'y trouvent. « Rejoindre » ouvre la réunion dans une fenêtre
+flottante, qui reste ouverte d'un onglet à l'autre. Rien n'est planifié ni
+enregistré ; un candidat n'a aucune salle.
+
+**L'onglet n'apparaît qu'une fois le serveur vidéo installé sur le serveur**
+(`infra/essai/installer-visio.sh`, et deux ports à ouvrir). Tout est décrit
+dans `docs/visio.md`.
+
 ## Le chat des frères (migration 0146)
 
 Demande du 14 décembre 2026. En bas à droite de l'espace Accompagnants, un

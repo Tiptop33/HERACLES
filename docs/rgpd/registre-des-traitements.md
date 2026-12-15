@@ -26,7 +26,7 @@ traitements.
 | Représentant légal | ⚠️ *nom, qualité (président…)* |
 | Délégué à la protection des données | ⚠️ *aucun désigné, ou nom et contact* |
 | Contact pour exercer ses droits | ⚠️ *adresse électronique à afficher aux candidats* |
-| Dernière mise à jour du registre | 14 décembre 2026 |
+| Dernière mise à jour du registre | 15 décembre 2026 |
 
 ---
 
@@ -280,6 +280,21 @@ traitements.
 | **Durée de conservation** | L'écran : **aucune** — il n'est écrit ni en base ni sur le disque ; il attend en mémoire du serveur que le guide le lise, et la quitte à la fin du partage (au plus tard cinq minutes après le dernier accès). Les lignes de la table : un jour après la fin, supprimées à la demande suivante. La ligne du journal : comme le journal (5 octies). ⚖️ *À confirmer.* |
 | **Sécurité** | Rien ne s'affiche sans l'accord du frère ; bandeau permanent pendant le partage ; extinction automatique si le guide ne regarde plus (90 s) ou si le frère ne donne plus signe (2 min). Table `accompagnants.guidage` fermée (RLS sans policy) ; fonctions qui vérifient qui guide qui (`accompagnants.peut_guider`). Les routes de l'écran vérifient la session puis l'état du guidage en base à chaque appel : le frère seul dépose, le guide seul lit. Chez le guide, l'écran est redessiné dans un cadre isolé, sans script. Le guide désigne, il n'agit pas : son clic dans le miroir ne devient chez le frère qu'un anneau, qui ne prend aucun clic ; aucun droit du frère ne passe au guide, et la fenêtre de demande l'annonce avant l'accord. |
 
+## 5 duodecies. La commission Accompagnants : la visio des frères
+
+| | |
+| --- | --- |
+| **Finalité** | Permettre aux frères de la commission de se réunir en vidéo, à plusieurs, dans une salle de la commission ou de leur département (demande du 14 décembre 2026, migration 0154 ; `docs/visio.md`). |
+| **Base légale** | ⚖️ *Intérêt légitime de l'association (coordination entre bénévoles) ; chaque frère choisit d'entrer, puis d'ouvrir son micro et sa caméra, coupés à l'entrée : à confirmer.* |
+| **Personnes concernées** | Les frères de la commission Accompagnants (responsable, pilote, parrain, coach, expert, administrateur qui a la case). **Pas les candidats**, qui n'ont aucune salle. ⚠️ *Un frère peut toutefois y parler d'un candidat, ou montrer son dossier en partageant son écran : voir « Données sensibles ».* |
+| **Données** | **En direct seulement, sans enregistrement** : la voix, l'image de la caméra, l'écran partagé. À l'écran des frères de la salle : prénom, nom, photo ou initiales de chacun, son micro et sa caméra ouverts ou non, qui parle. Dans l'onglet « Visio » : qui se trouve dans chaque salle à l'instant. Vus par le serveur vidéo, pour acheminer : l'identifiant du compte, l'adresse IP, le navigateur et le système. **Rien en base** : la migration ne crée aucune table, et l'entrée en réunion n'est pas inscrite au journal de la commission. |
+| **Données sensibles** | ⚠️ *La parole est libre, et l'écran partagé montre ce que le frère a sous les yeux. Dans la salle « Commission », ouverte aux frères de tous les départements, on peut nommer un candidat ou montrer son livret à des frères qui n'y ont pas accès. Une consigne aux frères est à prévoir (parler d'un candidat dans la salle de son département ; ne partager que ce que tous les présents peuvent voir), par exemple dans le règlement intérieur des accompagnants.* |
+| **Destinataires** | Les frères présents dans la même salle, tant qu'ils y sont. La liste des présents d'une salle : les frères à qui cette salle est ouverte — la commission pour tous, un département pour ses frères et pour qui dirige. Ni les candidats, ni EMPLOI. Le guide qui regarde l'écran d'un frère en réunion (§ 5 undecies) voit la fenêtre comme lui — les noms des présents, les micros ouverts ou coupés — mais ni l'image ni le son : le miroir ne les transporte pas. Personne ne peut écouter ni revoir une réunion après coup. |
+| **Sous-traitants** | Hostinger. Le serveur vidéo (LiveKit, logiciel libre) est installé sur le serveur de l'association : aucun service en ligne de son éditeur n'est utilisé. La bibliothèque vidéo tourne dans le navigateur. Ni l'un ni l'autre n'interroge de serveur tiers : les deux réglages qui l'empêchent sont dans `docs/visio.md`, « Les garde-fous ». |
+| **Transferts hors UE** | Aucun. |
+| **Durée de conservation** | La voix, l'image, l'écran : **aucune** — relayés, jamais écrits. Qui s'est réuni, et quand : **aucune** trace dans l'application. Le journal technique du serveur vidéo n'écrit rien au réglage ordinaire ; au réglage bavard, activé à la main le temps de chercher une panne, il note l'identifiant du compte, la salle, les instants d'entrée et de sortie, l'adresse IP et le navigateur — 30 Mo au plus, à remettre au réglage ordinaire puis à effacer, la panne trouvée (`docs/visio.md`, « Ce que le serveur vidéo retient »). ⚠️ *Si la façade du serveur est Traefik et que ses journaux d'accès sont activés, l'adresse d'entrée dans la salle s'y écrit, avec le laissez-passer — qui ne vaut que cinq minutes — et l'adresse IP : à vérifier sur le serveur.* |
+| **Sécurité** | Micro et caméra coupés à l'entrée. La base décide qui entre où (`accompagnants.salles_de_visio`), appelée avec la session de la personne, jamais avec `service_role` ; l'application ne signe qu'ensuite un laissez-passer, pour une seule salle et cinq minutes ; le secret qui signe ne quitte pas le serveur. Le nom affiché vient de la base, jamais de l'écran. Vingt-cinq personnes par salle. Chiffrement en transit (HTTPS, DTLS-SRTP) ; ⚠️ *pas de chiffrement de bout en bout : le serveur vidéo, celui de l'association, relaie l'image et le son et les voit donc en clair.* Conteneur en lecture seule, sans privilège, à la version épinglée. ⚠️ *Un frère retiré de la commission reste dans la réunion où il se trouve jusqu'à ce qu'il la quitte ; personne ne peut l'en sortir.* |
+
 ## 5 bis. Les documents de la commission : compte rendu, affiche, affichette, CV anonyme
 
 | | |
@@ -334,7 +349,9 @@ bloc « Entreprises qui recrutent » de la fiche, ne partent que des divisions
 NAF et un numéro de département, sans rien qui désigne le candidat — et la
 liste reçue, des entreprises en données ouvertes, n'est pas conservée ; pour
 le bloc « Offres en alternance », ROMEO reçoit l'intitulé du métier recherché,
-seul).
+seul), l'éditeur de LiveKit (le serveur vidéo de la visio des frères,
+§ 5 duodecies, est un logiciel libre installé sur le serveur de l'association :
+il ne lui envoie rien, et aucun service en ligne de cet éditeur n'est utilisé).
 
 ## 9. Les mesures de sécurité, pour tous les traitements
 

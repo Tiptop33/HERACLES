@@ -64,6 +64,13 @@ server {
 
     client_max_body_size 20m;
 
+    # La visio des frères (docs/visio.md). Ce fichier n'existe que si elle est
+    # installée : infra/essai/installer-visio.sh l'écrit, et il envoie
+    # /livekit/ au serveur vidéo. Le motif (`*`) est voulu : Nginx ignore un
+    # motif qui ne trouve rien, alors qu'un nom exact absent lui ferait
+    # refuser toute la configuration.
+    include /etc/nginx/heracles-visio*.conf;
+
     location / {
         proxy_pass http://127.0.0.1:3002;
         proxy_http_version 1.1;

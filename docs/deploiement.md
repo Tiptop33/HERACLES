@@ -181,6 +181,13 @@ variables, produit deux piles qui ne partagent ni un nom de conteneur ni un
 port. Le seul port publié, dans les deux cas, est celui de Kong — et toujours
 sur `127.0.0.1`, jamais sur l'adresse publique.
 
+La visio des frères (`docs/visio.md`) a son propre cloisonnement : dossier
+`/opt/heracles-visio`, projet Docker et conteneur `heracles-visio`, port 7880
+sur `127.0.0.1`. Elle publie aussi **les deux seuls ports d'HERACLES ouverts
+sur l'adresse publique** — 7881 en TCP et 7882 en UDP : l'image et le son vont
+du navigateur au serveur vidéo sans passer par la façade. Son installation
+vérifie d'abord que ces trois ports sont libres.
+
 
 ### Déployer sans toucher au serveur
 

@@ -9,6 +9,7 @@ import {
 import Link from 'next/link';
 import Aide from '@/components/aide/Aide';
 import { Corbeille, Stylo } from '@/components/Icones';
+import { visioInstallee } from '@/lib/accompagnants-visio-serveur';
 import { cheminMascaron } from '@/lib/logo';
 import { supabaseServer } from '@/lib/supabase-server';
 import FenetreDEffacement from './FenetreDEffacement';
@@ -28,6 +29,8 @@ import EcranPartage from './guidage/EcranPartage';
 import OngletGuider from './guidage/OngletGuider';
 import OngletJournal from './pilotage/OngletJournal';
 import OngletTableauDeBord from './pilotage/OngletTableauDeBord';
+import FenetreDeVisio from './visio/FenetreDeVisio';
+import OngletVisio from './visio/OngletVisio';
 
 const ACCUEIL = '/commission/accompagnants';
 /** L'onglet « Inviter un Frère » : le titre, le bouton et le cadre des membres. */
@@ -146,6 +149,9 @@ export default async function AccueilAccompagnants({
   const estExpert = mesRoles.some((r) => r.role === 'expert');
   const departementsPilotes = mesRoles.flatMap((r) => (r.role === 'pilote' && r.departement ? [r.departement] : []));
   const pilote = dirige || departementsPilotes.length > 0;
+  // La visio des frères (0154) : pour eux seuls, et seulement si le serveur
+  // vidéo est installé — sans lui, ni l'onglet ni la fenêtre n'existent.
+  const visio = estFrere && visioInstallee();
 
   if (!peutInviter && !estCandidat && !estFrere) {
     return (
@@ -194,6 +200,8 @@ export default async function AccueilAccompagnants({
     // Voir l'écran d'un frère connecté pour le guider (0150) : qui dirige, et les pilotes.
     ...(pilote ? [{ code: 'guider', libelle: 'Guider un frère' }] : []),
     ...(dirige ? [{ code: 'journal', libelle: 'Journal' }] : []),
+    // Les salles de réunion des frères, et qui s'y trouve (0154).
+    ...(visio ? [{ code: 'visio', libelle: 'Visio' }] : []),
   ];
   const inviter = peutInviter && onglet === 'inviter';
   // Rien n'est lu de la commission tant que l'onglet n'est pas ouvert.
@@ -301,6 +309,7 @@ export default async function AccueilAccompagnants({
         )}
         {pilote && onglet === 'guider' && <OngletGuider />}
         {dirige && onglet === 'journal' && <OngletJournal />}
+        {visio && onglet === 'visio' && <OngletVisio />}
         {/* À l'arrivée, aucun onglet n'est ouvert : le titre et le cadre
             n'apparaissent qu'après un clic sur « Inviter un Frère » (demande
             de Ludo, 12 décembre 2026). */}
@@ -350,6 +359,10 @@ export default async function AccueilAccompagnants({
           0150) : la demande de partage d'écran, puis le bandeau tant qu'il
           dure. Rien ne s'affiche tant que personne ne demande rien. */}
       {estFrere && <EcranPartage />}
+      {/* La réunion en visio (demande du 14 décembre 2026, 0154) : sa fenêtre
+          flotte au-dessus de l'espace et reste ouverte d'un onglet à l'autre.
+          Rien ne s'affiche tant qu'on n'a pas rejoint une salle. */}
+      {visio && <FenetreDeVisio />}
     </div>
   );
 }
