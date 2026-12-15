@@ -233,21 +233,39 @@ le site s'interrompt quelques secondes.
 sudo /opt/heracles-essai-depot/infra/essai/installer-visio.sh
 ```
 
-Puis, **à la main** — le script ne peut pas le faire : dans le pare-feu du
-serveur chez l'hébergeur (hPanel, chez Hostinger), s'il est activé, ouvrir en
-entrée
+Puis, **à la main** — le script ne peut pas le faire : ouvrir en entrée, dans
+le pare-feu du serveur chez l'hébergeur,
 
 | Port | Protocole | Ce qui y passe |
 | --- | --- | --- |
 | 7881 | TCP | l'image et le son, quand l'UDP ne passe pas |
 | 7882 | UDP | l'image et le son |
 
-Sans eux, ni l'image ni le son ne passent : après une quinzaine de secondes
-de « Connexion à la salle… », chacun lit « La liaison vidéo n'a pas pu
-s'établir : le réseau où vous êtes bloque peut-être la visio… » (vérifié).
-**Si tout le monde lit ce message, ce sont les ports.** Un pare-feu `ufw`
-posé sur le serveur ne filtre pas ces deux ports : Docker les publie sans
-passer par lui. Seul le pare-feu de l'hébergeur compte.
+**Ce pare-feu est actif** sur le serveur d'HERACLES (constaté le 15 décembre
+2026) : il refuse tout ce qu'aucune de ses règles n'accepte. Chez Hostinger,
+dans hPanel :
+
+1. **VPS**, le serveur, puis **Sécurité › Pare-feu** ;
+2. sur le pare-feu actif — son interrupteur est allumé —, **⋮ › Modifier** :
+   la page « Configuration du pare-feu » s'ouvre ;
+3. dans « Ajout d'une règle de pare-feu », ajouter deux règles, sans toucher à
+   celles qui sont déjà là : **Accepter · TCP · 7881 · N'importe où**, puis
+   **Accepter · UDP · 7882 · N'importe où**, chacune par **Ajouter une
+   règle**. La liste les montre ensuite en anglais : `Accept`, `Any` ;
+4. cliquer sur **Appliquer les modifications** si hPanel le propose : d'ici
+   là, le serveur garde les anciennes règles. Compter ensuite deux minutes.
+
+**Le protocole compte** : le 7882 est en UDP. Le 15 décembre 2026, sa règle
+avait d'abord été saisie en TCP. Et **pas de second pare-feu** : un serveur
+n'en a qu'un d'actif à la fois, et un pare-feu neuf qui n'aurait que ces deux
+règles couperait le site et l'accès SSH.
+
+Sans ces deux ports, ni l'image ni le son ne passent : après une quinzaine
+de secondes de « Connexion à la salle… », chacun lit « La liaison vidéo n'a
+pas pu s'établir : le réseau où vous êtes bloque peut-être la visio… »
+(vérifié). **Si tout le monde lit ce message, ce sont les ports.** Un
+pare-feu `ufw` posé sur le serveur ne filtre pas ces deux ports : Docker les
+publie sans passer par lui. Seul le pare-feu de l'hébergeur compte.
 
 ### Ce que fait le script, dans l'ordre
 
@@ -285,14 +303,47 @@ vidéo ne redémarre que si quelque chose a changé pour lui.
 
 ### Vérifier
 
+**Le port TCP**, depuis un autre poste — jamais depuis le serveur, ni dans une
+session SSH ouverte sur lui : le test ne traverserait pas le pare-feu de
+l'hébergeur.
+
 ```bash
-nc -vz oaf-heracles.fr 7881        # depuis un autre poste → « succeeded »
+nc -vz oaf-heracles.fr 7881        # macOS, Linux → « succeeded »
 ```
 
-L'UDP ne se vérifie pas ainsi. La vraie preuve se fait **à deux, sur deux
+Sous Windows, dans PowerShell :
+
+```powershell
+Test-NetConnection oaf-heracles.fr -Port 7881    # → TcpTestSucceeded : True
+```
+
+Une réponse qui se fait attendre, puis un échec : les paquets sont jetés en
+route. Pour savoir où, écouter sur le serveur pendant qu'on relance le test
+depuis le poste :
+
+```bash
+sudo timeout 60 tcpdump -ni any -c 6 tcp port 7881
+```
+
+`0 packets captured` : les paquets n'arrivent pas jusqu'au serveur. C'est le
+pare-feu de l'hébergeur, à moins que le réseau du poste ne bloque lui-même ce
+port à la sortie, comme certains réseaux d'entreprise : refaire le test depuis
+un autre réseau tranche. Des lignes `… > <adresse>.7881: Flags [S]` : ils
+arrivent, et c'est le serveur lui-même qui les jette.
+
+**L'UDP** ne se vérifie pas ainsi. La vraie preuve se fait **à deux, sur deux
 appareils**, dont un hors du réseau du premier (un téléphone en 4G) :
 Accompagnants › Visio › Rejoindre, micro et caméra allumés — on se voit et
-l'on s'entend.
+l'on s'entend. Pendant l'appel, sur le serveur :
+
+```bash
+sudo timeout 60 tcpdump -ni any -c 10 udp port 7882
+```
+
+Des lignes `UDP, length …` : l'image et le son passent par l'UDP, comme
+prévu. `0 packets captured` alors que la visio marche : elle s'est rabattue
+sur le TCP 7881, moins fluide. Le plus souvent, la règle du 7882 n'est pas en
+UDP, ou pas encore appliquée.
 
 ### Quand le script s'arrête
 
@@ -459,11 +510,14 @@ conteneur :
   image ni son, son repère se pose sur un bouton de la réunion, devant la
   fenêtre, et le clic du frère passe au travers.
 
+**Éprouvé le 15 décembre 2026 sur le serveur en service** : l'installation
+derrière Traefik, l'image de l'application construite avec la bibliothèque
+vidéo, les règles ajoutées au pare-feu de l'hébergeur, et le port 7881 joint
+depuis un poste extérieur.
+
 **Pas éprouvé**, faute de pouvoir le faire d'ici :
 
-- l'installation sur le serveur réel : sa façade, le pare-feu de l'hébergeur,
-  son adresse publique ;
+- le passage de l'image et du son par l'UDP (7882) plutôt que par le repli
+  TCP : le contrôle par `tcpdump` décrit plus haut reste à faire ;
 - un vrai Safari (iPad, iPhone, Mac), de vraies caméras et de vrais micros ;
-- une salle de plus de douze frères, et la charge réelle sur le serveur ;
-- la construction de l'image Docker de l'application avec la bibliothèque
-  vidéo : elle se fera à la première mise en ligne.
+- une salle de plus de douze frères, et la charge réelle sur le serveur.
