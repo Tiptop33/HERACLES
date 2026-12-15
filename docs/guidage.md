@@ -265,8 +265,6 @@ lectures (`est_admin()` dans chacune), pas sur chaque écran un à un.
 
 **Ce qui n'est pas fait.**
 
-- **Pas de parcours dans l'aide** d'EMPLOI pour cet écran : le bouton « Aide »
-  n'en parle pas encore.
 - **Un compte qui vient de se connecter compte comme présent deux minutes**,
   même s'il est parti dans une autre commission : il figure dans la liste, la
   demande part, mais il ne la voit pas et elle expire seule.
@@ -325,6 +323,12 @@ les deux minutes, les 90 secondes, le repère — et un test les compare au code
 l'une d'elles demande de reprendre le texte (`docs/aide.md`, « L'onglet
 « Guider un frère » »).
 
+Dans EMPLOI, le bouton « Aide » a les quatre mêmes parcours, pour
+l'administration seulement : ils partent de l'entrée de la famille
+« Pilotage », disent la règle d'EMPLOI (référents et administrateurs connectés)
+et la trace gardée douze mois, et sont comparés à la migration 0155
+(`docs/aide.md`, « Mise à jour du 15 décembre 2026 »).
+
 ## Tests
 
 - `supabase/tests/0150_guidage_des_accompagnants.test.sql` : qui guide qui,
@@ -337,7 +341,8 @@ l'une d'elles demande de reprendre le texte (`docs/aide.md`, « L'onglet
   ligne sous le titre du miroir, et la marque du clic (ôtée à l'arrivée de
   l'anneau de ce repère, seule sinon, sans envoi de plus).
 - `apps/web/tests/aide.test.ts` : les ancres de l'onglet, et les textes de
-  l'aide comparés à l'écran et à la migration.
+  l'aide comparés à l'écran et à la migration — pour ACCOMPAGNANTS (0150) et
+  pour EMPLOI (0155).
 - `supabase/tests/0155_guidage_dans_emploi.test.sql` : EMPLOI — l'administrateur
   seul guide, la liste (ni soi, ni candidat, ni absent, ni compte sans
   EMPLOI), l'accord et sa trace, les expirations, le droit qui disparaît, un

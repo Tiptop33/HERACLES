@@ -417,7 +417,9 @@ condition de montage, et de filtrer le catalogue par rôle.
 2. Décrire le parcours dans `parcours.ts` : un titre, les mots par lesquels on
    le demande, les étapes (ancre + phrase), et l'adresse d'« Emmène-moi ».
 3. Lancer `npm test` : le test refuse une ancre citée qui n'existe pas dans le
-   code, et une entrée de menu que le rôle ne voit pas.
+   code, et une entrée de menu que le rôle ne voit pas. Une ancre posée sur une
+   seule ligne d'une liste (`data-aide={i === designe ? 'mon-element' : undefined}`)
+   compte aussi comme posée.
 
 Un écran refondu sans son ancre casse le test — c'est voulu : sans lui, le
 personnage pointerait dans le vide sans que personne ne s'en aperçoive.
@@ -583,6 +585,69 @@ tests vérifient les ancres, les textes, les rôles et la recherche, pas l'écra
 Premier essai utile : en référent, « Aide › trier les candidats par ville »,
 « Montre-moi » ; en administrateur, « Aide › effacer un parrain », jusqu'à la
 corbeille — sans confirmer.
+
+## Mise à jour du 15 décembre 2026 : « Guider un frère » dans EMPLOI
+
+Demandée le 15 décembre 2026, avec la fonction elle-même (migration 0155,
+`docs/guidage.md`, « Dans EMPLOI »). **92 parcours** dans l'espace de
+travail : **49 pour un référent**, inchangé, et **91 pour l'administration**
+(87 avant).
+
+Les quatre questions de l'onglet d'ACCOMPAGNANTS, reprises pour EMPLOI, toutes
+réservées à l'administration — la seule à avoir l'entrée :
+
+| Parcours | Étapes |
+| --- | --- |
+| **Guider un frère : voir son écran** (`guider-un-frere`) | Pilotage › « Guider un frère », puis le bouton « Voir son écran » d'un frère |
+| **Un frère n'est pas dans la liste des frères à guider** (`frere-absent-de-la-liste`) | l'entrée, puis la carte « Frères connectés » |
+| **Ce que le frère voit et accepte quand je le guide** (`accord-du-frere-guide`) | l'entrée, puis la carte |
+| **Arrêter de voir l'écran d'un frère** (`arreter-le-guidage`) | l'entrée, puis le bouton « Arrêter » du partage |
+
+Ce qui diffère d'ACCOMPAGNANTS :
+
+- **la première étape** désigne l'entrée de la colonne, famille « Pilotage » ;
+  sur un téléphone, « Sous « Plus », famille « Pilotage », touchez « Guider un
+  frère » » ;
+- **la liste** : les référents et les administrateurs de la commission Emploi
+  connectés, jamais un candidat ni un compte sans Emploi — pas de pilote ni de
+  département ;
+- **la trace** : EMPLOI n'a pas de journal ; le texte de l'accord dit qu'un
+  partage accepté laisse une trace, gardée douze mois. Le mot « journal »
+  n'apparaît dans aucun de ces quatre textes ;
+- **l'arrêt** : « si vous quittez cette page » (une page d'EMPLOI, et non un
+  onglet de la commission).
+
+Les ancres sont celles d'ACCOMPAGNANTS — `accompagnants-guidage`,
+`accompagnants-guidage-voir`, `accompagnants-guidage-arreter` : l'écran
+est le même composant (`OngletGuider.tsx`). Aucune ancre n'a été ajoutée,
+rien ne change à l'écran. Le test des ancres de l'espace de travail accepte
+désormais une ancre posée sur une seule ligne d'une liste, comme celui de la
+commission le faisait déjà.
+
+`aide.test.ts` compare les textes à la migration 0155 (deux minutes,
+90 secondes, douze mois, qui figure dans la liste), aux mots de la fenêtre
+du frère (`EcranPartage.tsx`) et au nom de l'espace (`guidage-espaces.ts`) ;
+il vérifie aussi que l'entrée de Pilotage reste réservée à l'administration —
+si elle s'ouvrait aux référents, les textes seraient à reprendre.
+
+**La recherche.** « comment guider un frère », « voir l'écran d'un
+référent », « partage d'écran », « aider un référent à distance »,
+« arrêter le partage », « retirer la demande »… mènent à ces parcours. Aucune
+des 163 questions déjà tenues par les tests ne change de réponse pour
+l'administration, hors celles du guidage — qui, posées à EMPLOI, tombaient
+avant sur des réponses sans rapport (« partage d'écran » menait à France
+Travail). « Qui est connecté » et « changer mon mot de passe » gardent les
+leurs ; un référent ne se voit proposer aucun de ces parcours.
+
+**Vu dans Chromium**, sur une base locale aux données inventées, avec une
+vraie session : à 1440 px, « guider un frère » donne les quatre parcours, le
+premier en tête ; « Montre-moi » désigne l'entrée de Pilotage, puis, sur la
+page, le seul bouton « Voir son écran » — et aucune demande n'est envoyée ;
+« Emmène-moi » vers « Arrêter », sans partage, dit qu'il n'y a rien à arrêter.
+À 375 px, depuis l'entrée « Aide » du panneau « Plus », le panneau s'ouvre sur
+l'entrée désignée et la bulle courte parle de « Plus » ; à 820 px, la bulle
+tient dans l'écran et le bouton est désigné. En référente, la question ne
+propose aucun de ces parcours.
 
 ## Récapitulatif — état au 11 novembre 2026
 
