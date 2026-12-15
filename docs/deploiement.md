@@ -196,7 +196,8 @@ Actions : [`.github/workflows/deployer-essai.yml`](../.github/workflows/deployer
 
 Le workflow **ne déploie rien qui n'ait passé** lint, tests unitaires,
 construction, et toute la suite SQL — contrôles de RLS compris. Une règle
-d'accès cassée n'atteint pas le serveur.
+d'accès cassée n'atteint pas le serveur. Et un run ne met en ligne que le
+commit qu'il a lui-même vérifié : voir [plus bas](#un-run-ne-met-en-ligne-que-le-commit-quil-a-vérifié).
 
 Tout le nécessaire côté serveur tient en une commande, à lancer une fois,
 depuis le dépôt qui a servi à l'installation :
@@ -261,6 +262,152 @@ Il rejoue toutes les migrations — elles sont idempotentes par construction —
 puis reconstruit l'application, et **s'arrête avant de reconstruire** si une
 migration échoue : l'instance continue alors de tourner sur l'ancienne version
 plutôt que sur une base à moitié migrée.
+
+#### Un run ne met en ligne que le commit qu'il a vérifié
+
+Le lanceur ne prend aucun argument : il met en ligne la tête de `main`, telle
+qu'elle est à l'instant de son `git fetch`. Un run, lui, a vérifié un commit
+précis. Si `main` avance pendant qu'il vérifie, les deux ne coïncident plus.
+
+C'est arrivé le 15 décembre 2026, avec deux fusions à une minute d'écart :
+
+| Heure | Ce qui s'est passé |
+| --- | --- |
+| 9 h 12 | première fusion (`9fea94d`) ; son run commence à vérifier |
+| 9 h 13 | seconde fusion (`d82204a`) ; son run attend son tour |
+| 9 h 15 | le run de `9fea94d` a fini de vérifier et ouvre sa session : le serveur prend la tête de `main`, c'est-à-dire `d82204a` |
+| 9 h 19 | `d82204a` est en ligne ; son propre run commence seulement à le vérifier |
+| 9 h 22 | la vérification de `d82204a` passe |
+
+Elle est passée. Si elle avait échoué, du code non vérifié restait en ligne,
+sur les données réelles, sans retour en arrière automatique. Le cas n'a rien
+de théorique : deux pull requests vertes chacune de leur côté peuvent donner
+une fusion qui casse — deux migrations qui prennent le même numéro, deux tests
+SQL qui partagent un identifiant.
+
+**La règle.** Avant d'ouvrir la session, le run relit la tête de `main` sur
+GitHub et la compare au commit qu'il a vérifié. Il ne déploie que si le
+serveur prendrait ce qu'il vient d'éprouver. La comparaison est dans
+[`tete-de-main.sh`](../.github/actions/deployer-par-ssh/tete-de-main.sh), et
+se fait deux fois :
+
+- dans le travail « Tête de main », juste après la vérification. Si `main` est
+  ailleurs, aucun travail « Déployer » ne démarre, et aucun secret n'est sorti ;
+- dans chaque tentative « Déployer », juste avant sa session SSH. Une
+  tentative peut partir plusieurs minutes après la première comparaison : il
+  suffit que les machines précédentes n'aient pas pu joindre le serveur.
+
+Le lanceur, lui, n'a pas changé. Il ne reçoit toujours rien du client, pas
+même le nom d'un commit : toute la garde est du côté du workflow.
+
+**Quand `main` a avancé**, le run ne met rien en ligne et finit en vert, avec
+une note : « Rien mis en ligne par ce run — c'est normal ». La fusion qui a
+fait avancer `main` a son propre run : il vérifie la nouvelle tête, puis la
+met en ligne.
+
+**Si la vérification de la nouvelle tête échoue, rien n'est mis en ligne et
+l'ancienne version reste. C'est voulu.** Le commit d'avant, pourtant vérifié,
+n'est pas mis en ligne non plus : le serveur ne sait prendre que la tête de
+`main`, et la tête est cassée. On en sort en réparant `main` — par un
+correctif, ou en retirant la fusion fautive. Cette poussée-là déclenche un
+run, qui vérifie puis met en ligne.
+
+**Quand `main` n'a avancé que par de la documentation**, le run déploie quand
+même. Une poussée qui ne touche que `docs/**` ou des `*.md` ne déclenche aucun
+run (les `paths-ignore` du workflow) : si celui-ci passait son tour, plus
+personne ne mettrait en ligne le code qu'il vient de vérifier. Le serveur
+prend alors la tête, c'est-à-dire ce code-là, plus de la documentation. Les
+motifs du script et ceux du workflow doivent dire la même chose : qui change
+les uns change les autres, et le test du script échoue sinon.
+
+**Ce que la garde ne ferme pas.** Entre la dernière comparaison et le
+`git fetch` du serveur, il reste quelques secondes : le temps d'ouvrir la
+session. Une fusion qui tombe dans cet intervalle part en ligne avant d'avoir
+été vérifiée. Le fermer demanderait de dire au serveur quel commit prendre, ce
+qu'il refuse à dessein. À défaut, le run le constate : le lanceur écrit le
+commit qu'il a pris — la ligne qui suit « ── Récupération de main », dans le
+journal de la tentative —, et la tentative signale tout autre commit que celui
+qu'elle attendait.
+
+Ce qu'un run de `main` peut dire, et ce qu'il y a à faire :
+
+| Ce qu'on lit sur le run | Ce que cela veut dire | À faire |
+| --- | --- | --- |
+| vert — « Déployé. » | le commit vérifié est en ligne | rien |
+| vert — note « Rien mis en ligne par ce run — c'est normal » | `main` avait avancé : c'est au run de la nouvelle tête de mettre en ligne | regarder ce run-là |
+| vert — avertissement « Le serveur a mis en ligne un autre commit » | une fusion est tombée dans les quelques secondes que la garde ne ferme pas | suivre le run de ce commit ; s'il échoue, réparer `main` sans attendre |
+| rouge — « Vérifier » en échec | rien n'a été mis en ligne, l'ancienne version reste | réparer `main` |
+| rouge — « Tête de main » en échec | GitHub n'a pas donné la tête de `main` ; sans savoir, on ne déploie pas | relancer le run |
+| rouge — « Verdict » : « Rien n'a été déployé » | le serveur est resté injoignable depuis trois machines, ou il a refusé (migration en échec, clé refusée) | lire les travaux « Déployer » |
+
+**Lancer à la main.** *Actions → Déployer l'instance d'essai → Run workflow*,
+sur `main`, fait ce que fait une fusion : vérifier la tête, puis la mettre en
+ligne. C'est le geste à faire quand la tête de `main` n'a pas de run — une
+fusion marquée `[skip ci]`, un run annulé. Lancé sur une autre branche, le
+workflow vérifie cette branche et s'arrête là ; auparavant, il mettait `main`
+en ligne après avoir vérifié autre chose.
+
+**Relancer un run** rejoue le même commit. Si ce commit est encore la tête de
+`main`, la relance le remet en ligne ; s'il a été dépassé, elle ne déploie
+rien, et « Verdict » le dit.
+
+Le script s'éprouve sans GitHub ni serveur, sur des dépôts jetables :
+
+```bash
+./.github/actions/deployer-par-ssh/tete-de-main.test.sh
+```
+
+Le travail « Vérifier » le joue à chaque run. Une pull request ne déploie
+rien : sans ce pas, une modification du script arriverait sur `main` sans
+avoir jamais tourné.
+
+#### La file d'attente
+
+Deux déploiements en même temps se marcheraient dessus : les runs de `main`
+partagent un groupe de concurrence, `essai`. Pendant qu'un run tourne, le
+suivant attend. S'il en arrive un troisième, il prend la place de celui qui
+attendait, et GitHub annule ce dernier.
+
+Tant qu'un run déployait la tête quelle qu'elle fût, peu importait lequel
+restait. Depuis qu'il ne déploie que son propre commit, le run annulé ne doit
+jamais être le seul à porter sur la tête de `main` :
+
+| Qui arrive dans la file | Peut-il écarter le run de la tête ? |
+| --- | --- |
+| une fusion dans `main` | non : c'est elle, la nouvelle tête. Le run écarté portait sur un commit dépassé, qu'il n'aurait pas mis en ligne |
+| un lancement à la main sur `main` | non : il porte sur la tête de cet instant |
+| une pull request, ou un lancement à la main sur une autre branche | non : ils ne déploient rien et ont leur propre file, une par branche |
+| la **relance d'un ancien run**, pendant qu'un autre attend | **oui** |
+
+Ce dernier cas n'est pas fermé. La relance prend la place en attente, GitHub
+annule le run de la tête, puis la relance constate que `main` est ailleurs et
+ne déploie rien. Cela se voit : un run « annulé » sur le dernier commit de
+`main` dans la liste, et la note de « Verdict » sur la relance, qui le
+rappelle. Le remède : relancer le run annulé, ou lancer le workflow à la main
+sur `main`. Même signe et même remède si GitHub rangeait un jour dans le
+mauvais ordre deux fusions faites au même instant.
+
+GitHub documente une file sans éviction (`queue: max` : jusqu'à cent runs en
+attente, servis dans l'ordre). Elle fermerait ce cas. Elle n'a pas été
+retenue :
+
+- chaque run y passe à son tour, en entier. Après une rafale de fusions, les
+  runs intermédiaires vérifieraient chacun trois minutes pour conclure qu'ils
+  n'ont rien à déployer, et la tête serait en ligne d'autant plus tard.
+  Aujourd'hui GitHub les annule avant qu'ils ne démarrent ;
+- d'après la documentation de GitHub, elle ne se combine pas avec
+  `cancel-in-progress: true`, dont les vérifications de pull request se
+  servent dans le même bloc : il faudrait le réorganiser ;
+- elle est trop récente pour le workflow qui met en ligne les données
+  réelles : le vérificateur de workflows employé ici ne la connaît pas encore,
+  et un workflow ne s'essaie pas avant d'être fusionné. Un changement à la
+  fois.
+
+Une limite connue, sans gravité : si `main` avance entre le travail « Tête de
+main » et une tentative, le travail « Déployer » démarre, s'arrête avant la
+session et finit en vert. GitHub inscrit alors, dans l'environnement `essai`,
+un « déploiement » réussi pour un commit qui n'est pas parti. Le verdict du
+run, lui, dit vrai.
 
 ### Quand l'essai a fait son office
 

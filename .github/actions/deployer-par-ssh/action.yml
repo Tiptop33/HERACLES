@@ -5,6 +5,13 @@
 # que c'est la machine — son adresse — qui décide de passer ou non.
 #
 # Voir l'en-tête de `deployer-essai.yml` pour le pourquoi.
+#
+# Avant d'ouvrir la session, la tentative relit la tête de `main`. Le serveur
+# met en ligne cette tête-là, quoi que ce run ait vérifié : si elle n'est plus
+# le commit vérifié, la tentative s'arrête, sans erreur et sans sortir la clé.
+# Le travail « Tête de main » a déjà fait cette comparaison, mais une tentative
+# peut partir bien après lui — une file d'attente, deux machines injoignables.
+# C'est ici, au plus près de la session, qu'elle compte.
 
 name: Déployer par SSH
 description: Une tentative de déploiement vers le VPS, avec son verdict.
@@ -33,11 +40,25 @@ outputs:
       machine a une chance : dès que le serveur a répondu, sa réponse fait foi
       et il n'y a rien à réessayer.
     value: ${{ steps.ssh.outputs.injoignable }}
+  depassee_par:
+    description: >-
+      Le commit en tête de `main`, quand ce n'est plus celui que ce run a
+      vérifié : la session n'a pas été ouverte, et rien n'a été déployé. Vide
+      dans tous les autres cas.
+    value: ${{ steps.tete.outputs.depassee_par }}
 
 runs:
   using: composite
   steps:
+    - name: Relire la tête de main
+      id: tete
+      shell: bash
+      env:
+        DOSSIER: ${{ github.action_path }}
+      run: bash "$DOSSIER/tete-de-main.sh"
+
     - name: Préparer la connexion
+      if: steps.tete.outputs.mettre_en_ligne == 'true'
       shell: bash
       env:
         CLE: ${{ inputs.cle }}
@@ -62,10 +83,12 @@ runs:
 
     - name: Déclencher le déploiement
       id: ssh
+      if: steps.tete.outputs.mettre_en_ligne == 'true'
       shell: bash
       env:
         HOTE: ${{ inputs.hote }}
         UTILISATEUR: ${{ inputs.utilisateur }}
+        TETE: ${{ steps.tete.outputs.tete }}
       run: |
         set -uo pipefail
 
@@ -95,6 +118,22 @@ runs:
         if (( code == 0 )); then
           echo 'reussi=true'       >> "$GITHUB_OUTPUT"
           echo 'injoignable=false' >> "$GITHUB_OUTPUT"
+
+          # Entre la comparaison faite au pas précédent et le `git fetch` du
+          # serveur, il s'écoule quelques secondes : le temps d'ouvrir la
+          # session. Une fusion qui tombe dans cet intervalle part en ligne
+          # sans que ce run l'ait vérifiée. On ne peut pas le fermer d'ici
+          # sans dire au serveur quel commit prendre — et il n'écoute rien, à
+          # dessein. Alors on le CONSTATE : le lanceur écrit le commit qu'il a
+          # pris sur la ligne qui suit « ── Récupération de main ».
+          pris="$(awk '/^── Récupération de /{ if ((getline) > 0) print $1; exit }' "$journal")"
+          if [[ -z "$TETE" || ! "$pris" =~ ^[0-9a-f]{7,64}$ ]]; then
+            echo "Le serveur n'a pas dit quel commit il a pris : impossible de le comparer, après coup, à celui qui était attendu."
+          elif [[ "$TETE" == "$pris"* ]]; then
+            echo "Le serveur a pris $pris : c'est bien la tête de main relue juste avant la session."
+          else
+            echo "::warning title=Le serveur a mis en ligne un autre commit::Le serveur a pris $pris, et non ${TETE:0:7} : main a encore avancé dans les secondes qui séparent la comparaison du git fetch du serveur. Ce commit-là n'a pas été vérifié par ce run ; son propre run le vérifie. S'il échoue, du code non vérifié est en ligne : il faut alors corriger main sans attendre."
+          fi
           exit 0
         fi
 

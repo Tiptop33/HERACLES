@@ -26,6 +26,50 @@
 # geste, fixé du côté du serveur, et c'est lui qui va chercher `main` sur
 # GitHub. Ce qui tourne vient donc du dépôt, et non de cette machine-ci.
 #
+# ————— Un run ne met en ligne que le commit qu'il a vérifié —————
+#
+# Le serveur ne reçoit pas davantage le nom d'un commit : son lanceur ne prend
+# aucun argument — « rien de ce que dit le client n'entre ici » — et met en
+# ligne la tête de `main`, telle qu'elle est à l'instant de son `git fetch`.
+# Un run, lui, a vérifié UN commit : `github.sha`. Si `main` avance pendant la
+# vérification, les deux ne coïncident plus.
+#
+# Constaté le 15 décembre 2026 : deux fusions à une minute d'écart, et le run
+# de la première a mis en ligne la seconde, trois minutes avant que la
+# vérification de celle-ci ne passe. Elle est passée. Sinon, du code non
+# vérifié restait en ligne, sur les données réelles, sans retour en arrière.
+# Et deux pull requests vertes chacune de leur côté peuvent très bien donner
+# une fusion qui casse : deux migrations au même numéro suffisent.
+#
+# D'où la règle : avant d'ouvrir la session, on relit la tête de `main`, et
+# l'on ne déploie que si elle est encore le commit vérifié. La comparaison est
+# dans `.github/actions/deployer-par-ssh/tete-de-main.sh`, et se fait deux
+# fois :
+#
+#   · dans le travail « Tête de main », avant tout. Si `main` est ailleurs,
+#     aucun travail de déploiement ne démarre : ni secret sorti, ni
+#     « déploiement » inscrit chez GitHub pour un commit qui n'est pas parti ;
+#   · dans chaque tentative, juste avant sa session SSH — une tentative peut
+#     partir plusieurs minutes après la première comparaison.
+#
+# Si `main` a avancé, ce run ne met rien en ligne, et « Verdict » dit que
+# c'est normal. La poussée qui a fait avancer `main` a son propre run : il
+# vérifie à son tour, puis déploie. S'il échoue, rien n'est mis en ligne et
+# l'ancienne version reste. C'est le comportement voulu.
+#
+# Un cas à part : `main` n'a avancé que par des fichiers que ce workflow
+# ignore (`paths-ignore`, plus bas). Cette poussée-là n'a déclenché aucun
+# run ; personne d'autre ne viendra. Le run déploie donc, et le serveur prend
+# la tête : le commit vérifié, plus de la documentation.
+#
+# CE QUE CELA NE FERME PAS. Entre la dernière comparaison et le `git fetch` du
+# serveur, il reste quelques secondes — le temps d'ouvrir la session. Une
+# fusion qui tombe dans cet intervalle part en ligne avant d'avoir été
+# vérifiée. Le fermer demanderait de dire au serveur quel commit prendre, et
+# il n'écoute rien, à dessein. À défaut, on le voit : le serveur écrit le
+# commit qu'il a pris, et la tentative signale tout autre commit que celui
+# qu'elle attendait.
+#
 # ————— Cette connexion se retente, mais AILLEURS —————
 #
 # Trois travaux de déploiement à la file, chacun sur une machine que GitHub
@@ -59,10 +103,14 @@
 
 name: Déployer l'instance d'essai
 
-# Deux déclencheurs, deux usages :
+# Trois déclencheurs, trois usages :
 #
 #   · `push` sur `main` — on vérifie, puis on déploie. C'est la mise en ligne.
 #   · `pull_request` vers `main` — on vérifie, et on s'arrête là.
+#   · `workflow_dispatch` — le bouton « Run workflow ». Sur `main`, il fait ce
+#     que fait une poussée : c'est ainsi qu'on remet la tête en ligne à la
+#     main. Sur toute autre branche, il vérifie et s'arrête là, comme une pull
+#     request : le serveur ne sait mettre en ligne que `main`.
 #
 # La vérification avant la fusion est ce qui manquait : jusqu'ici, lint, tests,
 # construction et toute la suite SQL ne tournaient qu'*après*. Une pull request
@@ -72,7 +120,14 @@ name: Déployer l'instance d'essai
 #
 # Les travaux de déploiement portent donc tous la même garde :
 # `github.event_name != 'pull_request'`. Une pull request ne met rien en ligne,
-# n'ouvre aucune connexion au serveur, et ne touche aucun secret.
+# n'ouvre aucune connexion au serveur, et ne touche aucun secret. Ils ne
+# partent en outre que si le travail « Tête de main » l'a dit — et lui ne
+# tourne que sur `main`.
+#
+# `paths-ignore` : une poussée qui ne touche que la documentation ne vérifie
+# ni ne déploie rien. Ces deux motifs sont repris dans `tete-de-main.sh`, qui
+# doit ranger sous « documentation » exactement ce que GitHub ignore ici. Son
+# test échoue si les uns changent sans les autres.
 on:
   workflow_dispatch:
   push:
@@ -85,13 +140,33 @@ on:
 # Deux déploiements en même temps se marcheraient dessus : le second attend, et
 # un troisième remplace le second en attente.
 #
-# Les vérifications de pull request ont leur propre file, une par branche : elles
-# ne déploient rien, et n'ont aucune raison de faire patienter une mise en ligne.
-# Elles s'annulent entre elles, celles-là — pousser une correction rend inutile
-# la vérification du commit précédent.
+# Depuis qu'un run ne déploie plus que le commit qu'il a vérifié, ce
+# remplacement demande une précaution : le run écarté ne doit jamais être le
+# seul à porter sur la tête de `main`, sans quoi plus personne ne la mettrait
+# en ligne. À revoir chaque fois qu'on touche à ce bloc :
+#
+#   · une poussée sur `main` — celle qui remplace est la plus récente : c'est
+#     toujours le run de la tête qui reste en attente ;
+#   · un lancement à la main sur `main` — il porte sur la tête de cet instant ;
+#   · une pull request, ou un lancement à la main sur une autre branche — ils
+#     ne mettent rien en ligne, et n'entrent donc pas dans cette file. Ils y
+#     prendraient la place du run de la tête, pour ne rien déployer.
+#
+# Reste un cas, que ce bloc ne ferme pas : RELANCER un ancien run pendant
+# qu'un autre attend. La relance prend la place en attente, GitHub annule le
+# run qui s'y trouvait, puis la relance constate que `main` est ailleurs et ne
+# déploie rien. Le run annulé se voit dans la liste, et « Verdict » le rappelle
+# à qui relance. Le remède, et pourquoi la file sans éviction de GitHub
+# (`queue: max`) n'a pas été retenue : docs/deploiement.md.
+#
+# Les vérifications seules — pull requests, lancements hors de `main` — ont
+# leur propre file, une par branche : elles ne déploient rien, et n'ont aucune
+# raison de faire patienter une mise en ligne. Elles s'annulent entre elles,
+# celles-là — pousser une correction rend inutile la vérification du commit
+# précédent.
 concurrency:
-  group: "${{ github.event_name == 'pull_request' && format('essai-pr-{0}', github.ref) || 'essai' }}"
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  group: "${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && 'essai' || format('essai-verification-{0}', github.ref) }}"
+  cancel-in-progress: ${{ github.event_name == 'pull_request' || github.ref != 'refs/heads/main' }}
 
 jobs:
   verifier:
@@ -155,6 +230,40 @@ jobs:
           PGPASSWORD: postgres
         run: ./supabase/tests/executer.sh
 
+      - name: Garde de la mise en ligne
+        # Le script qui décide si un run met en ligne ne tourne pour de bon
+        # qu'après une fusion : une pull request ne déploie rien. Sans ce pas,
+        # il arriverait sur `main` sans avoir jamais été joué. Il s'éprouve
+        # ici sur des dépôts jetables, sans toucher à GitHub ni au serveur.
+        run: ./.github/actions/deployer-par-ssh/tete-de-main.test.sh
+
+  # ———————————————————————————————————————————————————————————————————————————
+  # Avant de déployer : `main` est-elle encore au commit qui vient d'être
+  # vérifié ? Le pourquoi est dans l'en-tête ; le comment, dans le script.
+  #
+  # Ce travail est à part, et sans `environment`, pour une raison : un travail
+  # qui déclare l'environnement inscrit un « déploiement » chez GitHub dès
+  # qu'il démarre. En s'arrêtant ici quand `main` est ailleurs, on n'en
+  # inscrit pas pour un commit qui n'a jamais été mis en ligne, et aucun
+  # secret n'est sorti pour rien.
+  # ———————————————————————————————————————————————————————————————————————————
+  tete:
+    name: Tête de main
+    needs: verifier
+    # Seul un run sur `main` peut mettre en ligne : ni une pull request, ni un
+    # lancement à la main sur une autre branche.
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      mettre_en_ligne: ${{ steps.tete.outputs.mettre_en_ligne }}
+      depassee_par: ${{ steps.tete.outputs.depassee_par }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ce commit est-il encore la tête de main ?
+        id: tete
+        run: bash .github/actions/deployer-par-ssh/tete-de-main.sh
+
   # ———————————————————————————————————————————————————————————————————————————
   # Trois tentatives, trois machines. Le geste lui-même est dans l'action
   # `.github/actions/deployer-par-ssh` : écrit une fois, appelé trois fois.
@@ -162,12 +271,19 @@ jobs:
   # `continue-on-error` sur les deux premières : leur échec ne doit pas peindre
   # tout le run en rouge alors qu'une autre machine va reprendre. C'est le
   # travail « Verdict », à la fin, qui tranche — et lui seul.
+  #
+  # Chaque tentative relit la tête de `main` avant sa session. Si `main` a
+  # avancé depuis le travail « Tête de main », elle s'arrête sans rien ouvrir
+  # et le dit dans `depassee_par` ; la suivante ne part pas, puisque le serveur
+  # n'était pas injoignable. Le travail, lui, finit en vert : c'est « Verdict »
+  # qui dit que rien n'a été mis en ligne.
   # ———————————————————————————————————————————————————————————————————————————
   deployer:
     name: Déployer
-    needs: verifier
-    # Une pull request vérifie, elle ne met pas en ligne.
-    if: github.event_name != 'pull_request'
+    needs: [verifier, tete]
+    # Une pull request vérifie, elle ne met pas en ligne. Et l'on ne déploie
+    # que si `main` est encore au commit que ce run a vérifié.
+    if: github.event_name != 'pull_request' && needs.tete.outputs.mettre_en_ligne == 'true'
     runs-on: ubuntu-latest
     environment: essai
     continue-on-error: true
@@ -178,6 +294,7 @@ jobs:
     outputs:
       reussi: ${{ steps.essai.outputs.reussi }}
       injoignable: ${{ steps.essai.outputs.injoignable }}
+      depassee_par: ${{ steps.essai.outputs.depassee_par }}
     steps:
       - uses: actions/checkout@v4
       - id: essai
@@ -205,6 +322,7 @@ jobs:
     outputs:
       reussi: ${{ steps.essai.outputs.reussi }}
       injoignable: ${{ steps.essai.outputs.injoignable }}
+      depassee_par: ${{ steps.essai.outputs.depassee_par }}
     steps:
       - uses: actions/checkout@v4
       - id: essai
@@ -229,6 +347,7 @@ jobs:
     outputs:
       reussi: ${{ steps.essai.outputs.reussi }}
       injoignable: ${{ steps.essai.outputs.injoignable }}
+      depassee_par: ${{ steps.essai.outputs.depassee_par }}
     steps:
       - uses: actions/checkout@v4
       - id: essai
@@ -242,9 +361,13 @@ jobs:
   # Le seul travail qui décide de la couleur du run. Sans lui, une tentative
   # rattrapée par la suivante laisserait le run en rouge, et un échec réel
   # pourrait passer pour vert à cause des `continue-on-error`.
+  #
+  # Il dit aussi quand NE PAS avoir déployé est normal : `main` avait avancé,
+  # et c'est au run de la nouvelle tête de mettre en ligne. Ce run-ci reste
+  # vert — il a fait ce qu'il devait —, avec une note qui dit pourquoi.
   verdict:
     name: Verdict
-    needs: [verifier, deployer, deployer-2, deployer-3]
+    needs: [verifier, tete, deployer, deployer-2, deployer-3]
     # `always()` est nécessaire : les tentatives peuvent être en échec ou
     # sautées, et sans lui ce travail ne partirait pas — donc personne ne
     # dirait rien. En revanche si la vérification a échoué, il n'y a pas eu de
@@ -255,18 +378,67 @@ jobs:
       && needs.verifier.result == 'success'
     runs-on: ubuntu-latest
     steps:
-      - name: Une machine a-t-elle déployé ?
+      - name: Ce run a-t-il mis en ligne ?
         env:
           UN: ${{ needs.deployer.outputs.reussi }}
           DEUX: ${{ needs.deployer-2.outputs.reussi }}
           TROIS: ${{ needs.deployer-3.outputs.reussi }}
+          # Le commit qui a pris la tête de `main`, d'après la comparaison la
+          # plus récente : celle de la dernière tentative partie, sinon celle
+          # du travail « Tête de main ». Vide si personne n'a vu `main` bouger.
+          DEPASSEE_PAR: ${{ needs.deployer-3.outputs.depassee_par || needs.deployer-2.outputs.depassee_par || needs.deployer.outputs.depassee_par || needs.tete.outputs.depassee_par }}
+          TETE_LUE: ${{ needs.tete.result }}
         run: |
           set -euo pipefail
+
+          # 1. Une machine a déployé.
           for r in "$UN" "$DEUX" "$TROIS"; do
             if [ "$r" = "true" ]; then
               echo "Déployé."
               exit 0
             fi
           done
-          echo "::error::Aucune des machines essayées n'a pu joindre le serveur, ou le serveur a refusé. Rien n'a été déployé ; l'instance tourne encore sur la version précédente. Si les trois disent « injoignable », le pare-feu de l'hôte ou celui de l'hébergeur jette les adresses des runners — voir l'en-tête de ce fichier."
+
+          # 2. Lancé à la main ailleurs que sur main : une vérification, rien
+          #    de plus.
+          if [ "$GITHUB_REF" != "refs/heads/main" ]; then
+            echo "::notice title=Vérifié sans mise en ligne::Ce run porte sur « $GITHUB_REF_NAME ». Le serveur ne met en ligne que main : ce run a vérifié, et s'arrête là."
+            exit 0
+          fi
+
+          # 3. main n'est plus au commit vérifié : ne pas déployer est ce
+          #    qu'il fallait faire.
+          if [ -n "$DEPASSEE_PAR" ]; then
+            verifie="${GITHUB_SHA:0:7}"
+            tete="${DEPASSEE_PAR:0:7}"
+            echo "::notice title=Rien mis en ligne par ce run — c'est normal::main est à $tete ; ce run a vérifié $verifie. Le serveur ne met en ligne que la tête de main : la déployer d'ici aurait mis en ligne un commit que ce run n'a pas vérifié. Le run qui vérifie cette tête la mettra en ligne à son tour ; s'il échoue, la version précédente reste."
+            {
+              echo "### Rien n'a été mis en ligne par ce run — et c'est normal"
+              echo
+              echo "| | |"
+              echo "| --- | --- |"
+              echo "| Commit vérifié par ce run | \`$verifie\` |"
+              echo "| Tête de \`main\` | \`$tete\` |"
+              echo
+              echo "Le serveur ne sait mettre en ligne que la tête de \`main\` : la déployer d'ici aurait mis en ligne un commit que ce run n'a pas vérifié."
+              echo
+              echo "Le run qui vérifie cette tête la mettra en ligne à son tour — [les runs de \`main\`]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/workflows/deployer-essai.yml?query=branch%3Amain). S'il échoue, rien ne change : la version précédente reste en ligne."
+              echo
+              echo "Si aucun run ne porte sur cette tête (fusion marquée \`[skip ci]\`, run annulé), lancez-le à la main : *Actions → Déployer l'instance d'essai → Run workflow*, sur \`main\`."
+              if [ "${GITHUB_RUN_ATTEMPT:-1}" != "1" ]; then
+                echo
+                echo "**Ce run est une relance.** S'il a dû attendre son tour, GitHub a annulé pour lui le run qui attendait déjà. Si c'était celui de la tête, relancez-le, ou lancez le workflow à la main sur \`main\`."
+              fi
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+
+          # 4. On n'a pas su si main avait avancé : on n'a donc pas déployé.
+          if [ "$TETE_LUE" != "success" ]; then
+            echo "::error::Rien n'a été déployé ; l'instance tourne encore sur la version précédente. Le travail « Tête de main » n'a pas pu comparer la tête de main au commit vérifié (résultat : $TETE_LUE), et l'on ne déploie pas sans savoir. Relancez ce run."
+            exit 1
+          fi
+
+          # 5. On devait déployer, et aucune tentative n'a abouti.
+          echo "::error::Rien n'a été déployé ; l'instance tourne encore sur la version précédente. Aucune des machines essayées n'a pu joindre le serveur, ou le serveur a refusé, ou une tentative n'a pas pu relire la tête de main : le détail est dans les travaux « Déployer ». Si les trois disent « injoignable », le pare-feu de l'hôte ou celui de l'hébergeur jette les adresses des runners — voir l'en-tête de ce fichier."
           exit 1
