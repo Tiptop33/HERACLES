@@ -263,6 +263,66 @@ puis reconstruit l'application, et **s'arrête avant de reconstruire** si une
 migration échoue : l'instance continue alors de tourner sur l'ancienne version
 plutôt que sur une base à moitié migrée.
 
+#### L'image se construit avant tout arrêt
+
+Une mise en ligne se fait en trois temps, et le site ne s'arrête qu'au
+troisième :
+
+1. **les migrations**, toutes rejouées ;
+2. **la construction de l'image** — `npm ci`, puis `next build` : une à
+   plusieurs minutes, davantage quand `package.json` ou `package-lock.json`
+   changent et que la couche des dépendances n'est plus en cache. L'ancienne
+   version sert pendant tout ce temps ;
+3. **le remplacement du conteneur** : l'ancien est enlevé, le nouveau démarre
+   sur l'image déjà prête. C'est la seule coupure, et le script la mesure à
+   chaque fois, sous « Vérification » : « de l'arrêt de l'ancien conteneur à
+   cette réponse : N s ».
+
+Jusqu'au 15 décembre 2026, l'ancien conteneur était enlevé *avant* la
+construction (`compose down`, puis `up --build`). Le site restait donc coupé
+pendant toute la construction, à chaque fusion. Et une construction en échec
+le laissait à terre : le script s'arrêtait alors que l'ancien conteneur
+n'existait déjà plus, et rien ne le remplaçait avant une intervention.
+
+Ce qui reste en service, selon l'endroit où le script s'arrête :
+
+| Ce qui échoue | Le site | La base |
+| --- | --- | --- |
+| une migration | l'ancienne version, en service | les migrations d'avant sont passées |
+| la construction | l'ancienne version, en service — « Rien n'a été arrêté » | migrée |
+| le démarrage du nouveau conteneur, ou la vérification finale | **à l'arrêt**, ou en marche sans répondre | migrée |
+
+Dans les deux premiers cas, il n'y a rien à rétablir : on répare `main`, et le
+run de cette correction met en ligne. Si la cause était passagère — le
+registre de npm ou celui de Docker qui ne répond pas, un disque plein —, on
+relance le run. Dans le troisième, le journal dit quoi regarder
+(`docker compose -p heracles-essai-web logs --tail 50`) ; relancer le script ne
+reconstruit pas l'image, restée en cache.
+
+Les deux précautions contre les conteneurs qu'un déploiement interrompu laisse
+renommés (« container name is already in use ») sont toujours là, au même
+endroit : `compose down`, puis le balayage des restes, juste avant le
+démarrage.
+
+**Ce que cela change pour une migration.** Entre la fin des migrations et le
+remplacement du conteneur, l'ancienne version de l'application tourne sur la
+base déjà migrée : le temps de la construction, là où le site était auparavant
+coupé. Une migration qui retire ou renomme ce que l'ancienne version lit encore
+— une colonne, une fonction, sa signature — donne donc des erreurs pendant ces
+minutes-là, et jusqu'à la correction si la construction échoue. Le plus sûr
+est de retirer dans une fusion suivante, une fois en ligne la version qui ne
+s'en sert plus.
+
+**Ce qui a été éprouvé, et ce qui ne l'a pas été.** L'ordre l'a été le
+15 décembre 2026 sur un banc Docker, avec le vrai script et une application
+factice : une construction lente, une construction qui échoue, un conteneur
+renommé, un démarrage refusé. Puis avec le vrai serveur de l'application :
+trois secondes de coupure au remplacement, contre vingt-trois avec l'ancien
+ordre pour une construction de quinze secondes. Il ne l'a pas été sur le
+serveur. La construction réelle tourne désormais à côté de l'application en
+service, qui garde sa mémoire pendant ce temps : à regarder à la première mise
+en ligne, sur une machine qui porte aussi d'autres sites.
+
 #### Un run ne met en ligne que le commit qu'il a vérifié
 
 Le lanceur ne prend aucun argument : il met en ligne la tête de `main`, telle
@@ -338,7 +398,14 @@ Ce qu'un run de `main` peut dire, et ce qu'il y a à faire :
 | vert — avertissement « Le serveur a mis en ligne un autre commit » | une fusion est tombée dans les quelques secondes que la garde ne ferme pas | suivre le run de ce commit ; s'il échoue, réparer `main` sans attendre |
 | rouge — « Vérifier » en échec | rien n'a été mis en ligne, l'ancienne version reste | réparer `main` |
 | rouge — « Tête de main » en échec | GitHub n'a pas donné la tête de `main` ; sans savoir, on ne déploie pas | relancer le run |
-| rouge — « Verdict » : « Rien n'a été déployé » | le serveur est resté injoignable depuis trois machines, ou il a refusé (migration en échec, clé refusée) | lire les travaux « Déployer » |
+| rouge — « Verdict » : « Rien n'a été déployé » | le serveur est resté injoignable depuis trois machines, ou il a refusé (migration ou construction en échec, clé refusée) | lire les travaux « Déployer » |
+
+« Verdict » écrit alors que l'instance tourne encore sur la version
+précédente. C'est vrai d'une migration ou d'une construction en échec. Ce ne
+l'est pas si le serveur s'est arrêté plus loin — le nouveau conteneur n'a pas
+démarré, ou la vérification finale a échoué : le site est alors à l'arrêt, et
+c'est la fin du journal du travail « Déployer » qui le dit
+([plus haut](#limage-se-construit-avant-tout-arrêt)).
 
 **Lancer à la main.** *Actions → Déployer l'instance d'essai → Run workflow*,
 sur `main`, fait ce que fait une fusion : vérifier la tête, puis la mettre en

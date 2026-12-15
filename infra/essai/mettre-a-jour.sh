@@ -11,6 +11,12 @@
 # Il ne fabrique aucun secret et n'en touche aucun : l'installation initiale
 # reste le fait de `deployer.sh`. Celui-ci ne fait que rejouer les migrations
 # et reconstruire l'application.
+#
+# L'ordre est fait pour que le site reste en service le plus longtemps
+# possible : les migrations, puis la construction de l'image — l'ancienne
+# version sert encore —, et seulement alors le remplacement du conteneur, seule
+# coupure de la mise en ligne. Une migration ou une construction qui échoue
+# arrête le script avant que l'application n'ait été arrêtée.
 
 set -euo pipefail
 
@@ -140,6 +146,54 @@ vert "migrations jouées, cache de l'API rechargé"
 etape "Application"
 [[ -f "$DEPOT/.env.essai" ]] || { rouge "$DEPOT/.env.essai manque — relancez deployer.sh."; exit 1; }
 
+# La composition de l'application, appelée chaque fois avec les mêmes réglages
+# et le même projet : construire, arrêter et démarrer doivent parler de la
+# même image et du même conteneur.
+application() {
+  ( cd "$DEPOT" && docker compose --env-file .env.essai \
+      -f infra/docker-compose.prod.yml -p "$PROJET-web" "$@" )
+}
+port="$(grep -m1 '^WEB_PORT=' "$DEPOT/.env.essai" | cut -d= -f2 || true)"
+
+# CONSTRUIRE D'ABORD, ARRÊTER ENSUITE.
+#
+# Jusqu'au 15 décembre 2026, c'était l'inverse : `compose down`, puis
+# `up --build`. L'ancien conteneur était enlevé avant que l'image ne soit
+# construite. Deux conséquences, sur un site en service :
+#
+#   · le site restait coupé pendant toute la construction — `npm ci` puis
+#     `next build`, une à plusieurs minutes à chaque fusion, davantage quand
+#     les dépendances changent et que leur couche n'est plus en cache ;
+#
+#   · une construction en échec — dépendance introuvable, erreur de
+#     compilation, réseau — arrêtait le script alors que l'ancien conteneur
+#     n'existait déjà plus : le site restait coupé jusqu'à ce qu'on intervienne.
+#
+# L'image se construit donc pendant que l'ancienne version sert encore. Si la
+# construction échoue, on s'arrête là : rien n'a été arrêté.
+echo "construction de l'image — rien n'est arrêté pendant ce temps"
+if ! application build; then
+  echo
+  rouge "ÉCHEC de la construction — l'erreur est juste au-dessus."
+  # On ne l'affirme pas sans regarder : après une restauration, par exemple,
+  # l'application est à l'arrêt avant même que ce script ne commence.
+  etat="$(curl -s -o /dev/null --max-time 10 -w '%{http_code}' "http://127.0.0.1:${port:-3003}/connexion" || true)"
+  if [[ "$etat" == "200" ]]; then
+    rouge "Rien n'a été arrêté : l'application tourne encore sur l'ancienne version."
+  else
+    rouge "Ce script n'a rien arrêté, mais l'application ne répond pas (HTTP ${etat:-aucun}) :"
+    rouge "elle était déjà à l'arrêt, ou s'est arrêtée seule pendant la construction."
+    echo  "  docker compose -p $PROJET-web logs --tail 50"
+  fi
+  echo  "Les migrations, elles, sont passées : la base est déjà celle de la nouvelle version."
+  echo  "Une fois la cause corrigée, la mise en ligne se relance :"
+  echo  "  sudo $DEPOT/infra/essai/mettre-a-jour.sh"
+  exit 1
+fi
+vert "image construite"
+
+# REMPLACER LE CONTENEUR — la seule coupure de la mise en ligne.
+#
 # Un déploiement interrompu au mauvais moment laisse un conteneur que Docker a
 # renommé « <id>_<nom> » sans finir de le remplacer. Il garde le nom que
 # Compose veut réutiliser, et le déploiement suivant s'arrête sur « container
@@ -149,17 +203,18 @@ etape "Application"
 # Deux précautions, parce que la première n'a pas suffi :
 #
 #   1. `compose down` avant `up`. Compose enlève lui-même ses conteneurs, y
-#      compris ceux qu'il a renommés : ils portent toujours ses étiquettes. On
-#      arrête donc l'application quelques secondes de plus, mais `up --build`
-#      la recréait de toute façon.
+#      compris ceux qu'il a renommés : ils portent toujours ses étiquettes.
+#      C'est ici que l'application s'arrête — et, l'image étant prête, le
+#      temps d'enlever un conteneur et d'en démarrer un autre, pas davantage.
 #
 #   2. Un balayage des restes, au cas où l'un d'eux aurait perdu ses
 #      étiquettes. On lit les noms plutôt que d'écrire un filtre : le
 #      `--filter name=` de Docker n'attrapait pas ces conteneurs-là, et un
 #      garde-fou qui ne mord pas vaut moins que pas de garde-fou du tout.
+echo "remplacement du conteneur — l'application s'arrête quelques secondes"
+arret=$SECONDS
 
-( cd "$DEPOT" && docker compose --env-file .env.essai \
-    -f infra/docker-compose.prod.yml -p "$PROJET-web" down --remove-orphans ) >/dev/null 2>&1 || true
+application down --remove-orphans >/dev/null 2>&1 || true
 
 restes="$(docker ps -a --format '{{.ID}} {{.Names}}' 2>/dev/null \
   | awk -v attendu="${PROJET}-web-web-1" \
@@ -169,11 +224,18 @@ if [[ -n "$restes" ]]; then
   vert "$(echo "$restes" | wc -l | tr -d ' ') reste(s) d'un déploiement interrompu enlevé(s)"
 fi
 
-( cd "$DEPOT" && docker compose --env-file .env.essai \
-    -f infra/docker-compose.prod.yml -p "$PROJET-web" up -d --build )
+# Sans `--build` : l'image vient d'être construite, et `up` la prend telle
+# quelle. Il ne la reconstruirait que si elle avait disparu entre-temps.
+if ! application up -d; then
+  echo
+  rouge "Le nouveau conteneur n'a pas démarré : l'application est à l'arrêt."
+  echo  "Ce que dit Docker est juste au-dessus. L'image, elle, est construite et reste"
+  echo  "en cache : une fois la cause levée, relancer ne la refait pas."
+  echo  "  sudo $DEPOT/infra/essai/mettre-a-jour.sh"
+  exit 1
+fi
 
 etape "Vérification"
-port="$(grep '^WEB_PORT=' "$DEPOT/.env.essai" | cut -d= -f2)"
 for _ in $(seq 1 30); do
   code="$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:${port:-3003}/connexion" || true)"
   [[ "$code" == "200" ]] && break
@@ -182,6 +244,9 @@ done
 
 if [[ "${code:-}" == "200" ]]; then
   vert "l'application répond (HTTP 200 sur /connexion)"
+  # Mesuré, et non supposé : c'est ce que chaque mise en ligne coûte à ceux
+  # qui sont sur le site. À deux secondes près, le pas de la boucle ci-dessus.
+  echo "  de l'arrêt de l'ancien conteneur à cette réponse : $((SECONDS - arret)) s"
 else
   rouge "l'application ne répond pas (HTTP ${code:-aucun})"
   echo  "  docker compose -p $PROJET-web logs --tail 50"
